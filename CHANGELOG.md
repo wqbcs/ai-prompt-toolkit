@@ -2,6 +2,25 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.145] - 2026-11-02
+
+### Added（R364：P3-42 第四族）
+
+- **P196/P197/P200 autofix 合入（P3-42 第四族 T1 取证, `_AUTO_APPEND_FIXES` 53→56）**：推理安全族四轮取证（初判→级联定位→措辞精炼→三触发文本×三判据矩阵 9/9 PASS）——P196（英文配置态措辞 `timeout: 30, max_retries: 3` 消 P019/P028/P200 级联）/ P197（`max_tokens` 词即清除）/ P200（去"命中"词消 P162 缓存投毒上下文 + 全角顿号消 P048 标点混用）3/5 过三判据合入（CLI_AUTO_FIX_RULES 61→64, 可修并集 128→131, 幂等判据=真实 CLI 连续两次 fix 语义）；**P198 ✗ 结构性**（检测锚点=原文 `temperature: 数值`, `_TEMP_PATTERN.search` 取首个匹配, 追加无法消除原文参数, 需原位编辑, 同 P193 族）/ **P199 ✗ 结构性**（锚点=原文 top_p+temperature 共现, 追加不可解）——拒绝钉死累计 9 条
+
+### Fixed（R364）
+
+- **F5 同族漏网钉死×3（test_r93 P181-185 / test_r97 P186-190 / test_r101 P191-195）**：全量 pytest 7338 实测（654s）暴露 3 个 R360-F5 时代负向断言未随 R361-R363 合入分化（`assert rid not in CLI_AUTO_FIX_RULES` 对已合入规则必然红）——按真实口径改写（合入项正向 CLI 集+负向引擎集 / 拒绝项双向负向）; ja/README 能力表 122→131 同步（R362/R363 漏网行）
+
+### Changed
+
+- 版本 v67.34.144 → v67.34.145（4 处: pyproject/__init__/README 徽章/npm 锁步）
+- **"可自动修复"口径**：并集 128→131（--fix 64 / 引擎 73 / 交集 6）, README×3/rules.md/徽章真源同步
+
+### 验证
+
+- 全量 pytest **7338 collected**（R363 合并态 3 failed=test_r93/r97/r101 陈旧断言, 本轮钉死后复跑）; 受影响电池（r360 两文件+r93/r97/r101+autofix 护栏）| 双基线不回归 | ruff 变更面 clean
+
 ## [v67.34.144] - 2026-11-02
 
 ### Added（R363：P3-42 第三族）

@@ -11,7 +11,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.144-orange.svg)](../CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-67.34.145-orange.svg)](../CHANGELOG.md)
 [![Tests](https://img.shields.io/badge/Tests-7338%20passed-brightgreen.svg)](../tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](../.github/workflows/ci-green-streak.yml)
 [![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40708probes-brightgreen.svg)](../docs/规则漏检率基线.md)
@@ -202,7 +202,7 @@ control. As ESLint is to JavaScript, `prompt-cli` is to prompt engineering.
 
 | Capability | Count | Details |
 |------|------|------|
-| **Lint rules** | 271 | P001–P271; 128 auto-fixable; 25+ rule families incl. multimodal / security / supply-chain / agent / portability |
+| **Lint rules** | 271 | P001–P271; 131 auto-fixable; 25+ rule families incl. multimodal / security / supply-chain / agent / portability |
 | **Evaluation dimensions** | 130 | D01–D130; 8 categories (structure / quality / security / performance / fairness / toolchain / harmonyos / compliance) |
 | **Injection detection** | 37 | 19 English (INJ-001~019) + 18 Chinese (INJ-ZH-001~018) injection rules |
 | **PII detection** | 12 | name / national ID / phone / email / bank card / address, etc. |
@@ -217,7 +217,7 @@ control. As ESLint is to JavaScript, `prompt-cli` is to prompt engineering.
 
 | Feature | CLI command | Description |
 |------|---------|------|
-| **Prompt Linter** | `prompt-cli lint` | 271 rules (P001–P271), 128 auto-fixable; 25+ families across structure / security / performance / quality / agent / RAG / multimodal / i18n / Chinese / portability |
+| **Prompt Linter** | `prompt-cli lint` | 271 rules (P001–P271), 131 auto-fixable; 25+ families across structure / security / performance / quality / agent / RAG / multimodal / i18n / Chinese / portability |
 | **Security scan** | `prompt-cli scan` | 5-layer always-on (no `depth` option): injection + PII + supply-chain + structure + sanitizer |
 | **MCP config scan** | `prompt-cli mcp-lint` | 8 config-level checks (MCP-101~110) + tool-description security rules (incl. TPA/FSP injection MCP-111/112, recursive inputSchema walk, OWASP MCP03) + rug-pull (approved-baseline description drift) + Risk Score (0–100) |
 | **Quality Gate** | `prompt-cli lint --gate` | CI-mode verdict (PASS/WARN/FAIL), exit codes 0/1/2, SARIF output |
@@ -320,7 +320,7 @@ don't claim to cover surfaces we can't.
 ### Differentiators
 
 - **Full-lifecycle coverage** — the only prompt tool covering the entire Lint→Scan→Probe→RedTeam→Evaluate→Compliance→Version chain
-- **Zero-LLM-call lint** — 271 static-analysis rules (128 auto-fixable: `--fix` auto-applies a 61-rule safe subset; the fixer engine / LSP Quick Fix covers 67 more); detect prompt quality without consuming a single token
+- **Zero-LLM-call lint** — 271 static-analysis rules (131 auto-fixable: `--fix` auto-applies a 64-rule safe subset; the fixer engine / LSP Quick Fix covers 67 more); detect prompt quality without consuming a single token
 - **OWASP LLM Top 10 2026** — 23 probes → full LLM01–LLM10 mapping (2025→2026 migrated), auto-generated compliance report + remediation advice
 - **Huawei Cloud compliance engine** — 7-domain weighted scoring + MLPS 2.0 mapping + CRITICAL one-vote veto + SARIF output
 - **Semantic diff** — security-policy change = critical alert; role/constraint change = high
@@ -524,7 +524,7 @@ graph LR
     G --> H[Version control]
     H --> I[Deploy / release]
 
-    B -->|271 rules| B1[128 auto-fixable]
+    B -->|271 rules| B1[131 auto-fixable]
     B -->|25+ families| B2[structure/security/performance/quality/Agent/RAG/multimodal/i18n/Chinese/portability, etc.]
     C -->|5 layers always-on| C1[injection/PII/supply-chain/structure/sanitizer]
     C -->|11/13-step sanitize| C2[injection/PII/Unicode/supply-chain/structure/encoding/format/language, etc.]
@@ -579,7 +579,7 @@ graph TB
         R2[P021-P050 Agent/RAG/multimodal/Chinese]
         R3[P051-P080 Pangu/HarmonyOS/Huawei Cloud]
         R4[P081-P271 advanced]
-        FIXER[128 auto-fixable]
+        FIXER[131 auto-fixable]
     end
 
     subgraph PROBES["Probe Framework (garak-style)"]

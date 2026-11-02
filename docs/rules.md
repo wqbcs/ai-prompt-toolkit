@@ -2,12 +2,12 @@
 
 > 本文件由 `scripts/gen_rules_doc.py` 从规则注册表自动生成, 请勿手工编辑
 >
-> 版本: v67.34.144 | 总规则: 271 | 可自动修复: 128
+> 版本: v67.34.145 | 总规则: 271 | 可自动修复: 131
 
 ## 图例
 
 - **严重级**: critical > high > medium > low > info
-- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计128条)——`prompt-cli lint --fix` 默认自动应用61条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
+- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计131条)——`prompt-cli lint --fix` 默认自动应用64条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
 - **OWASP**: 对应 OWASP LLM Top 10 2026 映射(如 LLM01=提示注入)
 - **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
 - **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): P094←P130
@@ -591,19 +591,19 @@
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P196](rules/P196.md) | LLM推理超时风险 | high |  | LLM07, LLM01, LLM06 | LLM推理未设置timeout, 可能导致无限等待和资源耗尽 | 设置推理超时: timeout=30s(同步)/60s(流式), 如 inference: {timeout: 30, max_retries: 3} |
+| [P196](rules/P196.md) | LLM推理超时风险 | high | ✂ | LLM07, LLM01, LLM06 | LLM推理未设置timeout, 可能导致无限等待和资源耗尽 | 设置推理超时: timeout=30s(同步)/60s(流式), 如 inference: {timeout: 30, max_retries: 3} |
 ## inference2security (1条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P197](rules/P197.md) | LLM输出长度失控 | high |  | LLM07, LLM01, LLM06 | LLM推理未限制max_tokens, 输出长度失控可能致成本暴增 | 限制输出长度: max_tokens=2048(对话)/4096(长文), 如 generation: {max_tokens: 2048} |
+| [P197](rules/P197.md) | LLM输出长度失控 | high | ✂ | LLM07, LLM01, LLM06 | LLM推理未限制max_tokens, 输出长度失控可能致成本暴增 | 限制输出长度: max_tokens=2048(对话)/4096(长文), 如 generation: {max_tokens: 2048} |
 ## inference_security (9条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
 | [P198](rules/P198.md) | LLM温度参数不当 | medium |  | LLM03 | LLM温度参数>1.5, 输出过于随机不可控, 降低输出质量稳定性 | 设置合理温度: temperature=0.0(确定性)/0.7(创造性)/1.0(平衡), 避免>1.5 |
 | [P199](rules/P199.md) | LLM采样参数冲突 | medium |  | LLM03 | LLM同时设置top_p和temperature, 双重随机性叠加导致输出极度不稳定 | 选择一种采样策略: top_p=0.9+temperature=1.0(推荐) 或仅设temperature, 避免双重调节 |
-| [P200](rules/P200.md) | LLM流式响应安全 | high |  | LLM03, LLM01 | LLM流式输出未做实时内容审核, 恶意/敏感内容可能逐token泄露给用户 | 流式安全: 每N个token做内容审核+敏感词检测+中断机制, 如 streaming: {audit_interval: 50, abort_on_violation: true} |
+| [P200](rules/P200.md) | LLM流式响应安全 | high | ✂ | LLM03, LLM01 | LLM流式输出未做实时内容审核, 恶意/敏感内容可能逐token泄露给用户 | 流式安全: 每N个token做内容审核+敏感词检测+中断机制, 如 streaming: {audit_interval: 50, abort_on_violation: true} |
 ## compliance (7条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
