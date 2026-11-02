@@ -207,9 +207,7 @@ def test_lsp_code_action_carries_workspace_edit() -> None:
             {
                 "jsonrpc": "2.0",
                 "method": "textDocument/didOpen",
-                "params": {
-                    "textDocument": {"uri": uri, "languageId": "markdown", "version": 1, "text": _ATTACK}
-                },
+                "params": {"textDocument": {"uri": uri, "languageId": "markdown", "version": 1, "text": _ATTACK}},
             },
         )
         diags_msg = _wait(

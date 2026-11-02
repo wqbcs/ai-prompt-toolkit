@@ -2,6 +2,33 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.141] - 2026-11-02
+
+### Fixed（R360：声明面=实现面一致性工程——F1/F5/F6 三硬伤根治 + N2/N3/N4 声明统一）
+
+- **F5 引擎集虚标收窄（AUTO_FIXABLE_RULES 198→73）**：N3 实施中机器取证发现——声明 198 集中 **125 条 `_apply_fix` 无分派分支**（P131-P175 修复实现走 CLI `_AUTO_APPEND_FIXES` 追加路径；**P176-P255 共 80 条全路径无实现**=R164 扩容族"有 remediation 即标可修"历史虚标，测试只数集合不验实现=同族盲区）。裁决=收窄到真实分派 73 条（声明=现实），`Fixer.fix()` 行为零变化（原路径 no-op 不记结果，现直接跳过）；不变量"集合⊆_apply_fix 分派"入 `test_r360_cli_fix_rules.py` 机器护栏防回潮；P176-P255 修复实现登记 P3-42（T1 取证驱动不抢跑）。17 个钉死旧虚标集的测试按真实口径改写（P131-175→`CLI_AUTO_FIX_RULES` 成员；P176-P255→负向断言留痕）
+- **F6 lint/scan `--format json` 机器通道根治**：fmt 链**无 json stdout 分支**（输出=rich 进度条终态+"Lint完成"摘要，JSON 零字节）+rich 进度条管道下仍渲染——VSCode 扩展 `JSON.parse(stdout)` 必然失败（node spawn 复现），lintOnSave/securityScan 主链路对最终用户实际不可用。修复=lint/scan 补 `elif fmt == "json"` 分支（`report_result_dicts` 单一真源；scan 另补扁平 `findings` 数组=扩展契约）+rich 进度条/"Lint完成"摘要/next-steps 引导对 json 豁免；`tests/test_r360_json_stdout_purity.py`（新增，5 测试）stdout 整体可 `json.loads` 钉死
+- **F1 sync_badges 可自动修复数失同步**：`apply_core_table` 计算 198 却用 `\g<1>` 保留旧值——README 核心表数从未真实同步（stdout 打印造成已同步假象）。修复=写计算值+红态回归测试
+- **N3 LSP Quick Fix 死按钮根治**：`code_action` 对引擎集发"修复"action 但无 edit 无 command（LSP 原生客户端点击无效）。修复=附带 WorkspaceEdit（Fixer 引擎对单 finding 算修复后文本全文替换，确定性）；修复无变化/引擎集外=不发 action（空操作=第二死按钮）；e2e 真子进程钉死
+
+### Added（R360）
+
+- **`CLI_AUTO_FIX_RULES` 单一真源（linter.py，53 条）**：`_AUTO_APPEND` 提升模块级消双源；语义区分=`--fix` 自动应用 53（if 链 6 显式+追加 45+安全子集 2）vs 引擎真实分派 73；两集关系机器实测钉死（交集 6/CLI 专属 47/引擎专属 67/合计可修 120）
+- **声明面双口径（P3-41 落地）**：LSP hover 三态（--fix / Quick Fix·修复引擎 / 否）；MCP schema additive `cli_auto_fix`+`cli_auto_fix_count`；rule_explainer `cli_fixable` 字段+每规则页 meta 三态；`export-rules` 透出 `cli_fixable`（扩展消费面）；gen_rules_doc 图例三口径+✂ 改并集标记；README×3 终态口径"120 条可自动修复（--fix 53 / 引擎再覆盖 67）"
+- **VSCode 扩展 quick fix 漂移治理（N4）**：删双硬编码集（offer 6 集/apply 4 集互相漂移）——offer 判定走 `export-rules` `cli_fixable`（会话级缓存，失败=空集诚实降级）；apply 走 `lint -t <f> --fix` CLI 单一真源+重载+重 lint；executeCli 退出码白名单（lint/scan 0/1/2，--gate 0-3 均正常裁决）；tsc compile clean
+- **tests/test_r360_cli_fix_rules.py**（新增，10 测试）：集合基数钉死/成员/两集关系/行为一致/引擎集⊆分派不变量/MCP·explainer 声明面/三态文案
+- **docs/planning/R360_互联网开源调研与改进方案.md**（新增）：双路外部调研（S 级=GitHub Code Scanning for AI 平台级收编+promptfoo code-scans 全家桶；A 级=ContextHound/promptlint 话术同质化+WASM playground/aiAgentPrompt 可抄面）+痛点商业化（引擎免费+治理层收费规律/采纳三段式/中文布道空窗）+审计 F1-F6+N1-N6+PM 四问+对抗性自审+否决留痕
+
+### Changed
+
+- 版本 v67.34.140 → v67.34.141（4 处: pyproject/__init__/README 徽章/npm 锁步）
+- **"可自动修复"口径终态**：README/rules.md/徽章真源=任一路径可修并集 120（--fix 53 ∪ 引擎 73）——从 198 虚标收敛到 120 真实，数字下降=声明诚实化（F5 裁决）
+
+### 验证
+
+- 全量 pytest **7327 collected**（7310 起本轮净增 17：r329 红态 1 + r360_cli_fix_rules 9+不变量 1 + r332 LSP e2e 1 + r360_json_stdout_purity 5）；受影响电池 570+ 全绿（8 失败全为徽章漂移，同步后 22 绿）| ruff+mypy 变更面 clean | 分层 L1/L2/L3 全过 | 双基线不回归（sync 实跑 FP 0.81%@60 / 漏检 0.00%@708）| docs/rules.md+271 规则页确定性重生成
+- 扩展 tsc compile clean（eslint 本地未装, 跳过）| export-rules/lint/scan json 出口实测纯净
+
 ## [v67.34.140] - 2026-10-31
 
 ### Added（R359：双修复机制统一——选项 A 保守回落 + --fix 回写实化）
