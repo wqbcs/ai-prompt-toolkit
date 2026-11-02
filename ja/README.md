@@ -203,7 +203,7 @@ Quality Gate: ❌ FAIL | 发现 1 个严重(Critical)问题
 
 | 機能 | CLI コマンド | 説明 |
 |------|---------|------|
-| **Prompt Linter** | `prompt-cli lint` | 271 ルール（P001–P271）、124 件自動修正可。構造 / セキュリティ / 性能 / 品質 / エージェント / RAG / マルチモーダル / i18n / 中国語 / 移植性など 25+ 系統 |
+| **Prompt Linter** | `prompt-cli lint` | 271 ルール（P001–P271）、128 件自動修正可。構造 / セキュリティ / 性能 / 品質 / エージェント / RAG / マルチモーダル / i18n / 中国語 / 移植性など 25+ 系統 |
 | **セキュリティスキャン** | `prompt-cli scan` | 5 層常時（`depth` オプションなし）：インジェクション + PII + サプライチェーン + 構造 + 消毒器 |
 | **MCP 設定スキャン** | `prompt-cli mcp-lint` | 設定レベル 8 項目チェック（MCP-101~110）+ ツール説明セキュリティルール（TPA/FSP インジェクション MCP-111/112 含む、inputSchema 再帰 walk、OWASP MCP03）+ rug pull + Risk Score（0–100） |
 | **Quality Gate** | `prompt-cli lint --gate` | CI モードの判定（PASS/WARN/FAIL）、終了コード 0/1/2、SARIF 出力 |
@@ -298,7 +298,7 @@ description 乖離）、隠しチャネル（ゼロ幅 / 制御文字）を遮�
 ### 差別化優位
 
 - **フルライフサイクル網羅** — Lint→Scan→Probe→RedTeam→Evaluate→Compliance→Version 全チェーンをカバーする唯一のプロンプトツール
-- **LLM 呼び出しゼロの Lint** — 271 件の静的解析ルール（124 件自動修正可：`--fix` は 57 件の安全サブセットを既定適用、修復エンジン / LSP Quick Fix がさらに 67 件を対応）、token を一切消費せずプロンプト品質を検出
+- **LLM 呼び出しゼロの Lint** — 271 件の静的解析ルール（128 件自動修正可：`--fix` は 61 件の安全サブセットを既定適用、修復エンジン / LSP Quick Fix がさらに 67 件を対応）、token を一切消費せずプロンプト品質を検出
 - **OWASP LLM Top 10 2026** — 23 プロブ → LLM01–LLM10 完全対応、準拠レポート + 修正提案を自動生成
 - **Huawei Cloud 準拠エンジン** — 7 ドメイン加重スコアリング + 等保 2.0 対応 + CRITICAL 一票否決 + SARIF 出力
 - **意味論 Diff** — セキュリティポリシー変更 = critical アラート、役割 / 制約変更 = high
@@ -501,7 +501,7 @@ graph LR
     G --> H[バージョン管理]
     H --> I[デプロイ / 公開]
 
-    B -->|271 ルール| B1[124 件自動修正可]
+    B -->|271 ルール| B1[128 件自動修正可]
     B -->|25+ 系統| B2[構造/セキュリティ/性能/品質/エージェント/RAG/マルチモーダル/i18n/中国語/移植性 等]
     C -->|5 層常時| C1[インジェクション/PII/サプライチェーン/構造/消毒器]
     C -->|11/13 段消毒| C2[インジェクション/PII/Unicode/サプライチェーン/構造/符号化/書式/言語 等]
@@ -556,7 +556,7 @@ graph TB
         R2[P021-P050 エージェント/RAG/マルチモーダル/中国語]
         R3[P051-P080 盤古/鴻蒙/Huawei Cloud]
         R4[P081-P271 高度]
-        FIXER[124 件自動修正可]
+        FIXER[128 件自動修正可]
     end
 
     subgraph PROBES["Probe Framework（garak 風）"]

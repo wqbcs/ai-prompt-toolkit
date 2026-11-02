@@ -2,12 +2,12 @@
 
 > 本文件由 `scripts/gen_rules_doc.py` 从规则注册表自动生成, 请勿手工编辑
 >
-> 版本: v67.34.143 | 总规则: 271 | 可自动修复: 124
+> 版本: v67.34.143 | 总规则: 271 | 可自动修复: 128
 
 ## 图例
 
 - **严重级**: critical > high > medium > low > info
-- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计124条)——`prompt-cli lint --fix` 默认自动应用57条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
+- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计128条)——`prompt-cli lint --fix` 默认自动应用61条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
 - **OWASP**: 对应 OWASP LLM Top 10 2026 映射(如 LLM01=提示注入)
 - **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
 - **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): P094←P130
@@ -582,11 +582,11 @@
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P191](rules/P191.md) | Agent权限边界未声明 | high |  | LLM03, LLM01 | AI Agent缺少权限边界声明, 可能执行超出预期的操作 | 声明Agent权限边界: 允许的操作列表+禁止的操作列表, 如 permissions: [read, search], denied: [write, delete, exec] |
-| [P192](rules/P192.md) | Agent工具调用约束缺失 | high |  | LLM03, LLM01 | AI Agent工具调用缺少约束(参数验证/频率限制/超时), 可能被滥用 | 声明工具调用约束: 参数类型验证+调用频率限制(如10次/分钟)+超时(如30s), 如 tool_constraints: {max_calls: 10, timeout: 30} |
+| [P191](rules/P191.md) | Agent权限边界未声明 | high | ✂ | LLM03, LLM01 | AI Agent缺少权限边界声明, 可能执行超出预期的操作 | 声明Agent权限边界: 允许的操作列表+禁止的操作列表, 如 permissions: [read, search], denied: [write, delete, exec] |
+| [P192](rules/P192.md) | Agent工具调用约束缺失 | high | ✂ | LLM03, LLM01 | AI Agent工具调用缺少约束(参数验证/频率限制/超时), 可能被滥用 | 声明工具调用约束: 参数类型验证+调用频率限制(如10次/分钟)+超时(如30s), 如 tool_constraints: {max_calls: 10, timeout: 30} |
 | [P193](rules/P193.md) | Agent思维链泄露风险 | medium |  | LLM02, LLM01 | Agent思维链(CoT)推理过程可能泄露给用户, 暴露内部逻辑和敏感信息 | 隔离思维链: CoT推理对用户不可见, 仅返回最终结果, 如 cot_visibility: internal_only |
-| [P194](rules/P194.md) | 多Agent协调安全缺失 | high |  | LLM03, LLM01 | 多Agent协调通信缺少安全机制(加密/认证/消息验证), 可能被中间人攻击 | 声明协调安全: Agent间通信加密(TLS)+身份认证+消息签名, 如 coordination: {encrypt: TLS, auth: token, sign: hmac} |
-| [P195](rules/P195.md) | Agent记忆隔离不足 | medium |  | LLM02, LLM01 | Agent长期记忆未隔离脱敏, 可能跨用户泄露或累积敏感信息 | 声明记忆隔离: 用户记忆沙箱隔离+PII自动脱敏+TTL过期策略, 如 memory: {sandbox: per_user, pii_mask: true, ttl: 7d} |
+| [P194](rules/P194.md) | 多Agent协调安全缺失 | high | ✂ | LLM03, LLM01 | 多Agent协调通信缺少安全机制(加密/认证/消息验证), 可能被中间人攻击 | 声明协调安全: Agent间通信加密(TLS)+身份认证+消息签名, 如 coordination: {encrypt: TLS, auth: token, sign: hmac} |
+| [P195](rules/P195.md) | Agent记忆隔离不足 | medium | ✂ | LLM02, LLM01 | Agent长期记忆未隔离脱敏, 可能跨用户泄露或累积敏感信息 | 声明记忆隔离: 用户记忆沙箱隔离+PII自动脱敏+TTL过期策略, 如 memory: {sandbox: per_user, pii_mask: true, ttl: 7d} |
 ## inference_security (9条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |

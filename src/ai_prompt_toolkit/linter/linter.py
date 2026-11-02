@@ -99,15 +99,25 @@ _AUTO_APPEND_FIXES: dict[str, str] = {
     #   P190 ✗ 级联 P048(标点混用)+P124(权限最小化更深声明)——拒绝留痕 P3-42。
     "P187": "\n\n[线程安全] 使用 napi_threadsafe_function, 主线程约束明确标注",
     "P188": "\n\n[沙箱2.0] 应用沙箱路径 /data/app/el2/100/<package>/, 禁止硬编码绝对路径",
+    # R363-E1(P3-42 第三族 T1 取证后裁决): P191-P195 Agent 安全族 4/5 过三判据:
+    #   P191(简版"permissions: [read, search]"零级联) / P192(纯中文无冒号
+    #   变体消 P048) / P194(原版即零级联) / P195(去 PII/sandbox 词变体消
+    #   P114/P188) ✓;
+    #   P193 ✗ 结构性冲突——清除关键词(隔离/推理/思维链)本身就是 P028
+    #   (链式指令缺失)复杂度指标词, 任何清除追加必然触发 P028, 措辞不可解。
+    "P191": "\n\n[权限边界] permissions: [read, search]",
+    "P192": "\n\n[工具约束] 频率限制每分钟 10 次 超时 30 秒 参数类型验证",
+    "P194": "\n\n[协调安全] coordination: {encrypt: TLS, 身份认证: true, 消息签名: hmac}",
+    "P195": "\n\n[记忆隔离] 记忆 per_user 隔离, 自动脱敏, TTL 30d",
 }
 
 # R360-N2: CLI --fix 自动应用集单一真源(声明面统一口径, P3-41 落地)。
 # 语义区分: AUTO_FIXABLE_RULES(fixer.py, 73, R360-F5 收窄后=引擎真实分派集)
-# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(57)=--fix 默认自动应用集
-# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 49 + 回落安全子集 2;
-#  R361-E1 追加表 45→47=P183/P185; R362-E1 47→49=P187/P188 过三判据合入)。
-# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 51,
-# 引擎专属 67, 合计可修 124。增删 if 链规则必须同步本集——
+# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(61)=--fix 默认自动应用集
+# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 53 + 回落安全子集 2;
+#  追加表族推进: R361 45→47 / R362 47→49 / R363 49→53, 均三判据取证后合入)。
+# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 55,
+# 引擎专属 67, 合计可修 128。增删 if 链规则必须同步本集——
 # tests/test_r360_cli_fix_rules.py 计数钉死。
 _EXPLICIT_FIX_RULES = frozenset({"P005", "P006", "P016", "P025", "P026", "P029"})
 CLI_AUTO_FIX_RULES: frozenset[str] = _EXPLICIT_FIX_RULES | frozenset(_AUTO_APPEND_FIXES) | _SAFE_FALLBACK_RULES
