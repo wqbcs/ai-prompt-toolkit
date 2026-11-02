@@ -2,12 +2,12 @@
 
 > 本文件由 `scripts/gen_rules_doc.py` 从规则注册表自动生成, 请勿手工编辑
 >
-> 版本: v67.34.147 | 总规则: 271 | 可自动修复: 141
+> 版本: v67.34.148 | 总规则: 271 | 可自动修复: 145
 
 ## 图例
 
 - **严重级**: critical > high > medium > low > info
-- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计141条)——`prompt-cli lint --fix` 默认自动应用74条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
+- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计145条)——`prompt-cli lint --fix` 默认自动应用78条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
 - **OWASP**: 对应 OWASP LLM Top 10 2026 映射(如 LLM01=提示注入)
 - **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
 - **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): P094←P130
@@ -626,11 +626,11 @@
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P211](rules/P211.md) | ArkUI懒加载缺失 | high |  | LLM03, LLM01 | 鸿蒙NEXT长列表未使用LazyForEach懒加载, 可能导致内存溢出和渲染卡顿 | 使用LazyForEach替代ForEach: LazyForEach(dataSource, item => ListItem, keyGenerator) |
-| [P212](rules/P212.md) | ObservedV2装饰器误用 | medium |  | LLM03, LLM01 | @ObservedV2/@Trace装饰器使用不当, 状态更新可能无法正确触发UI刷新 | 确保@ObservedV2类属性用@Trace装饰, 嵌套对象需递归装饰, 参考: @ObservedV2 class Model { @Trace value: number = 0 } |
-| [P213](rules/P213.md) | 原生绑定安全 | high |  | LLM03, LLM01 | NAPI/FFI调用未做参数校验和边界检查, 可能导致内存越界/类型混淆 | NAPI安全: napi_value类型检查+长度校验+null检查, 如 napi_get_value_string_utf8 前先 napi_typeof 验证 |
+| [P211](rules/P211.md) | ArkUI懒加载缺失 | high | ✂ | LLM03, LLM01 | 鸿蒙NEXT长列表未使用LazyForEach懒加载, 可能导致内存溢出和渲染卡顿 | 使用LazyForEach替代ForEach: LazyForEach(dataSource, item => ListItem, keyGenerator) |
+| [P212](rules/P212.md) | ObservedV2装饰器误用 | medium | ✂ | LLM03, LLM01 | @ObservedV2/@Trace装饰器使用不当, 状态更新可能无法正确触发UI刷新 | 确保@ObservedV2类属性用@Trace装饰, 嵌套对象需递归装饰, 参考: @ObservedV2 class Model { @Trace value: number = 0 } |
+| [P213](rules/P213.md) | 原生绑定安全 | high | ✂ | LLM03, LLM01 | NAPI/FFI调用未做参数校验和边界检查, 可能导致内存越界/类型混淆 | NAPI安全: napi_value类型检查+长度校验+null检查, 如 napi_get_value_string_utf8 前先 napi_typeof 验证 |
 | [P214](rules/P214.md) | 元服务权限过度 | medium |  | LLM03, LLM01 | 元服务声明过多系统权限, 增加攻击面和用户信任成本 | 最小权限原则: 仅声明必要权限, 使用ohos.permission精简列表, 避免ohos.permission.ALL |
-| [P215](rules/P215.md) | 分布式数据同步安全 | high |  | LLM03, LLM01 | 分布式数据同步未加密/未校验, 跨设备传输可能泄露敏感信息 | 分布式安全: distributedDB加密+数据签名+设备认证, 如 distributedDB: {encrypt: true, algorithm: 'AES-256'} |
+| [P215](rules/P215.md) | 分布式数据同步安全 | high | ✂ | LLM03, LLM01 | 分布式数据同步未加密/未校验, 跨设备传输可能泄露敏感信息 | 分布式安全: distributedDB加密+数据签名+设备认证, 如 distributedDB: {encrypt: true, algorithm: 'AES-256'} |
 ## multimodal_security (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |

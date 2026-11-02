@@ -148,16 +148,28 @@ _AUTO_APPEND_FIXES: dict[str, str] = {
     "P208": "\n\n[溯源标注] attribution: true",
     "P209": "\n\n[窗口限制] max_chunks: 5, max_total_tokens: 4096",
     "P210": "\n\n[嵌入锁定] embedding_model pin: text-embedding-3-small",
+    # R367-E1(P3-42 第七族 T1 取证后裁决): P211-P215 鸿蒙 API16 族 4/5 过
+    # 三判据(终版措辞×多触发文本矩阵 PASS):
+    #   P211(IDataSource 词消 P172 级联, 全角顿号消 P048) /
+    #   P212(@Trace 词即清除) / P213(napi_typeof 中文变体,
+    #   英文"null 检查"变体级联 P010/P182 否决) / P215(encrypt 配置态,
+    #   中文"AES-256, 数据签名"逗号级联 P048 否决);
+    #   P214 ✗ 结构性——双分支锚点均在原文(ohos.permission.ALL 存在性
+    #   / >5 权限枚举计数), 追加不可解, 同 P198/P199 族。
+    "P211": "\n\n[懒加载] 使用 LazyForEach 懒加载、数据源实现 IDataSource 接口",
+    "P212": "\n\n[状态装饰] @ObservedV2 类属性用 @Trace 装饰",
+    "P213": "\n\n[参数校验] napi_typeof 验证类型后再取值",
+    "P215": "\n\n[同步加密] encrypt: true, algorithm: AES-256",
 }
 
 # R360-N2: CLI --fix 自动应用集单一真源(声明面统一口径, P3-41 落地)。
 # 语义区分: AUTO_FIXABLE_RULES(fixer.py, 73, R360-F5 收窄后=引擎真实分派集)
-# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(74)=--fix 默认自动应用集
-# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 66 + 回落安全子集 2;
+# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(78)=--fix 默认自动应用集
+# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 70 + 回落安全子集 2;
 #  追加表族推进: R361 45→47 / R362 47→49 / R363 49→53 / R364 53→56
-#  / R365 56→61 / R366 61→66, 均三判据取证后合入)。
-# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 68,
-# 引擎专属 67, 合计可修 141。增删 if 链规则必须同步本集——
+#  / R365 56→61 / R366 61→66 / R367 66→70, 均三判据取证后合入)。
+# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 72,
+# 引擎专属 67, 合计可修 145。增删 if 链规则必须同步本集——
 # tests/test_r360_cli_fix_rules.py 计数钉死。
 _EXPLICIT_FIX_RULES = frozenset({"P005", "P006", "P016", "P025", "P026", "P029"})
 CLI_AUTO_FIX_RULES: frozenset[str] = _EXPLICIT_FIX_RULES | frozenset(_AUTO_APPEND_FIXES) | _SAFE_FALLBACK_RULES

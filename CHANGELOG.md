@@ -2,6 +2,25 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.148] - 2026-11-02
+
+### Added（R367：P3-42 第七族）
+
+- **P211/P212/P213/P215 autofix 合入（P3-42 第七族 T1 取证, `_AUTO_APPEND_FIXES` 66→70）**：鸿蒙 API16 族 4/5 过三判据（终版措辞×多触发文本矩阵 PASS, CLI_AUTO_FIX_RULES 74→78, 可修并集 141→145）——措辞裁决留痕：P211 补 IDataSource 词消 P172（LazyForEach 数据源声明）+ 全角顿号消 P048; P213 中文变体过（英文"null 检查"变体级联 P010/P182 否决）; P215 encrypt 配置态（中文"AES-256, 数据签名"逗号级联 P048 否决）; **P214 ✗ 结构性**（双分支锚点均在原文：ohos.permission.ALL 存在性 / >5 权限枚举计数, 追加不可解, 同 P198/P199 族）——拒绝钉死累计 10 条
+
+### Fixed（R366 补录）
+
+- **r329 徽章测试假红根治**：全量 pytest 7338 唯一失败=test_stale_autofix_count_repaired——陈旧值 "1条可自动修复" 恰是真实计数 **141** 的子串（"14**1条**可自动修复"）, 数值巧合非产品缺陷; 陈旧值改 999（任何真实计数不含）, 22/22 绿
+
+### Changed
+
+- 版本 v67.34.147 → v67.34.148（4 处: pyproject/__init__/README 徽章/npm 锁步）
+- **"可自动修复"口径**：并集 141→145（--fix 78 / 引擎 73 / 交集 6）, README×3/rules.md/徽章真源同步
+
+### 验证
+
+- 全量 pytest 7338（R366 合并态, 1 failed=r329 假红→本轮根治后 22/22）; 受影响电池（r360 14+r118）| 双基线不回归 | ruff 变更面 clean
+
 ## [v67.34.147] - 2026-11-02
 
 ### Added（R366：P3-42 第六族）
