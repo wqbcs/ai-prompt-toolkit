@@ -7,7 +7,7 @@
 ## 图例
 
 - **严重级**: critical > high > medium > low > info
-- **可自动修复**: 标记 ✂ 的规则支持 `prompt-cli lint --fix` 自动修复
+- **可自动修复**: 标记 ✂ 的规则可由修复引擎自动修复(LSP Quick Fix, 共198条)；其中 `prompt-cli lint --fix` 默认自动应用53条安全子集
 - **OWASP**: 对应 OWASP LLM Top 10 2026 映射(如 LLM01=提示注入)
 - **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
 - **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): P094←P130

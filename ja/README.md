@@ -12,7 +12,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Version](https://img.shields.io/badge/Version-67.34.140-orange.svg)](../CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/Tests-7311%20passed-brightgreen.svg)](../tests/)
+[![Tests](https://img.shields.io/badge/Tests-7320%20passed-brightgreen.svg)](../tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](../.github/workflows/ci-green-streak.yml)
 [![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40708probes-brightgreen.svg)](../docs/规则漏检率基线.md)
 [![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](../docs/规则误报率基线.md)
@@ -298,7 +298,7 @@ description 乖離）、隠しチャネル（ゼロ幅 / 制御文字）を遮�
 ### 差別化優位
 
 - **フルライフサイクル網羅** — Lint→Scan→Probe→RedTeam→Evaluate→Compliance→Version 全チェーンをカバーする唯一のプロンプトツール
-- **LLM 呼び出しゼロの Lint** — 271 件の静的解析ルール（198 件自動修正可）、token を一切消費せずプロンプト品質を検出
+- **LLM 呼び出しゼロの Lint** — 271 件の静的解析ルール（198 件自動修正可：`--fix` は 53 件の安全サブセットを既定適用、LSP Quick Fix / 修復エンジンが全件対応）、token を一切消費せずプロンプト品質を検出
 - **OWASP LLM Top 10 2026** — 23 プロブ → LLM01–LLM10 完全対応、準拠レポート + 修正提案を自動生成
 - **Huawei Cloud 準拠エンジン** — 7 ドメイン加重スコアリング + 等保 2.0 対応 + CRITICAL 一票否決 + SARIF 出力
 - **意味論 Diff** — セキュリティポリシー変更 = critical アラート、役割 / 制約変更 = high

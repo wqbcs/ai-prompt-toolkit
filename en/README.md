@@ -12,7 +12,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Version](https://img.shields.io/badge/Version-67.34.140-orange.svg)](../CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/Tests-7311%20passed-brightgreen.svg)](../tests/)
+[![Tests](https://img.shields.io/badge/Tests-7320%20passed-brightgreen.svg)](../tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](../.github/workflows/ci-green-streak.yml)
 [![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40708probes-brightgreen.svg)](../docs/规则漏检率基线.md)
 [![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](../docs/规则误报率基线.md)
@@ -320,7 +320,7 @@ don't claim to cover surfaces we can't.
 ### Differentiators
 
 - **Full-lifecycle coverage** — the only prompt tool covering the entire Lint→Scan→Probe→RedTeam→Evaluate→Compliance→Version chain
-- **Zero-LLM-call lint** — 271 static-analysis rules (198 auto-fixable); detect prompt quality without consuming a single token
+- **Zero-LLM-call lint** — 271 static-analysis rules (198 auto-fixable: `--fix` auto-applies a 53-rule safe subset; LSP Quick Fix / the fixer engine covers all); detect prompt quality without consuming a single token
 - **OWASP LLM Top 10 2026** — 23 probes → full LLM01–LLM10 mapping (2025→2026 migrated), auto-generated compliance report + remediation advice
 - **Huawei Cloud compliance engine** — 7-domain weighted scoring + MLPS 2.0 mapping + CRITICAL one-vote veto + SARIF output
 - **Semantic diff** — security-policy change = critical alert; role/constraint change = high

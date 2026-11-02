@@ -11,7 +11,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/Version-67.34.140-orange.svg)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/Tests-7311%20passed-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-7320%20passed-brightgreen.svg)](tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](.github/workflows/ci-green-streak.yml)
 [![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40708probes-brightgreen.svg)](docs/规则漏检率基线.md)
 [![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](docs/规则误报率基线.md)
@@ -439,7 +439,7 @@ OWASP MCP Top 10 MCP03，真实 payload 探针先行）、rug pull（description
 ### 差异化优势
 
 - **全生命周期覆盖**：唯一覆盖 Lint→Scan→Probe→RedTeam→Evaluate→Compliance→Version 全链路的Prompt工具
-- **零LLM调用Lint**：271条静态分析规则(198条可自动修复)，无需消耗Token即可检测Prompt质量
+- **零LLM调用Lint**：271条静态分析规则(198条可自动修复：`--fix`默认应用53条安全子集，LSP Quick Fix/修复引擎覆盖全部)，无需消耗Token即可检测Prompt质量
 - **OWASP LLM Top 10 2026**：23 探针→LLM01-LLM10 映射（2 探针未单列 OWASP 项），自动生成合规报告+修复建议
 - **华为云合规引擎**：7域加权评分+等保2.0映射+CRITICAL一票否决+SARIF输出
 - **语义Diff**：安全策略变更=critical级告警，角色/约束变更=high级

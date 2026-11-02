@@ -42,7 +42,7 @@ pip install "ai-prompt-toolkit[lsp]"     # 含 pygls 1.x + lsprotocol 2023.x
 | 服务身份 | `prompt-lsp` v1.0.0 |
 | capabilities | `positionEncoding=utf-16` / `textDocumentSync`(openClose+增量) / `hoverProvider` / `codeActionProvider` |
 | diagnostics | did_open / did_change 触发，**300ms debounce**；did_close 即清空 |
-| hover | 规则详情 + remediation + `⚡ 可自动修复`（`AUTO_FIXABLE_RULES`） |
+| hover | 规则详情 + remediation + `⚡ 可自动修复`（双口径单一真源：`--fix` 自动应用 53 集标 `(--fix)`；修复引擎 198 集标 `(Quick Fix/修复引擎, --fix 默认不应用)`） |
 | codeAction | QuickFix 双形态（"修复 P###" / "查看 P### 详情"） |
 | 自定义通知 | `prompt/score`（质量分推送：score/total_rules/passed/failed/lint_time_ms） |
 | code | `P###` / `MCP-###`（与 CLI lint 同一规则集，当前 271 条） |

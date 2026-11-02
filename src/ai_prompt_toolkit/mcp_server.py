@@ -2824,6 +2824,7 @@ def _tool_harmonyos_template_generate(args: dict[str, Any]) -> dict[str, Any]:
 
 def _tool_prompt_lint_json_schema(args: dict[str, Any]) -> dict[str, Any]:
     from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES
+    from ai_prompt_toolkit.linter.linter import CLI_AUTO_FIX_RULES
     from ai_prompt_toolkit.linter.rules import get_all_rules
 
     category = args.get("category", "")
@@ -2862,6 +2863,8 @@ def _tool_prompt_lint_json_schema(args: dict[str, Any]) -> dict[str, Any]:
                         "description": {"type": "string"},
                         "remediation": {"type": "string"},
                         "auto_fixable": {"type": "boolean"},
+                        # R360-N2: --fix 自动应用集(53)与引擎集(198)双口径(additive)
+                        "cli_auto_fix": {"type": "boolean"},
                     },
                     "required": ["rule_id", "name", "category", "severity"],
                 },
@@ -2877,12 +2880,14 @@ def _tool_prompt_lint_json_schema(args: dict[str, Any]) -> dict[str, Any]:
     for r in rules:
         entry = r.to_dict()
         entry["auto_fixable"] = r.rule_id in AUTO_FIXABLE_RULES
+        entry["cli_auto_fix"] = r.rule_id in CLI_AUTO_FIX_RULES
         rules_data.append(entry)
     return {
         "schema": schema,
         "rules": rules_data,
         "total_count": len(rules_data),
         "auto_fixable_count": sum(1 for r in rules if r.rule_id in AUTO_FIXABLE_RULES),
+        "cli_auto_fix_count": sum(1 for r in rules if r.rule_id in CLI_AUTO_FIX_RULES),
     }
 
 

@@ -181,6 +181,7 @@ if _HAS_LSP:
     @server.feature(lsp.TEXT_DOCUMENT_HOVER)
     def hover(params: lsp.HoverParams) -> lsp.Hover | None:
         from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES
+        from ai_prompt_toolkit.linter.linter import CLI_AUTO_FIX_RULES
         from ai_prompt_toolkit.linter.rules import _RULE_MAP
 
         uri = params.text_document.uri
@@ -195,8 +196,12 @@ if _HAS_LSP:
                 rule = _RULE_MAP.get(rule_id)
                 if rule:
                     content = f"**{rule_id}: {rule.name}**\n\n{rule.description}\n\n修复: {rule.remediation}"
-                    if rule_id in AUTO_FIXABLE_RULES:
+                    # R360-N2: 语义区分——--fix 自动应用 53 集 vs 修复引擎 198 集
+                    # (R359 前全 198 标 "--fix"=能力超声称, P3-41 落地)。
+                    if rule_id in CLI_AUTO_FIX_RULES:
                         content += "\n\n⚡ 可自动修复(--fix)"
+                    elif rule_id in AUTO_FIXABLE_RULES:
+                        content += "\n\n⚡ 可自动修复(Quick Fix/修复引擎, --fix 默认不应用)"
                     return lsp.Hover(contents=lsp.MarkupContent(kind=lsp.MarkupKind.Markdown, value=content))
         return None
 

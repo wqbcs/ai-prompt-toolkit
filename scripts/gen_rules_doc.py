@@ -38,6 +38,8 @@ def build_all() -> tuple[str, dict[str, str]]:
 
     explanations = get_all_explanations(include_metrics=True)
     auto_fixable_count = sum(1 for e in explanations if e["auto_fixable"])
+    # R360-N2: 图例双口径——✂=修复引擎可修(198); 其中 --fix 自动应用 53 安全子集
+    cli_fixable_count = sum(1 for e in explanations if e["cli_fixable"])
     category_counts = Counter(e["category"] for e in explanations)
     synonym_note = " · ".join(f"{main}←{'/'.join(subs)}" for main, subs in sorted(SYNONYM_RULE_GROUPS.items()))
 
@@ -51,7 +53,11 @@ def build_all() -> tuple[str, dict[str, str]]:
     lines.append("## 图例")
     lines.append("")
     lines.append("- **严重级**: critical > high > medium > low > info")
-    lines.append("- **可自动修复**: 标记 ✂ 的规则支持 `prompt-cli lint --fix` 自动修复")
+    # R360-N2: 旧图例"✂=支持 --fix"对引擎专属规则失实(P3-41)——双口径澄清
+    lines.append(
+        f"- **可自动修复**: 标记 ✂ 的规则可由修复引擎自动修复(LSP Quick Fix, 共{auto_fixable_count}条)；"
+        f"其中 `prompt-cli lint --fix` 默认自动应用{cli_fixable_count}条安全子集"
+    )
     lines.append(f"- **OWASP**: 对应 {OWASP_LLM_TOP_10_2026_LABEL} 映射(如 LLM01=提示注入)")
     lines.append("- **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)")
     if synonym_note:

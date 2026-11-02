@@ -69,6 +69,7 @@ def _explanation_for(
     probe_count: int,
 ) -> dict[str, Any]:
     from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES
+    from ai_prompt_toolkit.linter.linter import CLI_AUTO_FIX_RULES
     from ai_prompt_toolkit.probe_framework import OWASP_LLM_TOP_10_2026
 
     severity = rule.severity.value if hasattr(rule.severity, "value") else str(rule.severity)
@@ -92,7 +93,10 @@ def _explanation_for(
         "description_en": rule.description_en,
         "remediation": rule.remediation,
         "remediation_en": rule.remediation_en,
+        # R360-N2: auto_fixable=修复引擎能力集(198); cli_fixable=--fix 自动
+        # 应用集(53)——声明面双口径单一真源, additive 字段不破坏既有消费方。
         "auto_fixable": rule.rule_id in AUTO_FIXABLE_RULES,
+        "cli_fixable": rule.rule_id in CLI_AUTO_FIX_RULES,
         "status": status,
         "deprecated_since": getattr(rule, "deprecated_since", "") or "",
         "removal_version": getattr(rule, "removal_version", "") or "",
@@ -179,8 +183,6 @@ def build_rules_export(lang: str = "both", include_metrics: bool = False) -> dic
     零新逻辑: 复用 _explanation_for 聚合面(to_dict 单一真源 + golden 探针/
     waiver 模板/synonym 既有数据), 不复制规则内容。
     """
-    from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES
-
     if lang not in ("zh", "en", "both"):
         raise ValueError(f"未知 lang={lang!r} (zh|en|both)")
     explanations = get_all_explanations(include_metrics=include_metrics)
@@ -195,7 +197,10 @@ def build_rules_export(lang: str = "both", include_metrics: bool = False) -> dic
             "severity": e["severity"],
             "family": e.get("family", ""),
             "status": e.get("status", "active"),
-            "fixable": e["rule_id"] in AUTO_FIXABLE_RULES,
+            # R360-N2: fixable=引擎 198 集(保持既有语义, test_r242 钉死);
+            # cli_fixable=--fix 自动应用 53 集(additive, 单一真源复用 to_dict)。
+            "fixable": e["auto_fixable"],
+            "cli_fixable": e["cli_fixable"],
             "owasp_refs": list(e.get("owasp_refs", [])),
             "golden_probes": list(e.get("golden_probes", [])),
             "synonym_main": e.get("synonym_main"),
@@ -245,7 +250,14 @@ def format_explanation_markdown(e: dict[str, Any]) -> str:
     meta = f"> 严重级: {emoji} {sev} | 类别: {e['category']}"
     if e.get("family"):
         meta += f" | 家族: {e['family']}"
-    meta += f" | 可自动修复: {'✂ 是' if e['auto_fixable'] else '否'}"
+    # R360-N2: 三态语义——--fix 自动应用(53, 含引擎外 P026/P029) /
+    # 引擎专属(147=198-交集51) / 不可修。交集 51 与 CLI 专属 2 均标 (--fix)。
+    if e.get("cli_fixable"):
+        meta += " | 可自动修复: ✂ 是(--fix)"
+    elif e["auto_fixable"]:
+        meta += " | 可自动修复: ✂ 是(Quick Fix/修复引擎)"
+    else:
+        meta += " | 可自动修复: 否"
     if e.get("status") == "deprecated":
         meta += f" | ⚠ 弃用({e.get('deprecated_since', '')} 起, {e.get('removal_version', '')} 摘除)"
     lines.append(meta)
