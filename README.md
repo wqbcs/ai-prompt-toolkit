@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 <img src="https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/assets/logo.svg" width="128" alt="AI Prompt Toolkit" />
 
 # AI Prompt Toolkit

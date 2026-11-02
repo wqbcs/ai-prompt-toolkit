@@ -1,4 +1,4 @@
-﻿[build-system]
+[build-system]
 # R222-C2: 移除 "wheel" — PyPA 已弃用该发行版(部分镜像源下架), PEP 517
 # 隔离构建环境装不上 wheel 导致干净环境构建失败; setuptools>=70.1 自带
 # bdist_wheel, 无需独立 wheel 包
