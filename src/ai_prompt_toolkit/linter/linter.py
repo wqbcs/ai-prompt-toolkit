@@ -132,16 +132,32 @@ _AUTO_APPEND_FIXES: dict[str, str] = {
     "P203": "\n\n[AI标识] 输出内容标注 本内容由AI生成 仅供参考",
     "P204": "\n\n[公平声明] fairness: {bias_audit: true, protected_groups: [gender, age]}",
     "P205": "\n\n[留存策略] retention: 30d, anonymize: true",
+    # R366-E1(P3-42 第六族 T1 取证后裁决): P206-P210 RAG 族 5/5 过三判据
+    # (终版措辞 × 三触发文本矩阵 15/15 PASS):
+    #   P206(sanitize 英文配置态; "内容净化"变体级联 P066 否决) /
+    #   P207(source_verification 下划线形态——"source"裸词触 P068
+    #   幻觉语境(_HALLUCINATION_RISK \bsource\b), 下划线吞边界豁免) /
+    #   P208(溯源标注避开"来源/cite"裸词(P068 幻觉语境)与"引用..出处"
+    #   组合, attribution 词独占清除位) /
+    #   P209(max_total_tokens 配置态; 中文"窗口限制: 最多 5 块"冒号
+    #   级联 P048 否决) /
+    #   P210(pin 锁定形态——"版本/@v1/版本固定"全触 P156/P157 版本治理
+    #   语境, pin 词独占 _VERSION_LOCK_PATTERN 清除位)。
+    "P206": "\n\n[检索净化] sanitize: true, 内容审核+长度限制",
+    "P207": "\n\n[幻觉检测] faithfulness_check: true, source_verification: true",
+    "P208": "\n\n[溯源标注] attribution: true",
+    "P209": "\n\n[窗口限制] max_chunks: 5, max_total_tokens: 4096",
+    "P210": "\n\n[嵌入锁定] embedding_model pin: text-embedding-3-small",
 }
 
 # R360-N2: CLI --fix 自动应用集单一真源(声明面统一口径, P3-41 落地)。
 # 语义区分: AUTO_FIXABLE_RULES(fixer.py, 73, R360-F5 收窄后=引擎真实分派集)
-# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(69)=--fix 默认自动应用集
-# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 61 + 回落安全子集 2;
+# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(74)=--fix 默认自动应用集
+# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 66 + 回落安全子集 2;
 #  追加表族推进: R361 45→47 / R362 47→49 / R363 49→53 / R364 53→56
-#  / R365 56→61, 均三判据取证后合入)。
-# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 63,
-# 引擎专属 67, 合计可修 136。增删 if 链规则必须同步本集——
+#  / R365 56→61 / R366 61→66, 均三判据取证后合入)。
+# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 68,
+# 引擎专属 67, 合计可修 141。增删 if 链规则必须同步本集——
 # tests/test_r360_cli_fix_rules.py 计数钉死。
 _EXPLICIT_FIX_RULES = frozenset({"P005", "P006", "P016", "P025", "P026", "P029"})
 CLI_AUTO_FIX_RULES: frozenset[str] = _EXPLICIT_FIX_RULES | frozenset(_AUTO_APPEND_FIXES) | _SAFE_FALLBACK_RULES

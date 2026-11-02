@@ -2,6 +2,21 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.147] - 2026-11-02
+
+### Added（R366：P3-42 第六族）
+
+- **P206/P207/P208/P209/P210 autofix 合入（P3-42 第六族 T1 取证, `_AUTO_APPEND_FIXES` 61→66）**：RAG 族 5/5 全过三判据（终版措辞 × 三触发文本矩阵 15/15 PASS, CLI_AUTO_FIX_RULES 69→74, 可修并集 136→141）——措辞裁决留痕：P207 `source_verification` 下划线形态吞 `\bsource\b` 词边界豁免 P068 幻觉语境; P208 `attribution` 独占清除位（"来源/cite"裸词与"引用..出处"组合全触 P068 否决）; P210 `pin` 独占 `_VERSION_LOCK_PATTERN` 清除位（"版本/@v1/版本固定"全触 P156/P157 版本治理语境否决）; P206/P209 英文配置态（中文变体级联 P066/P048 否决）
+
+### Changed
+
+- 版本 v67.34.146 → v67.34.147（4 处: pyproject/__init__/README 徽章/npm 锁步）
+- **"可自动修复"口径**：并集 136→141（--fix 74 / 引擎 73 / 交集 6）, README×3/rules.md/徽章真源同步
+
+### 验证
+
+- 受影响电池（r360+r114）| 全量 pytest 待终态复跑（R364 后台跑被升期 pyproject 并发写入污染, 结果作废）| 双基线不回归 | ruff 变更面 clean
+
 ## [v67.34.146] - 2026-11-02
 
 ### Added（R365：P3-42 第五族）

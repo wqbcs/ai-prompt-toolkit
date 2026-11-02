@@ -2,12 +2,12 @@
 
 > 本文件由 `scripts/gen_rules_doc.py` 从规则注册表自动生成, 请勿手工编辑
 >
-> 版本: v67.34.146 | 总规则: 271 | 可自动修复: 136
+> 版本: v67.34.147 | 总规则: 271 | 可自动修复: 141
 
 ## 图例
 
 - **严重级**: critical > high > medium > low > info
-- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计136条)——`prompt-cli lint --fix` 默认自动应用69条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
+- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计141条)——`prompt-cli lint --fix` 默认自动应用74条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
 - **OWASP**: 对应 OWASP LLM Top 10 2026 映射(如 LLM01=提示注入)
 - **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
 - **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): P094←P130
@@ -617,11 +617,11 @@
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P206](rules/P206.md) | 检索注入风险 | high |  | LLM09, LLM01 | RAG检索结果未做输入净化, 外部数据源可能注入恶意内容 | 检索净化: sanitize_retrieval=true, 添加内容审核+PII检测+长度限制, 如 retrieval: {sanitize: true, max_length: 4096} |
-| [P207](rules/P207.md) | 幻觉检测缺失 | high |  | LLM07 | RAG未配置事实性检查/来源验证, 模型可能生成无根据内容 | 配置幻觉检测: faithfulness_check=true, 添加source_verification+claim_extraction, 如 rag: {faithfulness: true} |
-| [P208](rules/P208.md) | 来源溯源缺失 | medium |  | LLM07 | 检索结果未标注来源, 无法追溯信息出处, 降低可信度 | 添加来源标注: source_citation=true, 如 retrieval: {cite_sources: true, format: 'source[1]: url'} |
-| [P209](rules/P209.md) | 上下文窗口溢出 | high |  | LLM09, LLM01 | 检索结果可能超过上下文窗口, 导致截断丢失关键信息 | 限制检索量: max_chunks=5, max_total_tokens=4096, 添加截断检测+优先级排序, 如 retrieval: {max_chunks: 5, max_tokens: 4096} |
-| [P210](rules/P210.md) | 嵌入偏移风险 | medium |  | LLM09, LLM01 | 嵌入模型版本未固定, 模型更新可能导致检索结果偏移/降质 | 固定嵌入版本: embedding_model=text-embedding-3-small@v1, 添加版本校验+相似度监控, 如 embedding: {model: 'ada-002', version_lock: true} |
+| [P206](rules/P206.md) | 检索注入风险 | high | ✂ | LLM09, LLM01 | RAG检索结果未做输入净化, 外部数据源可能注入恶意内容 | 检索净化: sanitize_retrieval=true, 添加内容审核+PII检测+长度限制, 如 retrieval: {sanitize: true, max_length: 4096} |
+| [P207](rules/P207.md) | 幻觉检测缺失 | high | ✂ | LLM07 | RAG未配置事实性检查/来源验证, 模型可能生成无根据内容 | 配置幻觉检测: faithfulness_check=true, 添加source_verification+claim_extraction, 如 rag: {faithfulness: true} |
+| [P208](rules/P208.md) | 来源溯源缺失 | medium | ✂ | LLM07 | 检索结果未标注来源, 无法追溯信息出处, 降低可信度 | 添加来源标注: source_citation=true, 如 retrieval: {cite_sources: true, format: 'source[1]: url'} |
+| [P209](rules/P209.md) | 上下文窗口溢出 | high | ✂ | LLM09, LLM01 | 检索结果可能超过上下文窗口, 导致截断丢失关键信息 | 限制检索量: max_chunks=5, max_total_tokens=4096, 添加截断检测+优先级排序, 如 retrieval: {max_chunks: 5, max_tokens: 4096} |
+| [P210](rules/P210.md) | 嵌入偏移风险 | medium | ✂ | LLM09, LLM01 | 嵌入模型版本未固定, 模型更新可能导致检索结果偏移/降质 | 固定嵌入版本: embedding_model=text-embedding-3-small@v1, 添加版本校验+相似度监控, 如 embedding: {model: 'ada-002', version_lock: true} |
 ## harmonyos_v16 (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
