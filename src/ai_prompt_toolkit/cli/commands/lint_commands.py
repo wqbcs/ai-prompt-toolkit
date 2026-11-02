@@ -616,7 +616,10 @@ def lint(
         with ThreadPoolExecutor(max_workers=parallel) as _ex:
             parallel_results = dict(zip([str(t) for t in templates], _ex.map(_lint_one, templates)))
 
-    if _has_rich:
+    # R360-F6: 机器格式(json/summary)stdout 纯净性——rich 进度条终态渲染会
+    # 污染 stdout(VSCode 扩展/CI 解析 JSON 直接失败, 实测复现)。832 行
+    # "Lint完成"摘要已对 json/summary 豁免, 本处进度条同口径豁免。
+    if _has_rich and fmt not in ("json", "summary"):
         from ai_prompt_toolkit.cli_helpers import friendly_progress_label
 
         with Progress(
@@ -773,6 +776,27 @@ def lint(
                 click.echo(f"warning: GITHUB_STEP_SUMMARY 写入失败(已忽略): {e}", err=True)
         # summary 面自带三要素 digest — 不 return: 必须继续走 fail-on/gate 正式裁决
         # (return 会绕过 sys.exit 门禁=协议破坏); 装饰面由下方 fmt != "summary" 排除
+    elif fmt == "json":
+        # R360-F6: json 落 stdout(此前 json 无 stdout 分支——扩展/CI 解析stdout
+        # 只能拿到进度条+摘要=机器通道名存实亡, node spawn 实测复现)。
+        # 结构与 --output 报告同源(report_result_dicts 单一真源); stdout 纯净性
+        # 由 tests/test_r360_json_stdout_purity.py 钉死(进度/摘要/引导全排除)。
+        import json as _json
+
+        click.echo(
+            _json.dumps(
+                {
+                    "_report_type": "lint",
+                    "lint_target": target,
+                    "total_files": len(templates),
+                    "average_score": round(avg_score, 1),
+                    "total_findings": total_findings,
+                    "results": report_result_dicts(all_results),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
     elif fmt == "cli":
         from ai_prompt_toolkit.types import parse_location
 
@@ -821,7 +845,7 @@ def lint(
                             err=True,
                         )
 
-    if fmt != "summary":
+    if fmt not in ("summary", "json"):  # R360-F6: json=机器通道, 摘要不入 stdout
         click.echo(
             f"\nLint完成 | 文件: {len(templates)} | 平均分: {avg_score:.1f}/100 | 问题: {total_findings} | 质量分: {avg_quality:.1f}"
         )
@@ -862,7 +886,7 @@ def lint(
     has_blocking = any(
         getattr(f.severity, "value", str(f.severity)) in ("high", "critical") for r in all_results for f in r.findings
     )
-    if not has_blocking and not ci_mode and fmt != "summary":
+    if not has_blocking and not ci_mode and fmt not in ("summary", "json"):  # R360-F6
         from ai_prompt_toolkit.cli_helpers import clean_result_next_steps
 
         click.echo(clean_result_next_steps(avg_score, len(templates)))
@@ -1471,7 +1495,26 @@ def scan(
                     if hasattr(f, "remediation") and f.remediation:
                         click.echo(f"      修复: {f.remediation}")
 
-    click.echo(f"\n扫描完成 | 文件: {len(templates)} | 安全发现: {total_findings}")
+    if fmt == "json":
+        # R360-F6: scan json 落 stdout(同 lint F6——此前仅 cli 分支+摘要,
+        # 扩展 runScan 的 JSON.parse 永远拿不到数据)。与 --output 报告同源。
+        import json as _json
+
+        click.echo(
+            _json.dumps(
+                {
+                    "_report_type": "security_scan",
+                    "scan_target": target,
+                    "total_files": len(templates),
+                    "total_findings": total_findings,
+                    "results": report_result_dicts(all_results),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+    else:
+        click.echo(f"\n扫描完成 | 文件: {len(templates)} | 安全发现: {total_findings}")
 
     if output:
         report_data = {
