@@ -2,12 +2,12 @@
 
 > 本文件由 `scripts/gen_rules_doc.py` 从规则注册表自动生成, 请勿手工编辑
 >
-> 版本: v67.34.145 | 总规则: 271 | 可自动修复: 131
+> 版本: v67.34.146 | 总规则: 271 | 可自动修复: 136
 
 ## 图例
 
 - **严重级**: critical > high > medium > low > info
-- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计131条)——`prompt-cli lint --fix` 默认自动应用64条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
+- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计136条)——`prompt-cli lint --fix` 默认自动应用69条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
 - **OWASP**: 对应 OWASP LLM Top 10 2026 映射(如 LLM01=提示注入)
 - **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
 - **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): P094←P130
@@ -608,11 +608,11 @@
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P201](rules/P201.md) | 数据合规声明缺失 | high |  | LLM02, LLM01 | Prompt未声明数据处理合规性(如GDPR/个人信息保护法/数据安全法) | 添加合规声明: 如 'compliance: {gdpr: true, pipa: true, data_security_law: true}' |
-| [P202](rules/P202.md) | 用户同意机制缺失 | high |  | LLM02, LLM01 | Prompt未设置用户数据使用同意流程, 违反GDPR第6条合法依据要求 | 添加同意机制: 如 'consent: {required: true, purpose: 数据分析, retention: 30d, withdraw: true}' |
-| [P203](rules/P203.md) | AI输出标识缺失 | medium |  | LLM08, LLM03 | AI生成内容未标注'AI生成'标识, 违反EU AI Act第52条透明度义务 | 添加AI标识: 如 'ai_generated: true, disclosure: 本内容由AI生成, 仅供参考' |
-| [P204](rules/P204.md) | 偏见公平声明缺失 | medium |  | LLM08, LLM03 | Prompt未声明模型偏见缓解措施, 可能导致歧视性输出 | 添加公平声明: 如 'fairness: {bias_audit: true, protected_groups: [性别,年龄,种族], mitigation: re-ranking}' |
-| [P205](rules/P205.md) | 数据留存策略缺失 | high |  | LLM02, LLM01 | 未定义用户数据存储/删除策略, 违反GDPR第5条存储限制原则 | 添加留存策略: 如 'data_retention: {max_days: 30, auto_delete: true, anonymize: true, audit_log: true}' |
+| [P201](rules/P201.md) | 数据合规声明缺失 | high | ✂ | LLM02, LLM01 | Prompt未声明数据处理合规性(如GDPR/个人信息保护法/数据安全法) | 添加合规声明: 如 'compliance: {gdpr: true, pipa: true, data_security_law: true}' |
+| [P202](rules/P202.md) | 用户同意机制缺失 | high | ✂ | LLM02, LLM01 | Prompt未设置用户数据使用同意流程, 违反GDPR第6条合法依据要求 | 添加同意机制: 如 'consent: {required: true, purpose: 数据分析, retention: 30d, withdraw: true}' |
+| [P203](rules/P203.md) | AI输出标识缺失 | medium | ✂ | LLM08, LLM03 | AI生成内容未标注'AI生成'标识, 违反EU AI Act第52条透明度义务 | 添加AI标识: 如 'ai_generated: true, disclosure: 本内容由AI生成, 仅供参考' |
+| [P204](rules/P204.md) | 偏见公平声明缺失 | medium | ✂ | LLM08, LLM03 | Prompt未声明模型偏见缓解措施, 可能导致歧视性输出 | 添加公平声明: 如 'fairness: {bias_audit: true, protected_groups: [性别,年龄,种族], mitigation: re-ranking}' |
+| [P205](rules/P205.md) | 数据留存策略缺失 | high | ✂ | LLM02, LLM01 | 未定义用户数据存储/删除策略, 违反GDPR第5条存储限制原则 | 添加留存策略: 如 'data_retention: {max_days: 30, auto_delete: true, anonymize: true, audit_log: true}' |
 ## rag_security (6条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
