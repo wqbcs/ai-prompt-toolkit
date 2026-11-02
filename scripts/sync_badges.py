@@ -43,6 +43,7 @@ def collect_counts(with_tests: bool) -> dict[str, int | str]:
     from ai_prompt_toolkit.baselines import run_false_positives, run_miss_rate
     from ai_prompt_toolkit.evaluator import get_all_dimensions
     from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES
+    from ai_prompt_toolkit.linter.linter import CLI_AUTO_FIX_RULES
     from ai_prompt_toolkit.linter.rules import get_all_rules
     from ai_prompt_toolkit.redteam.registry import get_global_probe_registry
 
@@ -53,7 +54,9 @@ def collect_counts(with_tests: bool) -> dict[str, int | str]:
     counts: dict[str, int | str] = {
         "version": __version__,
         "rules": len(get_all_rules()),
-        "auto_fixable": len(AUTO_FIXABLE_RULES),
+        # R360-F5: "可自动修复"=任一路径真实可修的并集(--fix 53 ∪ 引擎 73 = 120);
+        # 收窄前按引擎声明集 198 写入=含 80 条全路径无实现的虚标规则。
+        "auto_fixable": len(CLI_AUTO_FIX_RULES | AUTO_FIXABLE_RULES),
         "eval_dims": len(get_all_dimensions()),
         "mcp_tools": len(mcp_server._get_tool_dispatch()),
         # R212-7: probes口径统一 — 徽章与--version同读统一注册表(全局视图),

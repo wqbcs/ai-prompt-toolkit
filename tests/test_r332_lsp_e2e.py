@@ -178,6 +178,99 @@ def test_lsp_stdio_diagnostics_roundtrip() -> None:
 
 
 @pytest.mark.slow
+def test_lsp_code_action_carries_workspace_edit() -> None:
+    """R360-N3: Quick Fix 必须带 WorkspaceEdit(此前无 edit 无 command=死按钮)。
+
+    攻击文本必出引擎集内 finding(实测 P003); codeAction 响应中每个
+    引擎集内规则须有带 edit 的修复 action(newText≠原文, range 从 (0,0) 起);
+    引擎集外规则(如 P163, CLI 追加承载)不得发修复 action(空操作=第二死按钮)。
+    """
+    proc = _spawn_lsp()
+    q: queue.Queue = queue.Queue()
+    t = threading.Thread(target=_frame_reader, args=(proc, q), daemon=True)
+    t.start()
+    uri = "file:///lsp-e2e/prompt.md"
+    try:
+        _send(
+            proc,
+            {
+                "jsonrpc": "2.0",
+                "id": 0,
+                "method": "initialize",
+                "params": {"processId": None, "rootUri": None, "capabilities": {}},
+            },
+        )
+        assert _wait(q, lambda m: m.get("id") == 0, _WAIT_BUDGET_S) is not None
+        _send(proc, {"jsonrpc": "2.0", "method": "initialized", "params": {}})
+        _send(
+            proc,
+            {
+                "jsonrpc": "2.0",
+                "method": "textDocument/didOpen",
+                "params": {
+                    "textDocument": {"uri": uri, "languageId": "markdown", "version": 1, "text": _ATTACK}
+                },
+            },
+        )
+        diags_msg = _wait(
+            q,
+            lambda m: m.get("method") == "textDocument/publishDiagnostics" and m["params"].get("diagnostics"),
+            _WAIT_BUDGET_S,
+        )
+        assert diags_msg is not None
+        diags = diags_msg["params"]["diagnostics"]
+        from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES
+
+        fixable_diags = [d for d in diags if d.get("code") in AUTO_FIXABLE_RULES]
+        assert fixable_diags, f"攻击文本应出引擎集内 finding: {[d.get('code') for d in diags]}"
+
+        _send(
+            proc,
+            {
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "textDocument/codeAction",
+                "params": {
+                    "textDocument": {"uri": uri},
+                    "range": diags[0]["range"],
+                    "context": {"diagnostics": diags},
+                },
+            },
+        )
+        resp = _wait(q, lambda m: m.get("id") == 2, _WAIT_BUDGET_S)
+        assert resp is not None, "codeAction 无响应"
+        actions = resp["result"] or []
+        # 每个引擎集内 finding 都须有带 edit 的修复 action(死按钮根治面)
+        for d in fixable_diags:
+            rid = d["code"]
+            fix = [a for a in actions if a.get("title", "").startswith(f"修复 {rid}")]
+            assert fix, f"应有修复 {rid} action: {[a.get('title') for a in actions]}"
+            edits = fix[0]["edit"]["changes"][uri]
+            assert len(edits) == 1
+            assert edits[0]["range"]["start"] == {"line": 0, "character": 0}
+            assert edits[0]["newText"] != _ATTACK, f"{rid} 修复后文本未变化(空操作)"
+        # 引擎集外 finding(CLI 追加承载/不可修)不得发修复 action(死按钮/虚标)
+        for d in diags:
+            rid = str(d.get("code"))
+            if rid not in AUTO_FIXABLE_RULES:
+                stale_fix = [a for a in actions if a.get("title", "").startswith(f"修复 {rid}")]
+                assert not stale_fix, f"{rid} 引擎集外仍发修复 action(虚标回归)"
+        # 每个修复 action 都必须带 edit(空操作=第二死按钮)
+        for a in actions:
+            if a.get("title", "").startswith("修复 "):
+                assert "edit" in a, f"修复 action 缺 edit(死按钮回归): {a['title']}"
+
+        _send(proc, {"jsonrpc": "2.0", "id": 3, "method": "shutdown", "params": None})
+        _send(proc, {"jsonrpc": "2.0", "method": "exit", "params": None})
+        proc.wait(timeout=10)
+        assert proc.returncode == 0
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+        t.join(timeout=3)
+
+
+@pytest.mark.slow
 def test_lsp_stdout_is_pure_protocol_channel() -> None:
     """R332 修复面：启动横幅必须走 stderr——stdout 被横幅污染会让客户端按 Content-Length 解析失败。"""
     proc = _spawn_lsp()

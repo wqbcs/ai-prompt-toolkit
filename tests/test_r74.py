@@ -108,13 +108,15 @@ class TestR74RuleCount:
     def test_auto_fixable_count_96(self):
         from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES
 
-        assert len(AUTO_FIXABLE_RULES) == 198  # R164扩容后实际值（R358-N4 +2）
+        assert len(AUTO_FIXABLE_RULES) == 73  # R360-F5 收窄后实际值(引擎真实分派集)
 
     def test_p156_in_auto_fixable(self):
-        from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES
+        # R360-F5: P151-P160 修复实现走 CLI 追加路径(linter._AUTO_APPEND_FIXES),
+        # 引擎无分派 → 诚实口径=CLI_AUTO_FIX_RULES 成员
+        from ai_prompt_toolkit.linter.linter import CLI_AUTO_FIX_RULES
 
         for rid in ["P151", "P152", "P153", "P154", "P155", "P156", "P157", "P158", "P159", "P160"]:
-            assert rid in AUTO_FIXABLE_RULES, f"{rid} not in AUTO_FIXABLE_RULES"
+            assert rid in CLI_AUTO_FIX_RULES, f"{rid} not in CLI_AUTO_FIX_RULES"
 
 
 class TestR74OwaspMapping:

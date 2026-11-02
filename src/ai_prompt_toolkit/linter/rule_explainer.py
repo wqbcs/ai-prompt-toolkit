@@ -250,8 +250,8 @@ def format_explanation_markdown(e: dict[str, Any]) -> str:
     meta = f"> 严重级: {emoji} {sev} | 类别: {e['category']}"
     if e.get("family"):
         meta += f" | 家族: {e['family']}"
-    # R360-N2: 三态语义——--fix 自动应用(53, 含引擎外 P026/P029) /
-    # 引擎专属(147=198-交集51) / 不可修。交集 51 与 CLI 专属 2 均标 (--fix)。
+    # R360-N2/F5: 三态语义——--fix 自动应用(53, 含引擎外 47) /
+    # 引擎专属(67=73-交集6) / 不可修。交集 6 与 CLI 专属 47 均标 (--fix)。
     if e.get("cli_fixable"):
         meta += " | 可自动修复: ✂ 是(--fix)"
     elif e["auto_fixable"]:

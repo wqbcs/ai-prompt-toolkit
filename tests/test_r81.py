@@ -56,10 +56,11 @@ class TestP171P175Rules:
             assert rule.remediation_en, f"{rid} missing remediation_en"
 
     def test_p171_p175_auto_fixable(self):
-        from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES
+        # R360-F5: P171-P175 修复实现走 CLI 追加路径, 引擎无分派 → CLI 集口径
+        from ai_prompt_toolkit.linter.linter import CLI_AUTO_FIX_RULES
 
         for rid in ("P171", "P172", "P173", "P174", "P175"):
-            assert rid in AUTO_FIXABLE_RULES
+            assert rid in CLI_AUTO_FIX_RULES
 
     def test_p171_p175_owasp(self):
         from ai_prompt_toolkit.linter.owasp_mapping import _OWASP_RULE_MAPPING

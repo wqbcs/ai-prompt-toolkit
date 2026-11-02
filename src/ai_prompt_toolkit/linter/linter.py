@@ -83,10 +83,12 @@ _AUTO_APPEND_FIXES: dict[str, str] = {
 }
 
 # R360-N2: CLI --fix 自动应用集单一真源(声明面统一口径, P3-41 落地)。
-# 语义区分: AUTO_FIXABLE_RULES(fixer.py, 198)=修复引擎能力集(LSP Quick Fix/
-# 显式修复模式); CLI_AUTO_FIX_RULES(53)=--fix 默认自动应用集(R359 选项 A
-# 安全护栏收敛: if 链 6 显式 + 追加表 45 + 回落安全子集 2)。
-# 增删 if 链规则必须同步本集——tests/test_r360_cli_fix_rules.py 计数钉死。
+# 语义区分: AUTO_FIXABLE_RULES(fixer.py, 73, R360-F5 收窄后=引擎真实分派集)
+# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(53)=--fix 默认自动应用集
+# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 45 + 回落安全子集 2)。
+# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 47,
+# 引擎专属 67, 合计可修 120。增删 if 链规则必须同步本集——
+# tests/test_r360_cli_fix_rules.py 计数钉死。
 _EXPLICIT_FIX_RULES = frozenset({"P005", "P006", "P016", "P025", "P026", "P029"})
 CLI_AUTO_FIX_RULES: frozenset[str] = _EXPLICIT_FIX_RULES | frozenset(_AUTO_APPEND_FIXES) | _SAFE_FALLBACK_RULES
 

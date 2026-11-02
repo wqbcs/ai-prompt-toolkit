@@ -14,7 +14,8 @@ class TestR114RuleCount:
         )  # R230-E: 精确总数由 test_rules_smoke_p021_p255.EXPECTED_TOTAL 单锚点锁, 此处只断言规则集未缩水
 
     def test_auto_fixable_count(self):
-        assert len(AUTO_FIXABLE_RULES) >= 156
+        # R360-F5: 收窄 198→73(引擎真实分派集)
+        assert len(AUTO_FIXABLE_RULES) == 73
 
 
 class TestR114P206P210Registration:

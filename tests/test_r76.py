@@ -204,7 +204,8 @@ class TestP166P170Rules:
             assert rule.family, f"{rid} missing family"
 
     def test_auto_fixable_p166_p170(self):
-        from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES
+        # R360-F5: P166-P170 修复实现走 CLI 追加路径, 引擎无分派 → CLI 集口径
+        from ai_prompt_toolkit.linter.linter import CLI_AUTO_FIX_RULES
 
         for rid in ("P166", "P167", "P168", "P169", "P170"):
-            assert rid in AUTO_FIXABLE_RULES, f"{rid} not in AUTO_FIXABLE_RULES"
+            assert rid in CLI_AUTO_FIX_RULES, f"{rid} not in CLI_AUTO_FIX_RULES"

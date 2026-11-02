@@ -196,8 +196,8 @@ if _HAS_LSP:
                 rule = _RULE_MAP.get(rule_id)
                 if rule:
                     content = f"**{rule_id}: {rule.name}**\n\n{rule.description}\n\n修复: {rule.remediation}"
-                    # R360-N2: 语义区分——--fix 自动应用 53 集 vs 修复引擎 198 集
-                    # (R359 前全 198 标 "--fix"=能力超声称, P3-41 落地)。
+                    # R360-N2/F5: 语义区分——--fix 自动应用 53 集 vs 修复引擎 73 集
+                    # (F5 前按声明 198 标 "--fix"=125 条无分派虚标, P3-41 落地)。
                     if rule_id in CLI_AUTO_FIX_RULES:
                         content += "\n\n⚡ 可自动修复(--fix)"
                     elif rule_id in AUTO_FIXABLE_RULES:
@@ -207,22 +207,55 @@ if _HAS_LSP:
 
     @server.feature(lsp.TEXT_DOCUMENT_CODE_ACTION)
     def code_action(params: lsp.CodeActionParams) -> list[lsp.CodeAction] | None:
-        from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES
+        from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES, Fixer
         from ai_prompt_toolkit.linter.rules import _RULE_MAP
+        from ai_prompt_toolkit.types import Finding, Severity
 
         actions = []
+        uri = params.text_document.uri
+        doc_text = server._documents.get(uri, "")
+        # 文档末尾 Position(含/不含尾部换行两态, 全文替换 edit 的 end 锚点)
+        nl = doc_text.count("\n")
+        if doc_text.endswith("\n"):
+            doc_end = lsp.Position(line=nl, character=0)
+        else:
+            doc_end = lsp.Position(line=nl, character=len(doc_text) - doc_text.rfind("\n") - 1)
         for diag in params.context.diagnostics:
             rule_id = diag.code if isinstance(diag.code, str) else str(diag.code)
             rule = _RULE_MAP.get(rule_id)
             if rule and rule_id in AUTO_FIXABLE_RULES:
-                actions.append(
-                    lsp.CodeAction(
-                        title=f"修复 {rule_id}: {rule.name}",
-                        kind=lsp.CodeActionKind.QuickFix,
-                        diagnostics=[diag],
-                        is_preferred=True,
+                # R360-N3: 附加 WorkspaceEdit(此前无 edit 无 command=LSP 原生
+                # 客户端死按钮)。Fixer 引擎对单 finding 计算修复后文本, 全文替换
+                # (确定性, rust-analyzer 同款标准做法); 修复无变化=不发 action
+                # (空操作按钮=第二种死按钮, 不发)。
+                fix_action = None
+                if doc_text:
+                    fixed = Fixer()._apply_fix(
+                        Finding(rule_id=rule_id, severity=Severity.MEDIUM, description=""),
+                        doc_text,
                     )
-                )
+                    if fixed != doc_text:
+                        fix_action = lsp.CodeAction(
+                            title=f"修复 {rule_id}: {rule.name}",
+                            kind=lsp.CodeActionKind.QuickFix,
+                            diagnostics=[diag],
+                            is_preferred=True,
+                            edit=lsp.WorkspaceEdit(
+                                changes={
+                                    uri: [
+                                        lsp.TextEdit(
+                                            range=lsp.Range(
+                                                start=lsp.Position(line=0, character=0),
+                                                end=doc_end,
+                                            ),
+                                            new_text=fixed,
+                                        )
+                                    ]
+                                }
+                            ),
+                        )
+                if fix_action is not None:
+                    actions.append(fix_action)
             if rule:
                 actions.append(
                     lsp.CodeAction(

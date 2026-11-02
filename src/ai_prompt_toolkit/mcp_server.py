@@ -2863,7 +2863,7 @@ def _tool_prompt_lint_json_schema(args: dict[str, Any]) -> dict[str, Any]:
                         "description": {"type": "string"},
                         "remediation": {"type": "string"},
                         "auto_fixable": {"type": "boolean"},
-                        # R360-N2: --fix 自动应用集(53)与引擎集(198)双口径(additive)
+                        # R360-N2/F5: --fix 自动应用集(53)与引擎真实分派集(73)双口径(additive)
                         "cli_auto_fix": {"type": "boolean"},
                     },
                     "required": ["rule_id", "name", "category", "severity"],

@@ -164,13 +164,16 @@ class TestSyncBadgesWriter:
     def _counts(self, facts: dict[str, object]) -> dict[str, int | str]:
         # R360-N1: auto_fixable 入写入面(F1 修复前 apply_core_table 保留旧值
         # \g<1>, 本 dict 缺键即 KeyError=防该族回潮)
+        # R360-F5: 口径=任一路径可修并集(--fix 53 ∪ 引擎 73 = 120, 与
+        # scripts/sync_badges.collect_counts 同一真源)
         from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES
+        from ai_prompt_toolkit.linter.linter import CLI_AUTO_FIX_RULES
 
         return {
             "version": facts["version"],
             "tests": facts["tests"],
             "rules": facts["lint_rules"],
-            "auto_fixable": len(AUTO_FIXABLE_RULES),
+            "auto_fixable": len(CLI_AUTO_FIX_RULES | AUTO_FIXABLE_RULES),
             "eval_dims": facts["eval_dimensions"],
             "mcp_tools": facts["mcp_tools"],
             "probes": facts["probes_global"],

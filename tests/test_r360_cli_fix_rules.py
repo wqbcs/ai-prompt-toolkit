@@ -1,17 +1,20 @@
-"""R360-N2: CLI_AUTO_FIX_RULES 单一真源钉死（P3-41 声明面语义统一）。
+"""R360-N2/F5: CLI_AUTO_FIX_RULES 单一真源 + 引擎集真实性钉死（P3-41 落地）。
 
 语义模型（机器实测, 2026-11-02）:
   - CLI_AUTO_FIX_RULES(53) = if 链 6 显式 + 追加表 45 + 回落安全子集 2
     = `prompt-cli lint --fix` 默认自动应用集(R359 选项 A 安全护栏收敛)。
-  - AUTO_FIXABLE_RULES(198) = Fixer 引擎能力集(LSP Quick Fix/显式修复模式)。
-  - 两集非包含关系: 交集 51; CLI 专属 {P026, P029}(引擎未实现, 登记事实);
-    引擎专属 147(--fix 不自动应用, R359 宽回落否决留痕)。
+  - AUTO_FIXABLE_RULES(73) = Fixer 引擎真实分派集(LSP Quick Fix/显式修复模式)。
+    R360-F5 收窄 198→73: 125 条无分派分支(P131-175 走 CLI 追加/P176-P255
+    全路径无实现=历史虚标)移出; 不变量=集合⊆_apply_fix 分派(声明⊆实现)。
+  - 两集关系: 交集 6; CLI 专属 47; 引擎专属 67; 合计可修 120。
 
 增删 if 链/追加表/引擎集 → 本文件计数红 = 强制同步声明面(README/LSP/MCP/
-rule_explainer), 防 R359 前"声明 198 实际 51"族漂移回潮。
+rule_explainer), 防"声明 198 实际 73"族虚标回潮。
 """
 
 from __future__ import annotations
+
+import re
 
 from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES
 from ai_prompt_toolkit.linter.linter import (
@@ -35,7 +38,7 @@ class TestSetComposition:
         assert len(_AUTO_APPEND_FIXES) == 45
         assert len(_SAFE_FALLBACK_RULES) == 2
         assert len(CLI_AUTO_FIX_RULES) == 53
-        assert len(AUTO_FIXABLE_RULES) == 198
+        assert len(AUTO_FIXABLE_RULES) == 73
 
     def test_membership_spot(self):
         """代表性成员/非成员。"""
@@ -43,19 +46,41 @@ class TestSetComposition:
             assert rid in CLI_AUTO_FIX_RULES, rid
         for rid in ("P001", "P048", "P072", "P080", "P100", "P120"):
             assert rid not in CLI_AUTO_FIX_RULES, rid
+        # R360-F5: 引擎集收窄后, P131-175(CLI 追加承载)/P176-P255(无实现)不得回潮
+        for rid in ("P131", "P145", "P175", "P176", "P200", "P230", "P255"):
+            assert rid not in AUTO_FIXABLE_RULES, rid
 
     def test_cli_engine_relationship_documented(self):
-        """两集关系钉死: 交集 51 / CLI 专属 P026·P029 / 引擎专属 147。
+        """两集关系钉死: 交集 6 / CLI 专属 47 / 引擎专属 67 / 合计 120。
 
-        P026/P029 是 CLI 追加修复, Fixer 引擎未实现——登记事实(非缺陷,
+        P026/P029+追加族 45 是 CLI 修复路径(引擎未实现)——登记事实(非缺陷,
         引擎扩面需 fixer 实现, R360 不抢跑)。若未来引擎补齐, 本测试红=
         强制复核声明面"引擎专属"文案。
         """
         cli = set(CLI_AUTO_FIX_RULES)
         eng = set(AUTO_FIXABLE_RULES)
-        assert len(cli & eng) == 51
-        assert cli - eng == {"P026", "P029"}
-        assert len(eng - cli) == 147
+        assert len(cli & eng) == 6
+        assert len(cli - eng) == 47
+        assert len(eng - cli) == 67
+        assert len(cli | eng) == 120
+
+    def test_engine_set_has_real_dispatch(self):
+        """R360-F5 核心不变量: 引擎集成员必须全体有 _apply_fix 分派分支。
+
+        收窄前 198 集含 125 条无分派(引擎 no-op 静默)——本测试把
+        "声明⊆实现"变成机器护栏: 新增引擎规则不入分派 → 红;
+        分派分支删除而集合忘收窄 → 红。
+        """
+        import inspect
+
+        from ai_prompt_toolkit.linter import fixer
+
+        body = inspect.getsource(fixer.Fixer._apply_fix)
+        covered = set(re.findall(r'rule_id == "(P\d+)"', body))
+        for tup in re.findall(r"rule_id in \(([^)]+)\)", body):
+            covered |= set(re.findall(r'"(P\d+)"', tup))
+        missing = set(AUTO_FIXABLE_RULES) - covered
+        assert not missing, f"引擎集成员无 _apply_fix 分派(虚标回潮): {sorted(missing)}"
 
 
 class TestActionConsistency:
@@ -91,22 +116,23 @@ class TestDeclarationSurfaces:
         from ai_prompt_toolkit.mcp_server import _tool_prompt_lint_json_schema
 
         out = _tool_prompt_lint_json_schema({})
-        assert out["auto_fixable_count"] == 198
+        assert out["auto_fixable_count"] == 73
         assert out["cli_auto_fix_count"] == 53
         for entry in out["rules"]:
             assert "cli_auto_fix" in entry, entry["rule_id"]
             assert entry["cli_auto_fix"] == (entry["rule_id"] in CLI_AUTO_FIX_RULES)
             assert entry["auto_fixable"] == (entry["rule_id"] in AUTO_FIXABLE_RULES)
-            # 语义不变量: cli_fixable ⇒ (引擎可修 ∨ CLI 专属 {P026,P029})
-            if entry["cli_auto_fix"]:
-                assert entry["auto_fixable"] or entry["rule_id"] in {"P026", "P029"}
+        # 语义不变量(R360-F5 收窄后): CLI 专属 47 / 交集 6 / 引擎专属 67
+        assert sum(1 for e in out["rules"] if e["cli_auto_fix"] and not e["auto_fixable"]) == 47
+        assert sum(1 for e in out["rules"] if e["cli_auto_fix"] and e["auto_fixable"]) == 6
+        assert sum(1 for e in out["rules"] if e["auto_fixable"] and not e["cli_auto_fix"]) == 67
 
     def test_explainer_to_dict_dual_fields(self):
         from ai_prompt_toolkit.linter.rule_explainer import get_all_explanations
 
         explanations = get_all_explanations(include_metrics=False)
         assert sum(1 for e in explanations if e["cli_fixable"]) == 53
-        assert sum(1 for e in explanations if e["auto_fixable"]) == 198
+        assert sum(1 for e in explanations if e["auto_fixable"]) == 73
 
     def test_explainer_meta_three_states(self):
         """三态文案: (--fix) / (Quick Fix/修复引擎) / 否——动态选取各态代表规则。"""

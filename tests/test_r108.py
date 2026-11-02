@@ -15,7 +15,8 @@ class TestR108RuleCount:
         )  # R230-E: 精确总数由 test_rules_smoke_p021_p255.EXPECTED_TOTAL 单锚点锁, 此处只断言规则集未缩水
 
     def test_auto_fixable_count(self):
-        assert len(AUTO_FIXABLE_RULES) >= 156
+        # R360-F5: 收窄 198→73(引擎真实分派集; 原 >=156 锚钉的是含虚标的声明集)
+        assert len(AUTO_FIXABLE_RULES) == 73
 
 
 class TestR108P196P200Registration:
@@ -24,8 +25,10 @@ class TestR108P196P200Registration:
             assert rid in _RULE_MAP
 
     def test_p196_p200_auto_fixable(self):
+        # R360-F5: P196-P200 全路径无修复实现(历史虚标收窄, P3-42 登记)——
+        # 负向断言钉死诚实口径, 未来实现落地后须改回正向并补分派测试
         for rid in ("P196", "P197", "P198", "P199", "P200"):
-            assert rid in AUTO_FIXABLE_RULES
+            assert rid not in AUTO_FIXABLE_RULES
 
     def test_p196_p200_category(self):
         assert _RULE_MAP["P196"].category == "inference_security"

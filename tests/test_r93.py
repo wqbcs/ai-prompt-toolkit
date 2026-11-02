@@ -49,8 +49,13 @@ class TestP181P185Rules:
             assert rid in _RULE_MAP
 
     def test_p181_p185_auto_fixable(self):
+        # R360-F5: P181-P185 全路径无修复实现(历史虚标收窄, P3-42 登记)——
+        # 负向断言钉死诚实口径, 未来实现落地后须改回正向并补分派测试
+        from ai_prompt_toolkit.linter.linter import CLI_AUTO_FIX_RULES
+
         for rid in ("P181", "P182", "P183", "P184", "P185"):
-            assert rid in AUTO_FIXABLE_RULES
+            assert rid not in AUTO_FIXABLE_RULES
+            assert rid not in CLI_AUTO_FIX_RULES
 
     def test_total_rules_185(self):
         rules = get_all_rules()

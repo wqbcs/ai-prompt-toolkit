@@ -107,10 +107,11 @@ class TestR75RuleCount:
         assert _RULE_MAP["P163"].severity == Severity.CRITICAL
 
     def test_p161_in_auto_fixable(self):
-        from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES
+        # R360-F5: P161-P165 修复实现走 CLI 追加路径, 引擎无分派 → CLI 集口径
+        from ai_prompt_toolkit.linter.linter import CLI_AUTO_FIX_RULES
 
         for rid in ["P161", "P162", "P163", "P164", "P165"]:
-            assert rid in AUTO_FIXABLE_RULES
+            assert rid in CLI_AUTO_FIX_RULES
 
 
 class TestR75OwaspMapping:
@@ -154,4 +155,5 @@ class TestR75JsonSchemaCLI:
             len(rules) >= 264
         )  # R230-E: 精确总数由 test_rules_smoke_p021_p255.EXPECTED_TOTAL 单锚点锁, 此处只断言规则集未缩水
         auto_count = len(AUTO_FIXABLE_RULES)
-        assert auto_count >= 156
+        # R360-F5: 收窄 198→73(引擎真实分派集)
+        assert auto_count == 73

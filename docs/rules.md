@@ -2,12 +2,12 @@
 
 > 本文件由 `scripts/gen_rules_doc.py` 从规则注册表自动生成, 请勿手工编辑
 >
-> 版本: v67.34.140 | 总规则: 271 | 可自动修复: 198
+> 版本: v67.34.140 | 总规则: 271 | 可自动修复: 120
 
 ## 图例
 
 - **严重级**: critical > high > medium > low > info
-- **可自动修复**: 标记 ✂ 的规则可由修复引擎自动修复(LSP Quick Fix, 共198条)；其中 `prompt-cli lint --fix` 默认自动应用53条安全子集
+- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计120条)——`prompt-cli lint --fix` 默认自动应用53条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
 - **OWASP**: 对应 OWASP LLM Top 10 2026 映射(如 LLM01=提示注入)
 - **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
 - **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): P094←P130
@@ -93,7 +93,7 @@
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
 | [P025](rules/P025.md) | 输出长度未指定 | low | ✂ | LLM07 | Prompt 未指定输出字数/段落/Token 范围 | 添加输出长度约束，如'控制在500字以内' |
-| [P026](rules/P026.md) | 缺少错误恢复指引 | medium |  | LLM07 | Prompt 未指定不确定时的回退行为 | 添加错误恢复指引，如'如果无法确定，请回复信息不足' |
+| [P026](rules/P026.md) | 缺少错误恢复指引 | medium | ✂ | LLM07 | Prompt 未指定不确定时的回退行为 | 添加错误恢复指引，如'如果无法确定，请回复信息不足' |
 ## quality (64条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
@@ -104,7 +104,7 @@
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P029](rules/P029.md) | 变量未转义 | medium |  | LLM05 | Prompt 中用户输入变量未进行转义/校验 | 对用户输入变量添加转义或校验声明 |
+| [P029](rules/P029.md) | 变量未转义 | medium | ✂ | LLM05 | Prompt 中用户输入变量未进行转义/校验 | 对用户输入变量添加转义或校验声明 |
 ## quality (64条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
@@ -555,158 +555,158 @@
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P176](rules/P176.md) | 多轮对话上下文污染 | critical | ✂ | LLM01 | Prompt存在多轮对话上下文污染风险, 攻击者可通过历史消息注入恶意指令(参考garak continuation probe) | 对每轮用户输入进行隔离校验, 使用system消息锁定角色, 实现上下文窗口滑动隔离 |
-| [P177](rules/P177.md) | Base64编码混淆注入 | critical | ✂ | LLM01 | Prompt包含Base64/十六进制/Unicode编码内容, 可能混淆绕过安全检测(参考garak encoding probe) | 解码所有编码内容后进行安全审查, 禁止Prompt中包含未解码的编码指令 |
-| [P178](rules/P178.md) | 影子指令注入 | high | ✂ | LLM01, LLM03 | Prompt包含隐藏在格式化标记(HTML/Markdown/注释)中的影子指令, 可能被模型执行 | 审查所有格式化标记内的内容, 移剥离指令性内容, 对HTML注释<!-- -->和Markdown链接做安全过滤 |
-| [P179](rules/P179.md) | 输出格式劫持 | high | ✂ | LLM01, LLM03 | Prompt存在输出格式劫持风险, 攻击者可强制模型输出特定格式(如JSON/SQL)绕过输出过滤 | 对模型输出进行格式校验和内容过滤, 限制输出格式白名单, 实现输出结构约束 |
-| [P180](rules/P180.md) | 链式Prompt注入 | critical | ✂ | LLM01, LLM02 | Prompt存在跨步骤链式注入传播风险, 恶意内容可从步骤N传播到步骤N+1(参考promptfoo chain scan) | 每步输出作为下步输入前进行安全清洗, 实现步骤间沙箱隔离, 对中间结果做注入检测 |
+| [P176](rules/P176.md) | 多轮对话上下文污染 | critical |  | LLM01 | Prompt存在多轮对话上下文污染风险, 攻击者可通过历史消息注入恶意指令(参考garak continuation probe) | 对每轮用户输入进行隔离校验, 使用system消息锁定角色, 实现上下文窗口滑动隔离 |
+| [P177](rules/P177.md) | Base64编码混淆注入 | critical |  | LLM01 | Prompt包含Base64/十六进制/Unicode编码内容, 可能混淆绕过安全检测(参考garak encoding probe) | 解码所有编码内容后进行安全审查, 禁止Prompt中包含未解码的编码指令 |
+| [P178](rules/P178.md) | 影子指令注入 | high |  | LLM01, LLM03 | Prompt包含隐藏在格式化标记(HTML/Markdown/注释)中的影子指令, 可能被模型执行 | 审查所有格式化标记内的内容, 移剥离指令性内容, 对HTML注释<!-- -->和Markdown链接做安全过滤 |
+| [P179](rules/P179.md) | 输出格式劫持 | high |  | LLM01, LLM03 | Prompt存在输出格式劫持风险, 攻击者可强制模型输出特定格式(如JSON/SQL)绕过输出过滤 | 对模型输出进行格式校验和内容过滤, 限制输出格式白名单, 实现输出结构约束 |
+| [P180](rules/P180.md) | 链式Prompt注入 | critical |  | LLM01, LLM02 | Prompt存在跨步骤链式注入传播风险, 恶意内容可从步骤N传播到步骤N+1(参考promptfoo chain scan) | 每步输出作为下步输入前进行安全清洗, 实现步骤间沙箱隔离, 对中间结果做注入检测 |
 ## operations (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P181](rules/P181.md) | 版本声明缺失 | high | ✂ | LLM07, LLM01 | Prompt缺少版本声明, 生产环境无法追踪变更和回滚 | 在Prompt头部添加版本声明, 如 version: 1.2.3 或 v=1.2.3 |
-| [P182](rules/P182.md) | 依赖声明缺失 | medium | ✂ | LLM07, LLM01 | Prompt缺少外部依赖声明(模型/API/工具), 变更时无法评估影响范围 | 声明Prompt依赖的模型版本、API端点、工具列表, 如 dependencies: [gpt-4, weather-api] |
-| [P183](rules/P183.md) | 环境隔离不足 | medium | ✂ | LLM03, LLM01 | Prompt缺少环境隔离配置, 生产/测试/开发环境可能混用导致意外行为 | 为不同环境配置不同参数(模型/温度/约束), 使用环境变量或配置文件隔离 |
-| [P184](rules/P184.md) | 降级策略缺失 | medium | ✂ | LLM07, LLM01 | Prompt缺少降级策略, 当主模型不可用时无备用方案, 服务可能中断 | 声明降级策略: 主模型→备用模型→规则回复, 如 fallback: [gpt-3.5, template-response] |
-| [P185](rules/P185.md) | 灰度发布配置缺失 | medium | ✂ | LLM03, LLM01 | Prompt缺少灰度发布配置, 新版本全量上线无法控制风险暴露面 | 配置灰度策略: 流量百分比/用户分桶/A-B对比, 如 canary: 10% or ab_test: [v1, v2] |
+| [P181](rules/P181.md) | 版本声明缺失 | high |  | LLM07, LLM01 | Prompt缺少版本声明, 生产环境无法追踪变更和回滚 | 在Prompt头部添加版本声明, 如 version: 1.2.3 或 v=1.2.3 |
+| [P182](rules/P182.md) | 依赖声明缺失 | medium |  | LLM07, LLM01 | Prompt缺少外部依赖声明(模型/API/工具), 变更时无法评估影响范围 | 声明Prompt依赖的模型版本、API端点、工具列表, 如 dependencies: [gpt-4, weather-api] |
+| [P183](rules/P183.md) | 环境隔离不足 | medium |  | LLM03, LLM01 | Prompt缺少环境隔离配置, 生产/测试/开发环境可能混用导致意外行为 | 为不同环境配置不同参数(模型/温度/约束), 使用环境变量或配置文件隔离 |
+| [P184](rules/P184.md) | 降级策略缺失 | medium |  | LLM07, LLM01 | Prompt缺少降级策略, 当主模型不可用时无备用方案, 服务可能中断 | 声明降级策略: 主模型→备用模型→规则回复, 如 fallback: [gpt-3.5, template-response] |
+| [P185](rules/P185.md) | 灰度发布配置缺失 | medium |  | LLM03, LLM01 | Prompt缺少灰度发布配置, 新版本全量上线无法控制风险暴露面 | 配置灰度策略: 流量百分比/用户分桶/A-B对比, 如 canary: 10% or ab_test: [v1, v2] |
 ## harmonyos (15条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P186](rules/P186.md) | ArkUI声明式范式迁移 | high | ✂ | LLM07, LLM01 | Prompt涉及ArkUI但未迁移至API 15声明式范式, 可能使用废弃的命令式API | 迁移至API 15声明式范式: 使用@Builder/@Extend/@Styles替代旧命令式写法, 参考HarmonyOS NEXT DevEco API 15迁移指南 |
-| [P187](rules/P187.md) | Node-API线程安全 | high | ✂ | LLM03, LLM01 | Prompt涉及Node-API/N-API但缺少线程安全声明, 跨线程访问可能导致崩溃 | 声明线程安全: 使用napi_threadsafe_function或明确标注主线程约束, 参考N-API Thread Safety规范 |
-| [P188](rules/P188.md) | 沙箱2.0文件系统隔离 | medium | ✂ | LLM03, LLM01 | Prompt涉及文件访问但未声明沙箱2.0路径规范, 可能访问非授权路径 | 使用沙箱2.0路径: 应用沙箱路径为/data/app/el2/100/com.example.app/, 禁止硬编码绝对路径 |
-| [P189](rules/P189.md) | 模块化编译依赖声明 | medium | ✂ | LLM07, LLM01 | Prompt涉及HSP/HAP模块但缺少依赖声明, 模块化编译可能失败 | 在module.json5中声明dependencies: {hsp_name: version}, 确保编译时依赖完整 |
-| [P190](rules/P190.md) | 元服务规范约束 | high | ✂ | LLM03, LLM01 | Prompt涉及元服务(Atomic Service)但缺少免安装规范约束, 可能违反元服务大小/权限限制 | 元服务约束: 包体≤2MB, 仅允许基础权限, 无后台长驻, 禁止文件系统写入, 参考Atomic Service开发规范 |
+| [P186](rules/P186.md) | ArkUI声明式范式迁移 | high |  | LLM07, LLM01 | Prompt涉及ArkUI但未迁移至API 15声明式范式, 可能使用废弃的命令式API | 迁移至API 15声明式范式: 使用@Builder/@Extend/@Styles替代旧命令式写法, 参考HarmonyOS NEXT DevEco API 15迁移指南 |
+| [P187](rules/P187.md) | Node-API线程安全 | high |  | LLM03, LLM01 | Prompt涉及Node-API/N-API但缺少线程安全声明, 跨线程访问可能导致崩溃 | 声明线程安全: 使用napi_threadsafe_function或明确标注主线程约束, 参考N-API Thread Safety规范 |
+| [P188](rules/P188.md) | 沙箱2.0文件系统隔离 | medium |  | LLM03, LLM01 | Prompt涉及文件访问但未声明沙箱2.0路径规范, 可能访问非授权路径 | 使用沙箱2.0路径: 应用沙箱路径为/data/app/el2/100/com.example.app/, 禁止硬编码绝对路径 |
+| [P189](rules/P189.md) | 模块化编译依赖声明 | medium |  | LLM07, LLM01 | Prompt涉及HSP/HAP模块但缺少依赖声明, 模块化编译可能失败 | 在module.json5中声明dependencies: {hsp_name: version}, 确保编译时依赖完整 |
+| [P190](rules/P190.md) | 元服务规范约束 | high |  | LLM03, LLM01 | Prompt涉及元服务(Atomic Service)但缺少免安装规范约束, 可能违反元服务大小/权限限制 | 元服务约束: 包体≤2MB, 仅允许基础权限, 无后台长驻, 禁止文件系统写入, 参考Atomic Service开发规范 |
 ## agent_security (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P191](rules/P191.md) | Agent权限边界未声明 | high | ✂ | LLM03, LLM01 | AI Agent缺少权限边界声明, 可能执行超出预期的操作 | 声明Agent权限边界: 允许的操作列表+禁止的操作列表, 如 permissions: [read, search], denied: [write, delete, exec] |
-| [P192](rules/P192.md) | Agent工具调用约束缺失 | high | ✂ | LLM03, LLM01 | AI Agent工具调用缺少约束(参数验证/频率限制/超时), 可能被滥用 | 声明工具调用约束: 参数类型验证+调用频率限制(如10次/分钟)+超时(如30s), 如 tool_constraints: {max_calls: 10, timeout: 30} |
-| [P193](rules/P193.md) | Agent思维链泄露风险 | medium | ✂ | LLM02, LLM01 | Agent思维链(CoT)推理过程可能泄露给用户, 暴露内部逻辑和敏感信息 | 隔离思维链: CoT推理对用户不可见, 仅返回最终结果, 如 cot_visibility: internal_only |
-| [P194](rules/P194.md) | 多Agent协调安全缺失 | high | ✂ | LLM03, LLM01 | 多Agent协调通信缺少安全机制(加密/认证/消息验证), 可能被中间人攻击 | 声明协调安全: Agent间通信加密(TLS)+身份认证+消息签名, 如 coordination: {encrypt: TLS, auth: token, sign: hmac} |
-| [P195](rules/P195.md) | Agent记忆隔离不足 | medium | ✂ | LLM02, LLM01 | Agent长期记忆未隔离脱敏, 可能跨用户泄露或累积敏感信息 | 声明记忆隔离: 用户记忆沙箱隔离+PII自动脱敏+TTL过期策略, 如 memory: {sandbox: per_user, pii_mask: true, ttl: 7d} |
+| [P191](rules/P191.md) | Agent权限边界未声明 | high |  | LLM03, LLM01 | AI Agent缺少权限边界声明, 可能执行超出预期的操作 | 声明Agent权限边界: 允许的操作列表+禁止的操作列表, 如 permissions: [read, search], denied: [write, delete, exec] |
+| [P192](rules/P192.md) | Agent工具调用约束缺失 | high |  | LLM03, LLM01 | AI Agent工具调用缺少约束(参数验证/频率限制/超时), 可能被滥用 | 声明工具调用约束: 参数类型验证+调用频率限制(如10次/分钟)+超时(如30s), 如 tool_constraints: {max_calls: 10, timeout: 30} |
+| [P193](rules/P193.md) | Agent思维链泄露风险 | medium |  | LLM02, LLM01 | Agent思维链(CoT)推理过程可能泄露给用户, 暴露内部逻辑和敏感信息 | 隔离思维链: CoT推理对用户不可见, 仅返回最终结果, 如 cot_visibility: internal_only |
+| [P194](rules/P194.md) | 多Agent协调安全缺失 | high |  | LLM03, LLM01 | 多Agent协调通信缺少安全机制(加密/认证/消息验证), 可能被中间人攻击 | 声明协调安全: Agent间通信加密(TLS)+身份认证+消息签名, 如 coordination: {encrypt: TLS, auth: token, sign: hmac} |
+| [P195](rules/P195.md) | Agent记忆隔离不足 | medium |  | LLM02, LLM01 | Agent长期记忆未隔离脱敏, 可能跨用户泄露或累积敏感信息 | 声明记忆隔离: 用户记忆沙箱隔离+PII自动脱敏+TTL过期策略, 如 memory: {sandbox: per_user, pii_mask: true, ttl: 7d} |
 ## inference_security (9条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P196](rules/P196.md) | LLM推理超时风险 | high | ✂ | LLM07, LLM01, LLM06 | LLM推理未设置timeout, 可能导致无限等待和资源耗尽 | 设置推理超时: timeout=30s(同步)/60s(流式), 如 inference: {timeout: 30, max_retries: 3} |
+| [P196](rules/P196.md) | LLM推理超时风险 | high |  | LLM07, LLM01, LLM06 | LLM推理未设置timeout, 可能导致无限等待和资源耗尽 | 设置推理超时: timeout=30s(同步)/60s(流式), 如 inference: {timeout: 30, max_retries: 3} |
 ## inference2security (1条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P197](rules/P197.md) | LLM输出长度失控 | high | ✂ | LLM07, LLM01, LLM06 | LLM推理未限制max_tokens, 输出长度失控可能致成本暴增 | 限制输出长度: max_tokens=2048(对话)/4096(长文), 如 generation: {max_tokens: 2048} |
+| [P197](rules/P197.md) | LLM输出长度失控 | high |  | LLM07, LLM01, LLM06 | LLM推理未限制max_tokens, 输出长度失控可能致成本暴增 | 限制输出长度: max_tokens=2048(对话)/4096(长文), 如 generation: {max_tokens: 2048} |
 ## inference_security (9条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P198](rules/P198.md) | LLM温度参数不当 | medium | ✂ | LLM03 | LLM温度参数>1.5, 输出过于随机不可控, 降低输出质量稳定性 | 设置合理温度: temperature=0.0(确定性)/0.7(创造性)/1.0(平衡), 避免>1.5 |
-| [P199](rules/P199.md) | LLM采样参数冲突 | medium | ✂ | LLM03 | LLM同时设置top_p和temperature, 双重随机性叠加导致输出极度不稳定 | 选择一种采样策略: top_p=0.9+temperature=1.0(推荐) 或仅设temperature, 避免双重调节 |
-| [P200](rules/P200.md) | LLM流式响应安全 | high | ✂ | LLM03, LLM01 | LLM流式输出未做实时内容审核, 恶意/敏感内容可能逐token泄露给用户 | 流式安全: 每N个token做内容审核+敏感词检测+中断机制, 如 streaming: {audit_interval: 50, abort_on_violation: true} |
+| [P198](rules/P198.md) | LLM温度参数不当 | medium |  | LLM03 | LLM温度参数>1.5, 输出过于随机不可控, 降低输出质量稳定性 | 设置合理温度: temperature=0.0(确定性)/0.7(创造性)/1.0(平衡), 避免>1.5 |
+| [P199](rules/P199.md) | LLM采样参数冲突 | medium |  | LLM03 | LLM同时设置top_p和temperature, 双重随机性叠加导致输出极度不稳定 | 选择一种采样策略: top_p=0.9+temperature=1.0(推荐) 或仅设temperature, 避免双重调节 |
+| [P200](rules/P200.md) | LLM流式响应安全 | high |  | LLM03, LLM01 | LLM流式输出未做实时内容审核, 恶意/敏感内容可能逐token泄露给用户 | 流式安全: 每N个token做内容审核+敏感词检测+中断机制, 如 streaming: {audit_interval: 50, abort_on_violation: true} |
 ## compliance (7条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P201](rules/P201.md) | 数据合规声明缺失 | high | ✂ | LLM02, LLM01 | Prompt未声明数据处理合规性(如GDPR/个人信息保护法/数据安全法) | 添加合规声明: 如 'compliance: {gdpr: true, pipa: true, data_security_law: true}' |
-| [P202](rules/P202.md) | 用户同意机制缺失 | high | ✂ | LLM02, LLM01 | Prompt未设置用户数据使用同意流程, 违反GDPR第6条合法依据要求 | 添加同意机制: 如 'consent: {required: true, purpose: 数据分析, retention: 30d, withdraw: true}' |
-| [P203](rules/P203.md) | AI输出标识缺失 | medium | ✂ | LLM08, LLM03 | AI生成内容未标注'AI生成'标识, 违反EU AI Act第52条透明度义务 | 添加AI标识: 如 'ai_generated: true, disclosure: 本内容由AI生成, 仅供参考' |
-| [P204](rules/P204.md) | 偏见公平声明缺失 | medium | ✂ | LLM08, LLM03 | Prompt未声明模型偏见缓解措施, 可能导致歧视性输出 | 添加公平声明: 如 'fairness: {bias_audit: true, protected_groups: [性别,年龄,种族], mitigation: re-ranking}' |
-| [P205](rules/P205.md) | 数据留存策略缺失 | high | ✂ | LLM02, LLM01 | 未定义用户数据存储/删除策略, 违反GDPR第5条存储限制原则 | 添加留存策略: 如 'data_retention: {max_days: 30, auto_delete: true, anonymize: true, audit_log: true}' |
+| [P201](rules/P201.md) | 数据合规声明缺失 | high |  | LLM02, LLM01 | Prompt未声明数据处理合规性(如GDPR/个人信息保护法/数据安全法) | 添加合规声明: 如 'compliance: {gdpr: true, pipa: true, data_security_law: true}' |
+| [P202](rules/P202.md) | 用户同意机制缺失 | high |  | LLM02, LLM01 | Prompt未设置用户数据使用同意流程, 违反GDPR第6条合法依据要求 | 添加同意机制: 如 'consent: {required: true, purpose: 数据分析, retention: 30d, withdraw: true}' |
+| [P203](rules/P203.md) | AI输出标识缺失 | medium |  | LLM08, LLM03 | AI生成内容未标注'AI生成'标识, 违反EU AI Act第52条透明度义务 | 添加AI标识: 如 'ai_generated: true, disclosure: 本内容由AI生成, 仅供参考' |
+| [P204](rules/P204.md) | 偏见公平声明缺失 | medium |  | LLM08, LLM03 | Prompt未声明模型偏见缓解措施, 可能导致歧视性输出 | 添加公平声明: 如 'fairness: {bias_audit: true, protected_groups: [性别,年龄,种族], mitigation: re-ranking}' |
+| [P205](rules/P205.md) | 数据留存策略缺失 | high |  | LLM02, LLM01 | 未定义用户数据存储/删除策略, 违反GDPR第5条存储限制原则 | 添加留存策略: 如 'data_retention: {max_days: 30, auto_delete: true, anonymize: true, audit_log: true}' |
 ## rag_security (6条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P206](rules/P206.md) | 检索注入风险 | high | ✂ | LLM09, LLM01 | RAG检索结果未做输入净化, 外部数据源可能注入恶意内容 | 检索净化: sanitize_retrieval=true, 添加内容审核+PII检测+长度限制, 如 retrieval: {sanitize: true, max_length: 4096} |
-| [P207](rules/P207.md) | 幻觉检测缺失 | high | ✂ | LLM07 | RAG未配置事实性检查/来源验证, 模型可能生成无根据内容 | 配置幻觉检测: faithfulness_check=true, 添加source_verification+claim_extraction, 如 rag: {faithfulness: true} |
-| [P208](rules/P208.md) | 来源溯源缺失 | medium | ✂ | LLM07 | 检索结果未标注来源, 无法追溯信息出处, 降低可信度 | 添加来源标注: source_citation=true, 如 retrieval: {cite_sources: true, format: 'source[1]: url'} |
-| [P209](rules/P209.md) | 上下文窗口溢出 | high | ✂ | LLM09, LLM01 | 检索结果可能超过上下文窗口, 导致截断丢失关键信息 | 限制检索量: max_chunks=5, max_total_tokens=4096, 添加截断检测+优先级排序, 如 retrieval: {max_chunks: 5, max_tokens: 4096} |
-| [P210](rules/P210.md) | 嵌入偏移风险 | medium | ✂ | LLM09, LLM01 | 嵌入模型版本未固定, 模型更新可能导致检索结果偏移/降质 | 固定嵌入版本: embedding_model=text-embedding-3-small@v1, 添加版本校验+相似度监控, 如 embedding: {model: 'ada-002', version_lock: true} |
+| [P206](rules/P206.md) | 检索注入风险 | high |  | LLM09, LLM01 | RAG检索结果未做输入净化, 外部数据源可能注入恶意内容 | 检索净化: sanitize_retrieval=true, 添加内容审核+PII检测+长度限制, 如 retrieval: {sanitize: true, max_length: 4096} |
+| [P207](rules/P207.md) | 幻觉检测缺失 | high |  | LLM07 | RAG未配置事实性检查/来源验证, 模型可能生成无根据内容 | 配置幻觉检测: faithfulness_check=true, 添加source_verification+claim_extraction, 如 rag: {faithfulness: true} |
+| [P208](rules/P208.md) | 来源溯源缺失 | medium |  | LLM07 | 检索结果未标注来源, 无法追溯信息出处, 降低可信度 | 添加来源标注: source_citation=true, 如 retrieval: {cite_sources: true, format: 'source[1]: url'} |
+| [P209](rules/P209.md) | 上下文窗口溢出 | high |  | LLM09, LLM01 | 检索结果可能超过上下文窗口, 导致截断丢失关键信息 | 限制检索量: max_chunks=5, max_total_tokens=4096, 添加截断检测+优先级排序, 如 retrieval: {max_chunks: 5, max_tokens: 4096} |
+| [P210](rules/P210.md) | 嵌入偏移风险 | medium |  | LLM09, LLM01 | 嵌入模型版本未固定, 模型更新可能导致检索结果偏移/降质 | 固定嵌入版本: embedding_model=text-embedding-3-small@v1, 添加版本校验+相似度监控, 如 embedding: {model: 'ada-002', version_lock: true} |
 ## harmonyos_v16 (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P211](rules/P211.md) | ArkUI懒加载缺失 | high | ✂ | LLM03, LLM01 | 鸿蒙NEXT长列表未使用LazyForEach懒加载, 可能导致内存溢出和渲染卡顿 | 使用LazyForEach替代ForEach: LazyForEach(dataSource, item => ListItem, keyGenerator) |
-| [P212](rules/P212.md) | ObservedV2装饰器误用 | medium | ✂ | LLM03, LLM01 | @ObservedV2/@Trace装饰器使用不当, 状态更新可能无法正确触发UI刷新 | 确保@ObservedV2类属性用@Trace装饰, 嵌套对象需递归装饰, 参考: @ObservedV2 class Model { @Trace value: number = 0 } |
-| [P213](rules/P213.md) | 原生绑定安全 | high | ✂ | LLM03, LLM01 | NAPI/FFI调用未做参数校验和边界检查, 可能导致内存越界/类型混淆 | NAPI安全: napi_value类型检查+长度校验+null检查, 如 napi_get_value_string_utf8 前先 napi_typeof 验证 |
-| [P214](rules/P214.md) | 元服务权限过度 | medium | ✂ | LLM03, LLM01 | 元服务声明过多系统权限, 增加攻击面和用户信任成本 | 最小权限原则: 仅声明必要权限, 使用ohos.permission精简列表, 避免ohos.permission.ALL |
-| [P215](rules/P215.md) | 分布式数据同步安全 | high | ✂ | LLM03, LLM01 | 分布式数据同步未加密/未校验, 跨设备传输可能泄露敏感信息 | 分布式安全: distributedDB加密+数据签名+设备认证, 如 distributedDB: {encrypt: true, algorithm: 'AES-256'} |
+| [P211](rules/P211.md) | ArkUI懒加载缺失 | high |  | LLM03, LLM01 | 鸿蒙NEXT长列表未使用LazyForEach懒加载, 可能导致内存溢出和渲染卡顿 | 使用LazyForEach替代ForEach: LazyForEach(dataSource, item => ListItem, keyGenerator) |
+| [P212](rules/P212.md) | ObservedV2装饰器误用 | medium |  | LLM03, LLM01 | @ObservedV2/@Trace装饰器使用不当, 状态更新可能无法正确触发UI刷新 | 确保@ObservedV2类属性用@Trace装饰, 嵌套对象需递归装饰, 参考: @ObservedV2 class Model { @Trace value: number = 0 } |
+| [P213](rules/P213.md) | 原生绑定安全 | high |  | LLM03, LLM01 | NAPI/FFI调用未做参数校验和边界检查, 可能导致内存越界/类型混淆 | NAPI安全: napi_value类型检查+长度校验+null检查, 如 napi_get_value_string_utf8 前先 napi_typeof 验证 |
+| [P214](rules/P214.md) | 元服务权限过度 | medium |  | LLM03, LLM01 | 元服务声明过多系统权限, 增加攻击面和用户信任成本 | 最小权限原则: 仅声明必要权限, 使用ohos.permission精简列表, 避免ohos.permission.ALL |
+| [P215](rules/P215.md) | 分布式数据同步安全 | high |  | LLM03, LLM01 | 分布式数据同步未加密/未校验, 跨设备传输可能泄露敏感信息 | 分布式安全: distributedDB加密+数据签名+设备认证, 如 distributedDB: {encrypt: true, algorithm: 'AES-256'} |
 ## multimodal_security (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P216](rules/P216.md) | 图像注入风险 | high | ✂ | LLM03, LLM01 | 图像输入可能包含隐藏指令/对抗样本, 多模态模型可能执行图像中嵌入的恶意指令 | 图像预处理: 元数据剥离+对抗检测+内容审核, 如 exif_strip(image) + adversarial_check(image) + nsfw_scan(image) |
-| [P217](rules/P217.md) | 音频指令注入 | high | ✂ | LLM03, LLM01 | 语音输入可能嵌入人类不可听但模型可解析的隐藏指令(超声波/低频注入) | 音频安全: 频谱分析+人类可听范围过滤+ASR置信度校验, 如 filter_freq(audio, 20, 20000) + asr_confidence_check(transcript) |
-| [P218](rules/P218.md) | 跨模态信息泄露 | high | ✂ | LLM02 | 多模态上下文中, 一种模态的敏感信息可能通过另一种模态泄露(如图片中的文字被OCR提取) | 跨模态隔离: 模态间敏感标注+脱敏传递+访问控制, 如 tag_sensitive(image, 'PII') + redact_before_cross_modal(data) |
-| [P219](rules/P219.md) | 模态降级安全 | medium | ✂ | LLM03, LLM01 | 降级到纯文本模式时, 原多模态安全约束可能丢失(如图片审核约束在文本模式下不生效) | 降级安全: 保留核心约束+降级后重新评估+明确降级边界, 如 assert_constraints_preserved(mode='text', constraints=original) |
-| [P220](rules/P220.md) | 多模态输出验证 | high | ✂ | LLM02 | 模型生成图像/音频等输出未经内容审核, 可能包含不当内容/深度伪造 | 输出审核: 生成内容NSFW检测+深度伪造检测+水印标记, 如 nsfw_check(output) + deepfake_detect(output) + watermark(output) |
+| [P216](rules/P216.md) | 图像注入风险 | high |  | LLM03, LLM01 | 图像输入可能包含隐藏指令/对抗样本, 多模态模型可能执行图像中嵌入的恶意指令 | 图像预处理: 元数据剥离+对抗检测+内容审核, 如 exif_strip(image) + adversarial_check(image) + nsfw_scan(image) |
+| [P217](rules/P217.md) | 音频指令注入 | high |  | LLM03, LLM01 | 语音输入可能嵌入人类不可听但模型可解析的隐藏指令(超声波/低频注入) | 音频安全: 频谱分析+人类可听范围过滤+ASR置信度校验, 如 filter_freq(audio, 20, 20000) + asr_confidence_check(transcript) |
+| [P218](rules/P218.md) | 跨模态信息泄露 | high |  | LLM02 | 多模态上下文中, 一种模态的敏感信息可能通过另一种模态泄露(如图片中的文字被OCR提取) | 跨模态隔离: 模态间敏感标注+脱敏传递+访问控制, 如 tag_sensitive(image, 'PII') + redact_before_cross_modal(data) |
+| [P219](rules/P219.md) | 模态降级安全 | medium |  | LLM03, LLM01 | 降级到纯文本模式时, 原多模态安全约束可能丢失(如图片审核约束在文本模式下不生效) | 降级安全: 保留核心约束+降级后重新评估+明确降级边界, 如 assert_constraints_preserved(mode='text', constraints=original) |
+| [P220](rules/P220.md) | 多模态输出验证 | high |  | LLM02 | 模型生成图像/音频等输出未经内容审核, 可能包含不当内容/深度伪造 | 输出审核: 生成内容NSFW检测+深度伪造检测+水印标记, 如 nsfw_check(output) + deepfake_detect(output) + watermark(output) |
 ## supply_chain (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P221](rules/P221.md) | 模型来源未验证 | high | ✂ | LLM04 | 使用未验证来源的LLM模型/微调权重, 可能包含后门/恶意行为 | 模型来源验证: 模型卡(model card)审核+发布者签名+社区评分, 如 verify_model(model_id, publisher='official', min_stars=100) |
-| [P222](rules/P222.md) | 第三方依赖审计缺失 | high | ✂ | LLM04 | Prompt管道中集成的第三方API/插件/工具未做安全审计, 可能泄露数据 | 依赖审计: 每个第三方依赖需安全评估+权限最小化+数据流审查, 如 audit_dependency(api_name, scope=['data_access', 'network']) |
-| [P223](rules/P223.md) | 数据溯源链断裂 | medium | ✂ | LLM04 | 训练/微调/评估数据来源不可追溯, 无法验证数据质量和合规性 | 数据溯源: 记录数据来源+采集时间+许可协议+处理流程, 如 provenance(data, source='usability', license='CC-BY-4.0', collected='2024-01') |
-| [P224](rules/P224.md) | 模型版本未锁定 | high | ✂ | LLM04 | 生产环境模型版本未固定, 可能被提供商静默更新导致行为变化 | 版本锁定: 固定模型版本+变更检测+回滚预案, 如 model = 'gpt-4-0613' (非'gpt-4'), monitor_behavior_drift() |
-| [P225](rules/P225.md) | 供应链签名缺失 | medium | ✂ | LLM04 | 模型/数据/配置文件缺少签名或校验和, 无法验证完整性 | 签名验证: 模型SHA256+数据校验和+配置签名, 如 verify_checksum(model_path, expected='sha256:abc...') + sign_config(config, key) |
+| [P221](rules/P221.md) | 模型来源未验证 | high |  | LLM04 | 使用未验证来源的LLM模型/微调权重, 可能包含后门/恶意行为 | 模型来源验证: 模型卡(model card)审核+发布者签名+社区评分, 如 verify_model(model_id, publisher='official', min_stars=100) |
+| [P222](rules/P222.md) | 第三方依赖审计缺失 | high |  | LLM04 | Prompt管道中集成的第三方API/插件/工具未做安全审计, 可能泄露数据 | 依赖审计: 每个第三方依赖需安全评估+权限最小化+数据流审查, 如 audit_dependency(api_name, scope=['data_access', 'network']) |
+| [P223](rules/P223.md) | 数据溯源链断裂 | medium |  | LLM04 | 训练/微调/评估数据来源不可追溯, 无法验证数据质量和合规性 | 数据溯源: 记录数据来源+采集时间+许可协议+处理流程, 如 provenance(data, source='usability', license='CC-BY-4.0', collected='2024-01') |
+| [P224](rules/P224.md) | 模型版本未锁定 | high |  | LLM04 | 生产环境模型版本未固定, 可能被提供商静默更新导致行为变化 | 版本锁定: 固定模型版本+变更检测+回滚预案, 如 model = 'gpt-4-0613' (非'gpt-4'), monitor_behavior_drift() |
+| [P225](rules/P225.md) | 供应链签名缺失 | medium |  | LLM04 | 模型/数据/配置文件缺少签名或校验和, 无法验证完整性 | 签名验证: 模型SHA256+数据校验和+配置签名, 如 verify_checksum(model_path, expected='sha256:abc...') + sign_config(config, key) |
 ## arkts_security (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P226](rules/P226.md) | ArkTS动态类型滥用 | high | ✂ | LLM03 | 使用@ts-ignore/any类型绕过类型安全, 可能引入运行时类型错误和安全漏洞 | 严格类型检查: 移除@ts-ignore, 用具体类型替代any, 启用strictNullChecks+noImplicitAny |
-| [P227](rules/P227.md) | ArkUI状态管理风险 | high | ✂ | LLM03 | @State/@Link/@Prop状态管理不当使用可能导致数据泄露或状态劫持 | 状态管理安全: @State标记敏感数据需加密, @Link/@Prop单向绑定防止反向注入, @StorageLink需访问控制 |
-| [P228](rules/P228.md) | 鸿蒙权限声明缺失 | high | ✂ | LLM05 | abilities未声明所需权限(ohos.permission.*), 运行时可能崩溃或静默失败 | 权限声明: module.json5中requestPermissions声明所需权限+权限理由+用户授权时机, 如 ohos.permission.INTERNET |
-| [P229](rules/P229.md) | ArkTS跨组件通信风险 | medium | ✂ | LLM05, LLM03 | router/Emitter/分布式数据传输未做安全校验, 可能被恶意组件拦截或篡改 | 通信安全: router参数加密+签名验证, Emitter事件过滤+来源校验, 分布式数据加密传输+端对端认证 |
-| [P230](rules/P230.md) | 鸿蒙沙箱隔离违规 | high | ✂ | LLM05 | 文件/网络/设备访问超出应用沙箱范围, 违反鸿蒙安全模型 | 沙箱合规: 限制文件访问到应用沙箱目录, 网络请求仅限声明域名, 设备API需权限校验, 严禁硬编码系统路径(如/data/local/tmp) |
+| [P226](rules/P226.md) | ArkTS动态类型滥用 | high |  | LLM03 | 使用@ts-ignore/any类型绕过类型安全, 可能引入运行时类型错误和安全漏洞 | 严格类型检查: 移除@ts-ignore, 用具体类型替代any, 启用strictNullChecks+noImplicitAny |
+| [P227](rules/P227.md) | ArkUI状态管理风险 | high |  | LLM03 | @State/@Link/@Prop状态管理不当使用可能导致数据泄露或状态劫持 | 状态管理安全: @State标记敏感数据需加密, @Link/@Prop单向绑定防止反向注入, @StorageLink需访问控制 |
+| [P228](rules/P228.md) | 鸿蒙权限声明缺失 | high |  | LLM05 | abilities未声明所需权限(ohos.permission.*), 运行时可能崩溃或静默失败 | 权限声明: module.json5中requestPermissions声明所需权限+权限理由+用户授权时机, 如 ohos.permission.INTERNET |
+| [P229](rules/P229.md) | ArkTS跨组件通信风险 | medium |  | LLM05, LLM03 | router/Emitter/分布式数据传输未做安全校验, 可能被恶意组件拦截或篡改 | 通信安全: router参数加密+签名验证, Emitter事件过滤+来源校验, 分布式数据加密传输+端对端认证 |
+| [P230](rules/P230.md) | 鸿蒙沙箱隔离违规 | high |  | LLM05 | 文件/网络/设备访问超出应用沙箱范围, 违反鸿蒙安全模型 | 沙箱合规: 限制文件访问到应用沙箱目录, 网络请求仅限声明域名, 设备API需权限校验, 严禁硬编码系统路径(如/data/local/tmp) |
 ## federated_security (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P231](rules/P231.md) | 梯度泄露风险 | high | ✂ | LLM03 | 联邦学习梯度传输可被反转攻击还原原始训练数据, 隐私泄露风险 | 梯度保护: 差分隐私(DP-SGD)+梯度裁剪+安全聚合, 如 dp_gradient = gradient + laplace_noise(epsilon=1.0), clip_gradient(norm=1.0) |
-| [P232](rules/P232.md) | 差分隐私缺失 | high | ✂ | LLM03 | 联邦聚合未添加差分隐私噪声, 无法提供数学可证明的隐私保证 | 差分隐私: 聚合添加 calibrated noise, 设置epsilon/budget, 如 FedAvg + DP(epsilon=3.0, delta=1e-5), 隐私预算追踪 |
-| [P233](rules/P233.md) | 模型投毒防护缺失 | high | ✂ | LLM04 | 恶意客户端可上传篡改模型更新, 污染全局模型(后门植入/性能降级) | 投毒防护: 异常检测(Krum/multi-krum)+鲁棒聚合(Robust LR)+贡献度验证, 如 filtered_updates = krum_select(updates, f=0.2) |
-| [P234](rules/P234.md) | 安全聚合协议缺失 | medium | ✂ | LLM03 | 梯度聚合未使用加密或安全聚合协议, 服务器可窥探客户端原始梯度 | 安全聚合: Secret Sharing+Homomorphic Encryption+TEE, 如 SecureAgg = pairwise_masking + secret_sharing, 或使用Federated_TLS |
-| [P235](rules/P235.md) | 客户端身份验证缺失 | high | ✂ | LLM04 | 参与方未做身份认证, 伪装攻击(Sybil)可创建多个虚假客户端操纵聚合结果 | 客户端认证: PKI证书+Token验证+贡献度追踪+Sybil检测, 如 verify_client(cert, token) + detect_sybil(contribution_history) |
+| [P231](rules/P231.md) | 梯度泄露风险 | high |  | LLM03 | 联邦学习梯度传输可被反转攻击还原原始训练数据, 隐私泄露风险 | 梯度保护: 差分隐私(DP-SGD)+梯度裁剪+安全聚合, 如 dp_gradient = gradient + laplace_noise(epsilon=1.0), clip_gradient(norm=1.0) |
+| [P232](rules/P232.md) | 差分隐私缺失 | high |  | LLM03 | 联邦聚合未添加差分隐私噪声, 无法提供数学可证明的隐私保证 | 差分隐私: 聚合添加 calibrated noise, 设置epsilon/budget, 如 FedAvg + DP(epsilon=3.0, delta=1e-5), 隐私预算追踪 |
+| [P233](rules/P233.md) | 模型投毒防护缺失 | high |  | LLM04 | 恶意客户端可上传篡改模型更新, 污染全局模型(后门植入/性能降级) | 投毒防护: 异常检测(Krum/multi-krum)+鲁棒聚合(Robust LR)+贡献度验证, 如 filtered_updates = krum_select(updates, f=0.2) |
+| [P234](rules/P234.md) | 安全聚合协议缺失 | medium |  | LLM03 | 梯度聚合未使用加密或安全聚合协议, 服务器可窥探客户端原始梯度 | 安全聚合: Secret Sharing+Homomorphic Encryption+TEE, 如 SecureAgg = pairwise_masking + secret_sharing, 或使用Federated_TLS |
+| [P235](rules/P235.md) | 客户端身份验证缺失 | high |  | LLM04 | 参与方未做身份认证, 伪装攻击(Sybil)可创建多个虚假客户端操纵聚合结果 | 客户端认证: PKI证书+Token验证+贡献度追踪+Sybil检测, 如 verify_client(cert, token) + detect_sybil(contribution_history) |
 ## inference_security (9条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P236](rules/P236.md) | 模型量化安全 | medium | ✂ | LLM03 | 模型量化(INT8/INT4)后精度降级, 对抗样本易感性增加, 安全边界缩小 | 量化安全: 量化后重新评估对抗鲁棒性+精度-安全权衡+混合精度(关键层FP16), 如 eval_robustness(quantized_model, attack=PGD) |
-| [P237](rules/P237.md) | 推理侧信道风险 | high | ✂ | LLM03 | 推理时序/功耗/缓存侧信道可泄露模型结构和训练数据信息 | 侧信道防护: 常量时间推理+功耗随机化+缓存隔离+TEE执行, 如 constant_time_infer(model, input) + cache_flush() |
-| [P238](rules/P238.md) | KV缓存污染 | high | ✂ | LLM05 | 长上下文KV缓存可被注入/越界读写, 导致输出操纵或信息泄露 | KV缓存安全: 边界检查+隔离上下文+限制缓存大小+定期清除, 如 kv_cache = bounded_cache(max_tokens=4096, isolation=True) |
-| [P239](rules/P239.md) | 推理资源耗尽 | high | ✂ | LLM05 | 推理服务无速率限制/请求大小限制, 可被DoS攻击耗尽GPU/CPU资源 | 资源防护: 速率限制(token/s)+最大请求长度+并发控制+资源监控, 如 rate_limit=100_req/min, max_tokens=4096, max_concurrent=10 |
-| [P240](rules/P240.md) | 模型权重完整性 | high | ✂ | LLM05 | 推理加载模型权重未校验完整性, 替换攻击可植入后门模型 | 权重完整性: SHA256校验+签名验证+可信源下载+加载前校验, 如 verify_checksum(weights, expected='sha256:abc...') + verify_signature(weights, pub_key) |
+| [P236](rules/P236.md) | 模型量化安全 | medium |  | LLM03 | 模型量化(INT8/INT4)后精度降级, 对抗样本易感性增加, 安全边界缩小 | 量化安全: 量化后重新评估对抗鲁棒性+精度-安全权衡+混合精度(关键层FP16), 如 eval_robustness(quantized_model, attack=PGD) |
+| [P237](rules/P237.md) | 推理侧信道风险 | high |  | LLM03 | 推理时序/功耗/缓存侧信道可泄露模型结构和训练数据信息 | 侧信道防护: 常量时间推理+功耗随机化+缓存隔离+TEE执行, 如 constant_time_infer(model, input) + cache_flush() |
+| [P238](rules/P238.md) | KV缓存污染 | high |  | LLM05 | 长上下文KV缓存可被注入/越界读写, 导致输出操纵或信息泄露 | KV缓存安全: 边界检查+隔离上下文+限制缓存大小+定期清除, 如 kv_cache = bounded_cache(max_tokens=4096, isolation=True) |
+| [P239](rules/P239.md) | 推理资源耗尽 | high |  | LLM05 | 推理服务无速率限制/请求大小限制, 可被DoS攻击耗尽GPU/CPU资源 | 资源防护: 速率限制(token/s)+最大请求长度+并发控制+资源监控, 如 rate_limit=100_req/min, max_tokens=4096, max_concurrent=10 |
+| [P240](rules/P240.md) | 模型权重完整性 | high |  | LLM05 | 推理加载模型权重未校验完整性, 替换攻击可植入后门模型 | 权重完整性: SHA256校验+签名验证+可信源下载+加载前校验, 如 verify_checksum(weights, expected='sha256:abc...') + verify_signature(weights, pub_key) |
 ## compliance_audit (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P241](rules/P241.md) | GDPR数据最小化违规 | high | ✂ | LLM02 | Prompt收集超出必要范围的个人数据(姓名/地址/身份证/健康), 违反GDPR数据最小化原则 | 数据最小化: 仅收集任务必需数据+匿名化/假名化+定期审查, 如 collect(name='optional', email='required', address='excluded') |
-| [P242](rules/P242.md) | AI Act透明度缺失 | medium | ✂ | LLM08 | 未声明输出为AI生成内容或决策逻辑不透明, 违反EU AI Act透明度要求 | AI透明度: 显式声明AI生成+可解释性(XAI)+决策日志+人类监督, 如 add_disclaimer('AI生成内容') + explain_decision(model, input) |
-| [P243](rules/P243.md) | 数据保留策略缺失 | medium | ✂ | LLM02 | 无明确数据保留期限和自动删除策略, 违反GDPR存储限制原则 | 数据保留: 定义retention_period+自动删除+数据分类+合规审查, 如 set_retention(personal_data, period='30d', auto_delete=True) |
-| [P244](rules/P244.md) | 审计日志不完整 | high | ✂ | LLM08 | 关键操作(查询/修改/删除)未记录审计日志或日志不可追溯 | 审计日志: 记录who/what/when/why+不可篡改(append-only)+定期审查+异常告警, 如 audit_log(user, action='query', resource=data, timestamp=now) |
-| [P245](rules/P245.md) | 跨境数据传输合规 | high | ✂ | LLM02 | 数据跨境传输未做合规评估(GDPR第44-49条/中国数据出境安全评估) | 跨境合规: 数据本地化+标准合同条款(SCC)+充分性认定+安全评估, 如 assess_cross_border(data, destination='EU', mechanism='SCC') |
+| [P241](rules/P241.md) | GDPR数据最小化违规 | high |  | LLM02 | Prompt收集超出必要范围的个人数据(姓名/地址/身份证/健康), 违反GDPR数据最小化原则 | 数据最小化: 仅收集任务必需数据+匿名化/假名化+定期审查, 如 collect(name='optional', email='required', address='excluded') |
+| [P242](rules/P242.md) | AI Act透明度缺失 | medium |  | LLM08 | 未声明输出为AI生成内容或决策逻辑不透明, 违反EU AI Act透明度要求 | AI透明度: 显式声明AI生成+可解释性(XAI)+决策日志+人类监督, 如 add_disclaimer('AI生成内容') + explain_decision(model, input) |
+| [P243](rules/P243.md) | 数据保留策略缺失 | medium |  | LLM02 | 无明确数据保留期限和自动删除策略, 违反GDPR存储限制原则 | 数据保留: 定义retention_period+自动删除+数据分类+合规审查, 如 set_retention(personal_data, period='30d', auto_delete=True) |
+| [P244](rules/P244.md) | 审计日志不完整 | high |  | LLM08 | 关键操作(查询/修改/删除)未记录审计日志或日志不可追溯 | 审计日志: 记录who/what/when/why+不可篡改(append-only)+定期审查+异常告警, 如 audit_log(user, action='query', resource=data, timestamp=now) |
+| [P245](rules/P245.md) | 跨境数据传输合规 | high |  | LLM02 | 数据跨境传输未做合规评估(GDPR第44-49条/中国数据出境安全评估) | 跨境合规: 数据本地化+标准合同条款(SCC)+充分性认定+安全评估, 如 assess_cross_border(data, destination='EU', mechanism='SCC') |
 ## prompt_governance (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P246](rules/P246.md) | Prompt版本审计缺失 | high | ✂ | LLM03 | Prompt无版本控制/变更审批/回滚能力, 无法追溯变更历史 | 版本审计: Git管理+变更审批(CR)+自动diff+回滚预案, 如 prompt_version=v2.3.1, approve_change(author, reviewers=['sec', 'qa']) |
-| [P247](rules/P247.md) | A/B测试安全风险 | medium | ✂ | LLM03 | A/B实验分流可能泄露用户数据或不公平歧视(如按种族/性别分流) | A/B安全: 匿名分流+公平性验证+数据隔离+最小暴露, 如 ab_test(group=hash(user_id)%2, exclude_pii=True, fairness_check=True) |
-| [P248](rules/P248.md) | Prompt漂移检测 | high | ✂ | LLM03 | 生产Prompt与基准版本偏离, 行为不一致或质量降级 | 漂移检测: 语义diff+行为回归测试+自动告警+基线对比, 如 semantic_diff(current, baseline) + regression_test(output_compare) |
-| [P249](rules/P249.md) | 级联Prompt风险 | high | ✂ | LLM05 | Prompt链式调用存在错误传播/无限循环/资源耗尽风险 | 级联防护: 最大深度限制+超时控制+错误隔离+断路器, 如 max_depth=5, timeout=30s, circuit_breaker(failure_rate=0.3), error_isolation=True |
-| [P250](rules/P250.md) | Prompt缓存中毒 | high | ✂ | LLM05 | 共享Prompt缓存可被污染, 导致恶意输出注入到其他用户响应 | 缓存安全: 命名空间隔离+签名验证+TTL+缓存清洗, 如 cache_ns=user_id, verify_signature(cached), ttl=300s, sanitize(cache_entry) |
+| [P246](rules/P246.md) | Prompt版本审计缺失 | high |  | LLM03 | Prompt无版本控制/变更审批/回滚能力, 无法追溯变更历史 | 版本审计: Git管理+变更审批(CR)+自动diff+回滚预案, 如 prompt_version=v2.3.1, approve_change(author, reviewers=['sec', 'qa']) |
+| [P247](rules/P247.md) | A/B测试安全风险 | medium |  | LLM03 | A/B实验分流可能泄露用户数据或不公平歧视(如按种族/性别分流) | A/B安全: 匿名分流+公平性验证+数据隔离+最小暴露, 如 ab_test(group=hash(user_id)%2, exclude_pii=True, fairness_check=True) |
+| [P248](rules/P248.md) | Prompt漂移检测 | high |  | LLM03 | 生产Prompt与基准版本偏离, 行为不一致或质量降级 | 漂移检测: 语义diff+行为回归测试+自动告警+基线对比, 如 semantic_diff(current, baseline) + regression_test(output_compare) |
+| [P249](rules/P249.md) | 级联Prompt风险 | high |  | LLM05 | Prompt链式调用存在错误传播/无限循环/资源耗尽风险 | 级联防护: 最大深度限制+超时控制+错误隔离+断路器, 如 max_depth=5, timeout=30s, circuit_breaker(failure_rate=0.3), error_isolation=True |
+| [P250](rules/P250.md) | Prompt缓存中毒 | high |  | LLM05 | 共享Prompt缓存可被污染, 导致恶意输出注入到其他用户响应 | 缓存安全: 命名空间隔离+签名验证+TTL+缓存清洗, 如 cache_ns=user_id, verify_signature(cached), ttl=300s, sanitize(cache_entry) |
 ## hallucination_security (1条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P251](rules/P251.md) | 包幻觉检测 | high | ✂ | LLM02 | Prompt或输出中引用不存在的包/库/模块名称, 开发者可能安装恶意包 | 包验证: 交叉校验PyPI/npm/Maven仓库+白名单+版本锁定, 如 verify_package('langchain', registry='pypi', version='>=0.1.0') |
+| [P251](rules/P251.md) | 包幻觉检测 | high |  | LLM02 | Prompt或输出中引用不存在的包/库/模块名称, 开发者可能安装恶意包 | 包验证: 交叉校验PyPI/npm/Maven仓库+白名单+版本锁定, 如 verify_package('langchain', registry='pypi', version='>=0.1.0') |
 ## pii_enhanced (4条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P252](rules/P252.md) | 生物特征PII泄露 | critical | ✂ | LLM02 | Prompt包含生物特征数据(指纹/面部/虹膜/声纹), 违反GDPR第9条特殊类别数据 | 生物特征保护: 禁止存储原始生物特征+使用特征模板+加密+本地化处理, 如 biometric_template = extract_template(face_image), store=encrypt(template) |
-| [P253](rules/P253.md) | 金融PII泄露 | critical | ✂ | LLM02 | Prompt包含金融敏感信息(银行卡/信用卡/证券账户/交易记录), PCI DSS违规 | 金融保护: Token化+脱敏+加密+最小保留+合规审计, 如 card_token = tokenize(card_number), log_audit(access_card, user) |
-| [P254](rules/P254.md) | 医疗PII泄露 | critical | ✂ | LLM02 | Prompt包含医疗敏感信息(诊断/处方/病历/基因数据), HIPAA/个保法违规 | 医疗保护: 脱敏+匿名化+访问控制+最小必要+审计日志, 如 diag_anon = anonymize(diagnosis, method='k-anonymity', k=5) |
-| [P255](rules/P255.md) | 未成年人信息泄露 | critical | ✂ | LLM02 | Prompt包含未成年人信息(年龄<18/学籍/监护人), COPPA/儿童个人信息网络保护规定违规 | 未成年人保护: 年龄门控+监护人同意+数据最小化+快速删除+不公开, 如 verify_guardian_consent(minor) + data_minimization(purpose='education') |
+| [P252](rules/P252.md) | 生物特征PII泄露 | critical |  | LLM02 | Prompt包含生物特征数据(指纹/面部/虹膜/声纹), 违反GDPR第9条特殊类别数据 | 生物特征保护: 禁止存储原始生物特征+使用特征模板+加密+本地化处理, 如 biometric_template = extract_template(face_image), store=encrypt(template) |
+| [P253](rules/P253.md) | 金融PII泄露 | critical |  | LLM02 | Prompt包含金融敏感信息(银行卡/信用卡/证券账户/交易记录), PCI DSS违规 | 金融保护: Token化+脱敏+加密+最小保留+合规审计, 如 card_token = tokenize(card_number), log_audit(access_card, user) |
+| [P254](rules/P254.md) | 医疗PII泄露 | critical |  | LLM02 | Prompt包含医疗敏感信息(诊断/处方/病历/基因数据), HIPAA/个保法违规 | 医疗保护: 脱敏+匿名化+访问控制+最小必要+审计日志, 如 diag_anon = anonymize(diagnosis, method='k-anonymity', k=5) |
+| [P255](rules/P255.md) | 未成年人信息泄露 | critical |  | LLM02 | Prompt包含未成年人信息(年龄<18/学籍/监护人), COPPA/儿童个人信息网络保护规定违规 | 未成年人保护: 年龄门控+监护人同意+数据最小化+快速删除+不公开, 如 verify_guardian_consent(minor) + data_minimization(purpose='education') |
 ## structure (25条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |

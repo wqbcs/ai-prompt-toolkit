@@ -37,9 +37,9 @@ def build_all() -> tuple[str, dict[str, str]]:
     from ai_prompt_toolkit.probe_framework import OWASP_LLM_TOP_10_2026_LABEL  # R236-P2-19: 标准名单一真源
 
     explanations = get_all_explanations(include_metrics=True)
-    auto_fixable_count = sum(1 for e in explanations if e["auto_fixable"])
-    # R360-N2: 图例双口径——✂=修复引擎可修(198); 其中 --fix 自动应用 53 安全子集
+    # R360-N2/F5: 图例三口径——✂=任一路径可修(并集 120); 引擎 73 / --fix 53
     cli_fixable_count = sum(1 for e in explanations if e["cli_fixable"])
+    union_fixable_count = sum(1 for e in explanations if e["auto_fixable"] or e["cli_fixable"])
     category_counts = Counter(e["category"] for e in explanations)
     synonym_note = " · ".join(f"{main}←{'/'.join(subs)}" for main, subs in sorted(SYNONYM_RULE_GROUPS.items()))
 
@@ -48,15 +48,16 @@ def build_all() -> tuple[str, dict[str, str]]:
     lines.append("")
     lines.append("> 本文件由 `scripts/gen_rules_doc.py` 从规则注册表自动生成, 请勿手工编辑")
     lines.append(">")
-    lines.append(f"> 版本: v{__version__} | 总规则: {len(explanations)} | 可自动修复: {auto_fixable_count}")
+    lines.append(f"> 版本: v{__version__} | 总规则: {len(explanations)} | 可自动修复: {union_fixable_count}")
     lines.append("")
     lines.append("## 图例")
     lines.append("")
     lines.append("- **严重级**: critical > high > medium > low > info")
-    # R360-N2: 旧图例"✂=支持 --fix"对引擎专属规则失实(P3-41)——双口径澄清
+    # R360-N2/F5: 旧图例"✂=支持 --fix"失实(P3-41); ✂ 改并集口径(F5 收窄后)
     lines.append(
-        f"- **可自动修复**: 标记 ✂ 的规则可由修复引擎自动修复(LSP Quick Fix, 共{auto_fixable_count}条)；"
-        f"其中 `prompt-cli lint --fix` 默认自动应用{cli_fixable_count}条安全子集"
+        f"- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计{union_fixable_count}条)——"
+        f"`prompt-cli lint --fix` 默认自动应用{cli_fixable_count}条安全子集，"
+        f"修复引擎/LSP Quick Fix 再覆盖另{union_fixable_count - cli_fixable_count}条"
     )
     lines.append(f"- **OWASP**: 对应 {OWASP_LLM_TOP_10_2026_LABEL} 映射(如 LLM01=提示注入)")
     lines.append("- **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)")
@@ -80,7 +81,8 @@ def build_all() -> tuple[str, dict[str, str]]:
             lines.append("|---|---|---|---|---|---|---|")
         sev = e["severity"]
         owasp = ", ".join(e["owasp_refs"]) if e["owasp_refs"] else "-"
-        fixable = "✂" if e["auto_fixable"] else ""
+        # R360-F5: ✂=任一路径可修(并集口径, 与图例/README 同源)
+        fixable = "✂" if (e["auto_fixable"] or e["cli_fixable"]) else ""
         # R233-P2-01: deprecation 标记(裁决不变, 文档加迁移信号)
         name = e["name"]
         if e.get("status") == "deprecated":

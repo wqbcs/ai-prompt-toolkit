@@ -29,7 +29,8 @@ class TestHiddenCharAutofixSet:
         assert "P260" in AUTO_FIXABLE_RULES
 
     def test_count_198(self) -> None:
-        assert len(AUTO_FIXABLE_RULES) == 198
+        # R360-F5: 收窄 198→73(引擎真实分派集; P258/P260 有分派保留)
+        assert len(AUTO_FIXABLE_RULES) == 73
 
 
 class TestHiddenCharAutofix:
