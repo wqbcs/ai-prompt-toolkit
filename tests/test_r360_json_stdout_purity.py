@@ -105,6 +105,46 @@ class TestSarifAgentPrompt:
         assert _build_agent_prompt("P001", "", "", "") == ""
 
 
+class TestJsonAgentPrompt:
+    """R374-E1: lint --format json findings 平级 agent_prompt 字段。"""
+
+    def test_json_findings_carry_agent_prompt(self, tmp_path: Path):
+        f = tmp_path / "p.md"
+        f.write_text(_ATTACK, encoding="utf-8")
+        rc, out = _run(["lint", "-t", str(f), "--format", "json"])
+        assert rc in (0, 1, 2)
+        report = json.loads(out)
+        findings = report["results"][0]["findings"]
+        assert findings, "攻击文本应有 findings"
+        for f_ in findings:
+            # 每条 finding 都有 agent 指令(平级字段, description/remediation 零污染)
+            assert f_["agent_prompt"], f_["rule_id"]
+            assert f_["rule_id"] in f_["agent_prompt"]
+            assert "agent_prompt" not in f_["description"]
+
+    def test_json_agent_prompt_deterministic(self, tmp_path: Path):
+        """同一输入两次运行 agent_prompt 逐字节一致(零 LLM 确定性楔子)。"""
+        f = tmp_path / "p.md"
+        f.write_text(_ATTACK, encoding="utf-8")
+        _, out1 = _run(["lint", "-t", str(f), "--format", "json"])
+        _, out2 = _run(["lint", "-t", str(f), "--format", "json"])
+        f1 = json.loads(out1)["results"][0]["findings"]
+        f2 = json.loads(out2)["results"][0]["findings"]
+        assert [x.get("agent_prompt") for x in f1] == [x.get("agent_prompt") for x in f2]
+
+    def test_json_agent_prompt_same_template_as_sarif(self, tmp_path: Path):
+        """JSON 侧与 SARIF 侧同一 helper 同一模板(语义同源, 模板形态核对)。"""
+        f = tmp_path / "p.md"
+        f.write_text(_ATTACK, encoding="utf-8")
+        _, out = _run(["lint", "-t", str(f), "--format", "json"])
+        results = json.loads(out)["results"]
+        for res in results:
+            for f_ in res["findings"]:
+                # 模板形态="在 <uri> 处理规则 <rule_id>: <description|remediation>"
+                assert f_["agent_prompt"].startswith("在 ")
+                assert f"处理规则 {f_['rule_id']}" in f_["agent_prompt"]
+
+
 class TestVersionJsonStdout:
     """R361: version list 空态 json 合法(空数组, 非 empty_state_tip 文本)。"""
 

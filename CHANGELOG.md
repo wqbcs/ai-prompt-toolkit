@@ -2,6 +2,20 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.154] - 2026-11-02
+
+### Added（R374：agentPrompt JSON 自有格式侧）
+
+- **lint `--format json` findings 平级 `agent_prompt` 字段（F-02 闭环）**：R362 SARIF 侧（`properties["prompt-cli/agentPrompt"]`）的 JSON 自有格式镜像——复用 `sarif_report._build_agent_prompt` 单一真源（同模板=位置+规则+修复要点, remediation 优先, 零 LLM 确定性）; 接线点=`cli_helpers.report_result_dicts`（lint --format json stdout 与 --output 落盘报告同源单一真源）; 命名取 JSON 惯例 snake_case（SARIF 侧为命名空间包属性, 两侧语义同源形态各异）; additive 字段, `Finding.from_dict` 忽略额外键=round-trip 安全; 开源参考=promptfoo code-scans `aiAgentPrompt`（2026 标配）+微软 sarif-sdk `ai/handoff` 同位惯例（R362 已取证, 本轮复用结论不重复调研）; scan 扁平 findings 为独立构造点, 登记 19 清单 F-02 后续观察项
+
+### Changed
+
+- 版本 v67.34.153 → v67.34.154（4 处: pyproject/__init__/README 徽章/npm 锁步）
+
+### 验证
+
+- 全量 pytest 7338 passed（R372 终态, 688s 全绿）→ 本轮 +3 测试（test_r360_json_stdout_purity::TestJsonAgentPrompt: 字段存在+确定性+模板形态）; 受影响面 342+789 passed（baseline/report/sarif/stdio/cli/fix/extension 全绿）| Tests 徽章 7338→7341 同步 | ruff 变更面 clean
+
 ## [v67.34.153] - 2026-11-02
 
 ### Added（R372：P3-42 尾四族收口）

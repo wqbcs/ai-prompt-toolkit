@@ -261,8 +261,31 @@ _WALLCLOCK_KEYS = frozenset({"lint_time_ms", "scan_time_ms"})
 
 
 def report_result_dicts(results: list[Any]) -> list[dict[str, Any]]:
-    """报告 results 行: to_dict 去墙钟字段 — 确定性裁决面工件(供落盘报告)。"""
-    return [{k: v for k, v in r.to_dict().items() if k not in _WALLCLOCK_KEYS} for r in results]
+    """报告 results 行: to_dict 去墙钟字段 — 确定性裁决面工件(供落盘报告)。
+
+    R374-E1: findings 平级补 agent_prompt(给 AI 编码 agent 的确定性修复指令,
+    零 LLM)——复用 sarif_report._build_agent_prompt 单一真源(与 R362-N5 SARIF
+    `prompt-cli/agentPrompt` 同模板); 命名取 JSON 惯例 snake_case(SARIF 侧为
+    命名空间包属性, 两侧语义同源形态各异); additive 字段, from_dict 忽略额外
+    键=round-trip 安全; 模板空(description 缺失)则不补, 保持 schema 紧凑。
+    """
+    from ai_prompt_toolkit.sarif_report import _build_agent_prompt
+
+    out: list[dict[str, Any]] = []
+    for r in results:
+        d = {k: v for k, v in r.to_dict().items() if k not in _WALLCLOCK_KEYS}
+        uri = str(d.get("template_id", ""))
+        for fd in d.get("findings", []):
+            ap = _build_agent_prompt(
+                str(fd.get("rule_id", "")),
+                str(fd.get("description", "")),
+                str(fd.get("remediation", "") or ""),
+                uri,
+            )
+            if ap:
+                fd["agent_prompt"] = ap
+        out.append(d)
+    return out
 
 
 def write_report(data: dict[str, Any], path: str | Path, fmt: str = "json") -> None:
