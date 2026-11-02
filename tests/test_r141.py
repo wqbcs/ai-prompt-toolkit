@@ -89,13 +89,15 @@ def test_rules_registered():
 
 
 def test_auto_fixable():
-    # R360-F5: P226-P230 全路径无修复实现(历史虚标收窄, P3-42 登记)——
-    # 负向断言钉死诚实口径, 未来实现落地后须改回正向并补分派测试
+    # R360-F5 负向断言 → R370 十族取证后分化(R372 预防钉死):
+    # P227/P228/P229/P230 三判据过=合入 CLI 追加表; P226 结构性拒绝不合入。
     from ai_prompt_toolkit.linter.linter import CLI_AUTO_FIX_RULES
 
-    for rid in ("P226", "P227", "P228", "P229", "P230"):
-        assert rid not in AUTO_FIXABLE_RULES
-        assert rid not in CLI_AUTO_FIX_RULES
+    for rid in ("P227", "P228", "P229", "P230"):
+        assert rid in CLI_AUTO_FIX_RULES
+        assert rid not in AUTO_FIXABLE_RULES  # 引擎未实现, CLI 追加承载
+    assert "P226" not in AUTO_FIXABLE_RULES
+    assert "P226" not in CLI_AUTO_FIX_RULES
 
 
 def test_category_arkts_security():

@@ -10,7 +10,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.152-orange.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-67.34.153-orange.svg)](CHANGELOG.md)
 [![Tests](https://img.shields.io/badge/Tests-7338%20passed-brightgreen.svg)](tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](.github/workflows/ci-green-streak.yml)
 [![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40708probes-brightgreen.svg)](docs/规则漏检率基线.md)
@@ -326,7 +326,7 @@ TPA/FSP 注入形态 MCP-111/112，inputSchema 递归 walk，rug pull 基线批�
 
 | 能力 | 数量 | 详情 |
 |------|------|------|
-| **Lint规则** | 271 | P001-P271，164条可自动修复，含多模态/安全/供应链/Agent/可移植性等25大类专项规则 |
+| **Lint规则** | 271 | P001-P271，183条可自动修复，含多模态/安全/供应链/Agent/可移植性等25大类专项规则 |
 | **评估维度** | 130 | D01-D130，8大类(structure/quality/security/performance/fairness/toolchain/harmonyos/compliance) |
 | **安全注入检测** | 37 | 19条英文(INJ-001~019)+18条中文(INJ-ZH-001~018)注入规则 |
 | **PII隐私检测** | 12 | 姓名/身份证/手机/邮箱/银行卡/地址等 |
@@ -341,7 +341,7 @@ TPA/FSP 注入形态 MCP-111/112，inputSchema 递归 walk，rug pull 基线批�
 
 | 功能 | CLI命令 | 描述 |
 |------|---------|------|
-| **Prompt Linter** | `prompt-cli lint` | 271条Lint规则(P001-P271)，164条可自动修复，涵盖结构/安全/性能/质量/Agent/RAG/多模态/i18n/中文/可移植性等25大类 |
+| **Prompt Linter** | `prompt-cli lint` | 271条Lint规则(P001-P271)，183条可自动修复，涵盖结构/安全/性能/质量/Agent/RAG/多模态/i18n/中文/可移植性等25大类 |
 | **安全扫描** | `prompt-cli scan` | 5层恒全检测(无 depth 选项)，注入检测+PII+供应链+结构+消毒器 |
 | **MCP配置扫描** | `prompt-cli mcp-lint` | 配置级12项安全检查(MCP-101~112) + tool描述security族规则(8类) + TPA/FSP注入形态检测(MCP-111/112, inputSchema递归walk, OWASP MCP03) + rug pull检测(description已批准基线, `--baseline/--baseline-out`) + Risk Score(0-100四档) |
 | **Quality Gate** | `prompt-cli lint --gate` | CI模式Verdict门禁(PASS/WARN/FAIL)，退出码0/1/2，SARIF输出 |
@@ -439,7 +439,7 @@ OWASP MCP Top 10 MCP03，真实 payload 探针先行）、rug pull（description
 ### 差异化优势
 
 - **全生命周期覆盖**：唯一覆盖 Lint→Scan→Probe→RedTeam→Evaluate→Compliance→Version 全链路的Prompt工具
-- **零LLM调用Lint**：271条静态分析规则(164条可自动修复：`--fix`默认应用97条安全子集，修复引擎/LSP Quick Fix再覆盖另67条)，无需消耗Token即可检测Prompt质量
+- **零LLM调用Lint**：271条静态分析规则(183条可自动修复：`--fix`默认应用116条安全子集，修复引擎/LSP Quick Fix再覆盖另67条)，无需消耗Token即可检测Prompt质量
 - **OWASP LLM Top 10 2026**：23 探针→LLM01-LLM10 映射（2 探针未单列 OWASP 项），自动生成合规报告+修复建议
 - **华为云合规引擎**：7域加权评分+等保2.0映射+CRITICAL一票否决+SARIF输出
 - **语义Diff**：安全策略变更=critical级告警，角色/约束变更=high级
@@ -550,7 +550,7 @@ graph LR
     G --> H[版本管理]
     H --> I[部署上线]
 
-    B -->|271条规则| B1[164条可自动修复]
+    B -->|271条规则| B1[183条可自动修复]
     B -->|25大类| B2[结构/安全/性能/质量/Agent/RAG/多模态/i18n/中文/可移植性等]
     C -->|5层恒全| C1[注入/PII/供应链/结构/消毒器]
     C -->|11/13步消毒| C2[注入/PII/Unicode/供应链/结构/编码/格式/语言等]
@@ -605,7 +605,7 @@ graph TB
         R2[P021-P050 Agent/RAG/多模态/中文]
         R3[P051-P080 盘古/鸿蒙/华为云]
         R4[P081-P271 高级]
-        FIXER[164条可自动修复]
+        FIXER[183条可自动修复]
     end
 
     subgraph PROBES["Probe Framework (garak风格)"]

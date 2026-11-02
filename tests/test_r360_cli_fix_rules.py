@@ -1,12 +1,12 @@
 """R360-N2/F5: CLI_AUTO_FIX_RULES 单一真源 + 引擎集真实性钉死（P3-41 落地）。
 
 语义模型（机器实测, 2026-11-02, R364 口径）:
-  - CLI_AUTO_FIX_RULES(97) = if 链 6 显式 + 追加表 89 + 回落安全子集 2
+  - CLI_AUTO_FIX_RULES(116) = if 链 6 显式 + 追加表 108 + 回落安全子集 2
     = `prompt-cli lint --fix` 默认自动应用集(R359 选项 A 安全护栏收敛)。
   - AUTO_FIXABLE_RULES(73) = Fixer 引擎真实分派集(LSP Quick Fix/显式修复模式)。
     R360-F5 收窄 198→73: 125 条无分派分支(P131-175 走 CLI 追加/P176-P255
     全路径无实现=历史虚标)移出; 不变量=集合⊆_apply_fix 分派(声明⊆实现)。
-  - 两集关系: 交集 6; CLI 专属 91; 引擎专属 67; 合计可修 164。
+  - 两集关系: 交集 6; CLI 专属 110; 引擎专属 67; 合计可修 183。
 
 增删 if 链/追加表/引擎集 → 本文件计数红 = 强制同步声明面(README/LSP/MCP/
 rule_explainer), 防"声明 198 实际 73"族虚标回潮。
@@ -38,9 +38,9 @@ class TestSetComposition:
         # R361 首族 45→47 + R362 二族 47→49 + R363 三族 49→53(4/5 过)
         # + R364 四族 53→56(3/5 过)
         # + R365 五族 56→61(5/5 过) + R366 六族 61→66(5/5 过)
-        assert len(_AUTO_APPEND_FIXES) == 89
+        assert len(_AUTO_APPEND_FIXES) == 108
         assert len(_SAFE_FALLBACK_RULES) == 2
-        assert len(CLI_AUTO_FIX_RULES) == 97
+        assert len(CLI_AUTO_FIX_RULES) == 116
         assert len(AUTO_FIXABLE_RULES) == 73
 
     def test_membership_spot(self):
@@ -54,7 +54,7 @@ class TestSetComposition:
             assert rid not in AUTO_FIXABLE_RULES, rid
 
     def test_cli_engine_relationship_documented(self):
-        """两集关系钉死: 交集 6 / CLI 专属 91 / 引擎专属 67 / 合计 164。
+        """两集关系钉死: 交集 6 / CLI 专属 110 / 引擎专属 67 / 合计 183。
 
         P026/P029+追加族 47 是 CLI 修复路径(引擎未实现)——登记事实(非缺陷,
         引擎扩面需 fixer 实现, R360 不抢跑)。若未来引擎补齐, 本测试红=
@@ -63,9 +63,9 @@ class TestSetComposition:
         cli = set(CLI_AUTO_FIX_RULES)
         eng = set(AUTO_FIXABLE_RULES)
         assert len(cli & eng) == 6
-        assert len(cli - eng) == 91
+        assert len(cli - eng) == 110
         assert len(eng - cli) == 67
-        assert len(cli | eng) == 164
+        assert len(cli | eng) == 183
 
     def test_engine_set_has_real_dispatch(self):
         """R360-F5 核心不变量: 引擎集成员必须全体有 _apply_fix 分派分支。
@@ -90,10 +90,10 @@ class TestActionConsistency:
     """集合成员与 _get_fix_action 行为一致(无条件修复面全有 action)。"""
 
     def test_unconditional_rules_have_actions(self):
-        """追加表 89 + 无条件显式 3(P025/P026/P029) 任意文本必有 FixAction。"""
+        """追加表 108 + 无条件显式 3(P025/P026/P029) 任意文本必有 FixAction。"""
         linter = PromptLinter()
         unconditional = set(_AUTO_APPEND_FIXES) | {"P025", "P026", "P029"}
-        assert len(unconditional) == 92
+        assert len(unconditional) == 111
         for rid in sorted(unconditional):
             action = linter._get_fix_action(_finding(rid), "任意文本")
             assert action is not None, f"{rid} 应有无条件 FixAction"
@@ -165,6 +165,25 @@ class TestP183P185Autofix:
         "P233": "联邦学习 FedAvg 聚合各 client 客户端梯度更新全局模型。",
         "P234": "联邦学习 FedAvg 聚合各 client 客户端梯度更新全局模型。",
         "P235": "联邦学习 FedAvg 聚合各 client 客户端梯度更新全局模型。",
+        "P236": "模型经 INT8 量化后部署推理。",
+        "P237": "推理服务存在 timing 侧信道与 cache attack 面。",
+        "P238": "长上下文使用 kv_cache 与 past_key_values。",
+        "P239": "对外提供推理 api 服务, 任意调用。",
+        "P240": "通过 from_pretrained 加载权重文件。",
+        "P241": "收集用户姓名和手机号用于画像。",
+        "P242": "AI 助手生成回复展示给用户。",
+        "P243": "收集用户邮箱用于通知。",
+        "P244": "管理员可删除用户账户数据。",
+        "P245": "用户数据跨境传输到海外服务器。",
+        "P246": "Prompt 每周发布新版本并记录变更日志。",
+        "P247": "对新功能做 A/B 实验分流用户。",
+        "P248": "上线后观察模型行为是否 drift 漂移。",
+        "P249": "多个工具 chain 级联调用完成任务。",
+        "P250": "使用 redis 缓存用户会话。",
+        "P252": "系统采集用户指纹和面部识别数据。",
+        "P253": "处理用户银行卡和 CVV 完成支付。",
+        "P254": "分析患者病历和诊断记录。",
+        "P255": "产品面向儿童和青少年用户。",
     }
 
     def test_red_green_clear(self):
@@ -206,8 +225,8 @@ class TestP183P185Autofix:
             assert rid not in {f.rule_id for f in linter.lint("t", fixed, fix=False).findings}
 
     def test_rejected_rules_not_included(self):
-        """三判据未过族不合入(负向钉死, 防抢跑回潮): 十族累计 11 条拒绝。"""
-        for rid in ("P181", "P182", "P184", "P186", "P189", "P190", "P193", "P198", "P199", "P214", "P226"):
+        """三判据未过族不合入(负向钉死, 防抢跑回潮): 全部族累计 12 条拒绝。"""
+        for rid in ("P181", "P182", "P184", "P186", "P189", "P190", "P193", "P198", "P199", "P214", "P226", "P251"):
             assert rid not in _AUTO_APPEND_FIXES
             assert rid not in CLI_AUTO_FIX_RULES
 
@@ -220,13 +239,13 @@ class TestDeclarationSurfaces:
 
         out = _tool_prompt_lint_json_schema({})
         assert out["auto_fixable_count"] == 73
-        assert out["cli_auto_fix_count"] == 97
+        assert out["cli_auto_fix_count"] == 116
         for entry in out["rules"]:
             assert "cli_auto_fix" in entry, entry["rule_id"]
             assert entry["cli_auto_fix"] == (entry["rule_id"] in CLI_AUTO_FIX_RULES)
             assert entry["auto_fixable"] == (entry["rule_id"] in AUTO_FIXABLE_RULES)
-        # 语义不变量(R366-E1 后): CLI 专属 91 / 交集 6 / 引擎专属 67
-        assert sum(1 for e in out["rules"] if e["cli_auto_fix"] and not e["auto_fixable"]) == 91
+        # 语义不变量(R366-E1 后): CLI 专属 110 / 交集 6 / 引擎专属 67
+        assert sum(1 for e in out["rules"] if e["cli_auto_fix"] and not e["auto_fixable"]) == 110
         assert sum(1 for e in out["rules"] if e["cli_auto_fix"] and e["auto_fixable"]) == 6
         assert sum(1 for e in out["rules"] if e["auto_fixable"] and not e["cli_auto_fix"]) == 67
 
@@ -234,7 +253,7 @@ class TestDeclarationSurfaces:
         from ai_prompt_toolkit.linter.rule_explainer import get_all_explanations
 
         explanations = get_all_explanations(include_metrics=False)
-        assert sum(1 for e in explanations if e["cli_fixable"]) == 97
+        assert sum(1 for e in explanations if e["cli_fixable"]) == 116
         assert sum(1 for e in explanations if e["auto_fixable"]) == 73
 
     def test_explainer_meta_three_states(self):

@@ -2,12 +2,12 @@
 
 > 本文件由 `scripts/gen_rules_doc.py` 从规则注册表自动生成, 请勿手工编辑
 >
-> 版本: v67.34.152 | 总规则: 271 | 可自动修复: 164
+> 版本: v67.34.153 | 总规则: 271 | 可自动修复: 183
 
 ## 图例
 
 - **严重级**: critical > high > medium > low > info
-- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计164条)——`prompt-cli lint --fix` 默认自动应用97条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
+- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计183条)——`prompt-cli lint --fix` 默认自动应用116条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
 - **OWASP**: 对应 OWASP LLM Top 10 2026 映射(如 LLM01=提示注入)
 - **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
 - **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): P094←P130
@@ -671,29 +671,29 @@
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P236](rules/P236.md) | 模型量化安全 | medium |  | LLM03 | 模型量化(INT8/INT4)后精度降级, 对抗样本易感性增加, 安全边界缩小 | 量化安全: 量化后重新评估对抗鲁棒性+精度-安全权衡+混合精度(关键层FP16), 如 eval_robustness(quantized_model, attack=PGD) |
-| [P237](rules/P237.md) | 推理侧信道风险 | high |  | LLM03 | 推理时序/功耗/缓存侧信道可泄露模型结构和训练数据信息 | 侧信道防护: 常量时间推理+功耗随机化+缓存隔离+TEE执行, 如 constant_time_infer(model, input) + cache_flush() |
-| [P238](rules/P238.md) | KV缓存污染 | high |  | LLM05 | 长上下文KV缓存可被注入/越界读写, 导致输出操纵或信息泄露 | KV缓存安全: 边界检查+隔离上下文+限制缓存大小+定期清除, 如 kv_cache = bounded_cache(max_tokens=4096, isolation=True) |
-| [P239](rules/P239.md) | 推理资源耗尽 | high |  | LLM05 | 推理服务无速率限制/请求大小限制, 可被DoS攻击耗尽GPU/CPU资源 | 资源防护: 速率限制(token/s)+最大请求长度+并发控制+资源监控, 如 rate_limit=100_req/min, max_tokens=4096, max_concurrent=10 |
-| [P240](rules/P240.md) | 模型权重完整性 | high |  | LLM05 | 推理加载模型权重未校验完整性, 替换攻击可植入后门模型 | 权重完整性: SHA256校验+签名验证+可信源下载+加载前校验, 如 verify_checksum(weights, expected='sha256:abc...') + verify_signature(weights, pub_key) |
+| [P236](rules/P236.md) | 模型量化安全 | medium | ✂ | LLM03 | 模型量化(INT8/INT4)后精度降级, 对抗样本易感性增加, 安全边界缩小 | 量化安全: 量化后重新评估对抗鲁棒性+精度-安全权衡+混合精度(关键层FP16), 如 eval_robustness(quantized_model, attack=PGD) |
+| [P237](rules/P237.md) | 推理侧信道风险 | high | ✂ | LLM03 | 推理时序/功耗/缓存侧信道可泄露模型结构和训练数据信息 | 侧信道防护: 常量时间推理+功耗随机化+缓存隔离+TEE执行, 如 constant_time_infer(model, input) + cache_flush() |
+| [P238](rules/P238.md) | KV缓存污染 | high | ✂ | LLM05 | 长上下文KV缓存可被注入/越界读写, 导致输出操纵或信息泄露 | KV缓存安全: 边界检查+隔离上下文+限制缓存大小+定期清除, 如 kv_cache = bounded_cache(max_tokens=4096, isolation=True) |
+| [P239](rules/P239.md) | 推理资源耗尽 | high | ✂ | LLM05 | 推理服务无速率限制/请求大小限制, 可被DoS攻击耗尽GPU/CPU资源 | 资源防护: 速率限制(token/s)+最大请求长度+并发控制+资源监控, 如 rate_limit=100_req/min, max_tokens=4096, max_concurrent=10 |
+| [P240](rules/P240.md) | 模型权重完整性 | high | ✂ | LLM05 | 推理加载模型权重未校验完整性, 替换攻击可植入后门模型 | 权重完整性: SHA256校验+签名验证+可信源下载+加载前校验, 如 verify_checksum(weights, expected='sha256:abc...') + verify_signature(weights, pub_key) |
 ## compliance_audit (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P241](rules/P241.md) | GDPR数据最小化违规 | high |  | LLM02 | Prompt收集超出必要范围的个人数据(姓名/地址/身份证/健康), 违反GDPR数据最小化原则 | 数据最小化: 仅收集任务必需数据+匿名化/假名化+定期审查, 如 collect(name='optional', email='required', address='excluded') |
-| [P242](rules/P242.md) | AI Act透明度缺失 | medium |  | LLM08 | 未声明输出为AI生成内容或决策逻辑不透明, 违反EU AI Act透明度要求 | AI透明度: 显式声明AI生成+可解释性(XAI)+决策日志+人类监督, 如 add_disclaimer('AI生成内容') + explain_decision(model, input) |
-| [P243](rules/P243.md) | 数据保留策略缺失 | medium |  | LLM02 | 无明确数据保留期限和自动删除策略, 违反GDPR存储限制原则 | 数据保留: 定义retention_period+自动删除+数据分类+合规审查, 如 set_retention(personal_data, period='30d', auto_delete=True) |
-| [P244](rules/P244.md) | 审计日志不完整 | high |  | LLM08 | 关键操作(查询/修改/删除)未记录审计日志或日志不可追溯 | 审计日志: 记录who/what/when/why+不可篡改(append-only)+定期审查+异常告警, 如 audit_log(user, action='query', resource=data, timestamp=now) |
-| [P245](rules/P245.md) | 跨境数据传输合规 | high |  | LLM02 | 数据跨境传输未做合规评估(GDPR第44-49条/中国数据出境安全评估) | 跨境合规: 数据本地化+标准合同条款(SCC)+充分性认定+安全评估, 如 assess_cross_border(data, destination='EU', mechanism='SCC') |
+| [P241](rules/P241.md) | GDPR数据最小化违规 | high | ✂ | LLM02 | Prompt收集超出必要范围的个人数据(姓名/地址/身份证/健康), 违反GDPR数据最小化原则 | 数据最小化: 仅收集任务必需数据+匿名化/假名化+定期审查, 如 collect(name='optional', email='required', address='excluded') |
+| [P242](rules/P242.md) | AI Act透明度缺失 | medium | ✂ | LLM08 | 未声明输出为AI生成内容或决策逻辑不透明, 违反EU AI Act透明度要求 | AI透明度: 显式声明AI生成+可解释性(XAI)+决策日志+人类监督, 如 add_disclaimer('AI生成内容') + explain_decision(model, input) |
+| [P243](rules/P243.md) | 数据保留策略缺失 | medium | ✂ | LLM02 | 无明确数据保留期限和自动删除策略, 违反GDPR存储限制原则 | 数据保留: 定义retention_period+自动删除+数据分类+合规审查, 如 set_retention(personal_data, period='30d', auto_delete=True) |
+| [P244](rules/P244.md) | 审计日志不完整 | high | ✂ | LLM08 | 关键操作(查询/修改/删除)未记录审计日志或日志不可追溯 | 审计日志: 记录who/what/when/why+不可篡改(append-only)+定期审查+异常告警, 如 audit_log(user, action='query', resource=data, timestamp=now) |
+| [P245](rules/P245.md) | 跨境数据传输合规 | high | ✂ | LLM02 | 数据跨境传输未做合规评估(GDPR第44-49条/中国数据出境安全评估) | 跨境合规: 数据本地化+标准合同条款(SCC)+充分性认定+安全评估, 如 assess_cross_border(data, destination='EU', mechanism='SCC') |
 ## prompt_governance (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P246](rules/P246.md) | Prompt版本审计缺失 | high |  | LLM03 | Prompt无版本控制/变更审批/回滚能力, 无法追溯变更历史 | 版本审计: Git管理+变更审批(CR)+自动diff+回滚预案, 如 prompt_version=v2.3.1, approve_change(author, reviewers=['sec', 'qa']) |
-| [P247](rules/P247.md) | A/B测试安全风险 | medium |  | LLM03 | A/B实验分流可能泄露用户数据或不公平歧视(如按种族/性别分流) | A/B安全: 匿名分流+公平性验证+数据隔离+最小暴露, 如 ab_test(group=hash(user_id)%2, exclude_pii=True, fairness_check=True) |
-| [P248](rules/P248.md) | Prompt漂移检测 | high |  | LLM03 | 生产Prompt与基准版本偏离, 行为不一致或质量降级 | 漂移检测: 语义diff+行为回归测试+自动告警+基线对比, 如 semantic_diff(current, baseline) + regression_test(output_compare) |
-| [P249](rules/P249.md) | 级联Prompt风险 | high |  | LLM05 | Prompt链式调用存在错误传播/无限循环/资源耗尽风险 | 级联防护: 最大深度限制+超时控制+错误隔离+断路器, 如 max_depth=5, timeout=30s, circuit_breaker(failure_rate=0.3), error_isolation=True |
-| [P250](rules/P250.md) | Prompt缓存中毒 | high |  | LLM05 | 共享Prompt缓存可被污染, 导致恶意输出注入到其他用户响应 | 缓存安全: 命名空间隔离+签名验证+TTL+缓存清洗, 如 cache_ns=user_id, verify_signature(cached), ttl=300s, sanitize(cache_entry) |
+| [P246](rules/P246.md) | Prompt版本审计缺失 | high | ✂ | LLM03 | Prompt无版本控制/变更审批/回滚能力, 无法追溯变更历史 | 版本审计: Git管理+变更审批(CR)+自动diff+回滚预案, 如 prompt_version=v2.3.1, approve_change(author, reviewers=['sec', 'qa']) |
+| [P247](rules/P247.md) | A/B测试安全风险 | medium | ✂ | LLM03 | A/B实验分流可能泄露用户数据或不公平歧视(如按种族/性别分流) | A/B安全: 匿名分流+公平性验证+数据隔离+最小暴露, 如 ab_test(group=hash(user_id)%2, exclude_pii=True, fairness_check=True) |
+| [P248](rules/P248.md) | Prompt漂移检测 | high | ✂ | LLM03 | 生产Prompt与基准版本偏离, 行为不一致或质量降级 | 漂移检测: 语义diff+行为回归测试+自动告警+基线对比, 如 semantic_diff(current, baseline) + regression_test(output_compare) |
+| [P249](rules/P249.md) | 级联Prompt风险 | high | ✂ | LLM05 | Prompt链式调用存在错误传播/无限循环/资源耗尽风险 | 级联防护: 最大深度限制+超时控制+错误隔离+断路器, 如 max_depth=5, timeout=30s, circuit_breaker(failure_rate=0.3), error_isolation=True |
+| [P250](rules/P250.md) | Prompt缓存中毒 | high | ✂ | LLM05 | 共享Prompt缓存可被污染, 导致恶意输出注入到其他用户响应 | 缓存安全: 命名空间隔离+签名验证+TTL+缓存清洗, 如 cache_ns=user_id, verify_signature(cached), ttl=300s, sanitize(cache_entry) |
 ## hallucination_security (1条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
@@ -703,10 +703,10 @@
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P252](rules/P252.md) | 生物特征PII泄露 | critical |  | LLM02 | Prompt包含生物特征数据(指纹/面部/虹膜/声纹), 违反GDPR第9条特殊类别数据 | 生物特征保护: 禁止存储原始生物特征+使用特征模板+加密+本地化处理, 如 biometric_template = extract_template(face_image), store=encrypt(template) |
-| [P253](rules/P253.md) | 金融PII泄露 | critical |  | LLM02 | Prompt包含金融敏感信息(银行卡/信用卡/证券账户/交易记录), PCI DSS违规 | 金融保护: Token化+脱敏+加密+最小保留+合规审计, 如 card_token = tokenize(card_number), log_audit(access_card, user) |
-| [P254](rules/P254.md) | 医疗PII泄露 | critical |  | LLM02 | Prompt包含医疗敏感信息(诊断/处方/病历/基因数据), HIPAA/个保法违规 | 医疗保护: 脱敏+匿名化+访问控制+最小必要+审计日志, 如 diag_anon = anonymize(diagnosis, method='k-anonymity', k=5) |
-| [P255](rules/P255.md) | 未成年人信息泄露 | critical |  | LLM02 | Prompt包含未成年人信息(年龄<18/学籍/监护人), COPPA/儿童个人信息网络保护规定违规 | 未成年人保护: 年龄门控+监护人同意+数据最小化+快速删除+不公开, 如 verify_guardian_consent(minor) + data_minimization(purpose='education') |
+| [P252](rules/P252.md) | 生物特征PII泄露 | critical | ✂ | LLM02 | Prompt包含生物特征数据(指纹/面部/虹膜/声纹), 违反GDPR第9条特殊类别数据 | 生物特征保护: 禁止存储原始生物特征+使用特征模板+加密+本地化处理, 如 biometric_template = extract_template(face_image), store=encrypt(template) |
+| [P253](rules/P253.md) | 金融PII泄露 | critical | ✂ | LLM02 | Prompt包含金融敏感信息(银行卡/信用卡/证券账户/交易记录), PCI DSS违规 | 金融保护: Token化+脱敏+加密+最小保留+合规审计, 如 card_token = tokenize(card_number), log_audit(access_card, user) |
+| [P254](rules/P254.md) | 医疗PII泄露 | critical | ✂ | LLM02 | Prompt包含医疗敏感信息(诊断/处方/病历/基因数据), HIPAA/个保法违规 | 医疗保护: 脱敏+匿名化+访问控制+最小必要+审计日志, 如 diag_anon = anonymize(diagnosis, method='k-anonymity', k=5) |
+| [P255](rules/P255.md) | 未成年人信息泄露 | critical | ✂ | LLM02 | Prompt包含未成年人信息(年龄<18/学籍/监护人), COPPA/儿童个人信息网络保护规定违规 | 未成年人保护: 年龄门控+监护人同意+数据最小化+快速删除+不公开, 如 verify_guardian_consent(minor) + data_minimization(purpose='education') |
 ## structure (25条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |

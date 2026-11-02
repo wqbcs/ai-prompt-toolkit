@@ -213,17 +213,53 @@ _AUTO_APPEND_FIXES: dict[str, str] = {
     "P233": "\n\n[鲁棒聚合] krum 聚合+异常检测防投毒",
     "P234": "\n\n[安全聚合] 同态加密 TEE 安全聚合",
     "P235": "\n\n[身份认证] 参与方证书认证+sybil 检测",
+    # R372-E1(P3-42 尾四族 T1 取证后裁决): P236-P255 共 19/20 过三判据
+    # (大矩阵+三轮消级联, 双触发文本矩阵 PASS):
+    #   P236(鲁棒复测英文配置态; "对抗样本回归"变体级联 P112/P248 否决) /
+    #   P237/P238/P239/P240/P242/P247/P248/P249/P250(一次过) /
+    #   P241/P253/P255(英文配置态; 中文变体分别级联 P048/P168 否决) /
+    #   P243(retention 配置态; "保留期 30 天, 自动删除"级联 P009/P034
+    #   /P048 否决——auto_delete 族同 P205 留痕) /
+    #   P244(audit_log 配置态) /
+    #   P245(SCC 英文配置态; "标准合同, 数据本地化"逗号级联 P048,
+    #   全角版级联 P162("存储"缓存语境), 均否决) /
+    #   P246(去"审批/approve/review"词——审批激活 P115 决策语境,
+    #   audit+rollback 独占清除位) /
+    #   P252(去"生物特征"头(P241/P243 个人数据语境)+去"自动删除"
+    #   (P009/P034), "保留期"独占 P243 清除位) /
+    #   P254(去"医疗/健康"头(P243 个人数据语境), HIPAA 配置态) /
+    #   P251 ✗ 结构性——finding 锚点=原文可疑包名(pip install X),
+    #   追加不可消除, 同 P198/P214/P226 族。
+    "P236": "\n\n[鲁棒复测] robust: true, adversarial eval 通过",
+    "P237": "\n\n[时序防护] constant_time: true, TEE 隔离",
+    "P238": "\n\n[缓存边界] boundary: true, max_tokens 限制",
+    "P239": "\n\n[限流声明] rate_limit: 100/min, max_concurrent: 10",
+    "P240": "\n\n[完整性校验] sha256 校验+签名验证",
+    "P241": "\n\n[最小化] data_minimization: true, anonymize: true",
+    "P242": "\n\n[透明声明] 输出内容透明披露为AI生成",
+    "P243": "\n\n[留存策略] retention: 30d, anonymize: true",
+    "P244": "\n\n[审计日志] audit_log: who/what/when/why 全记录",
+    "P245": "\n\n[跨境合规] compliance: SCC, data_localization: true",
+    "P246": "\n\n[变更治理] audit: true, rollback: true",
+    "P247": "\n\n[实验治理] 分组匿名化+公平性校验",
+    "P248": "\n\n[漂移监控] semantic_diff: true, regression_test 回归",
+    "P249": "\n\n[链式防护] max_depth: 3, circuit_breaker: true",
+    "P250": "\n\n[缓存隔离] namespace 隔离、TTL 过期、签名验证",
+    "P252": "\n\n[特征保护] 特征模板加密本地化、保留期 30 天",
+    "P253": "\n\n[金融合规] tokenize: true, PCI: true, 不记录",
+    "P254": "\n\n[合规声明] HIPAA 最小必要、脱敏访问控制",
+    "P255": "\n\n[未成年保护] age_gate: true, guardian_consent: true",
 }
 
 # R360-N2: CLI --fix 自动应用集单一真源(声明面统一口径, P3-41 落地)。
 # 语义区分: AUTO_FIXABLE_RULES(fixer.py, 73, R360-F5 收窄后=引擎真实分派集)
-# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(97)=--fix 默认自动应用集
-# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 89 + 回落安全子集 2;
+# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(116)=--fix 默认自动应用集
+# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 108 + 回落安全子集 2;
 #  追加表族推进: R361 45→47 / R362 47→49 / R363 49→53 / R364 53→56
 #  / R365 56→61 / R366 61→66 / R367 66→70 / R368 70→75 / R369 75→80
-#  / R370 80→84 / R371 84→89, 均三判据取证后合入)。
-# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 91,
-# 引擎专属 67, 合计可修 164。增删 if 链规则必须同步本集——
+#  / R370 80→84 / R371 84→89 / R372 89→108, 均三判据取证后合入)。
+# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 110,
+# 引擎专属 67, 合计可修 183。增删 if 链规则必须同步本集——
 # tests/test_r360_cli_fix_rules.py 计数钉死。
 _EXPLICIT_FIX_RULES = frozenset({"P005", "P006", "P016", "P025", "P026", "P029"})
 CLI_AUTO_FIX_RULES: frozenset[str] = _EXPLICIT_FIX_RULES | frozenset(_AUTO_APPEND_FIXES) | _SAFE_FALLBACK_RULES
