@@ -698,7 +698,14 @@ def version_cmd(
                 sys.exit(2)
             versions = store.list_versions(template)
             if not versions:
-                click.echo(empty_state_tip("version"))
+                # R361-F6 同族: json=机器通道, 空态也必须输出合法 JSON(空数组),
+                # 否则扩展/CI JSON.parse 失败(实测: 空态走 empty_state_tip 文本)
+                if fmt == "json":
+                    import json as _json
+
+                    click.echo(_json.dumps([], ensure_ascii=False))
+                else:
+                    click.echo(empty_state_tip("version"))
                 sys.exit(0)
             if fmt == "json":
                 import json as _json

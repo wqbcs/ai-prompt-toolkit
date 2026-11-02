@@ -78,6 +78,15 @@ class TestAbTestJsonStdout:
         assert "simulated_no_api_key" in report
 
 
+class TestVersionJsonStdout:
+    """R361: version list 空态 json 合法(空数组, 非 empty_state_tip 文本)。"""
+
+    def test_version_list_empty_json(self):
+        rc, out = _run(["version", "--action", "list", "--template", "r361-nonexistent", "--format", "json"])
+        assert rc in (0, 1, 2)
+        assert json.loads(out) == []
+
+
 class TestScanJsonStdout:
     def test_scan_parses(self, tmp_path: Path):
         f = tmp_path / "p.md"

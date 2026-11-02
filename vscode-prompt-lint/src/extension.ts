@@ -1285,7 +1285,8 @@ async function runScorecardOnActiveFile() {
   }
   const filePath = editor.document.uri.fsPath;
   try {
-    const output = await executeCli(['score', '--target', filePath, '--format', 'json']);
+    // R361: score 退出码 0/1/2 均为正常裁决(与 lint 同族)
+    const output = await executeCli(['score', '--target', filePath, '--format', 'json'], [0, 1, 2]);
     const card = JSON.parse(output);
     const gc: Record<string,string> = {'A':'#22c55e','B':'#3b82f6','C':'#f59e0b','D':'#ef4444','F':'#dc2626'};
     const color = gc[card.grade] || '#6b7280';
@@ -1323,7 +1324,8 @@ async function runFusionEngineOnActiveFile() {
   }
   const filePath = editor.document.uri.fsPath;
   try {
-    const output = await executeCli(['engine', '--target', filePath, '--format', 'json']);
+    // R361: engine 退出码白名单防御(与 lint 同族口径)
+    const output = await executeCli(['engine', '--target', filePath, '--format', 'json'], [0, 1, 2]);
     const result = JSON.parse(output);
     const dc: Record<string,string> = {'allow':'#22c55e','warn':'#f59e0b','block':'#dc2626'};
     const color = dc[result.decision] || '#6b7280';
