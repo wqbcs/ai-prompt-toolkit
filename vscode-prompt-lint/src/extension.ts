@@ -28,6 +28,27 @@ interface EvaluateResult {
 
 let diagnosticCollection: vscode.DiagnosticCollection;
 let lintResultsCache: Map<string, LintFinding[]> = new Map();
+
+// R360-N4: CLI --fix 自动应用集(53 条安全子集)会话级缓存——
+// 单一真源=`prompt-cli export-rules` 的 cli_fixable 字段(与 CLI/LSP/MCP 同源),
+// 替代两处硬编码 map(6 集/4 集互相漂移的第三真源, 已删)。
+let cliAutoFixRulesCache: Set<string> | null = null;
+
+async function getCliAutoFixRules(): Promise<Set<string>> {
+  if (cliAutoFixRulesCache) {
+    return cliAutoFixRulesCache;
+  }
+  try {
+    const output = await executeCli(['export-rules']);
+    const report = JSON.parse(output);
+    const rules: Array<{ rule_id: string; cli_fixable?: boolean }> = report.rules || [];
+    cliAutoFixRulesCache = new Set(rules.filter(r => r.cli_fixable).map(r => r.rule_id));
+  } catch {
+    // 获取失败=空集(不提供修复入口, 诚实降级; 不虚标可修)
+    cliAutoFixRulesCache = new Set();
+  }
+  return cliAutoFixRulesCache;
+}
 let debounceTimers: Map<string, NodeJS.Timeout> = new Map();
 let statusBarItem: vscode.StatusBarItem;
 
@@ -297,7 +318,8 @@ async function runQualityGateOnActiveFile() {
   }
   const filePath = editor.document.uri.fsPath;
   try {
-    const output = await executeCli(['lint', '-t', filePath, '--format', 'json', '--gate']);
+    // R360-N4: --gate 退出码 0=PASS/2=WARN/3=FAIL 均为正常裁决
+    const output = await executeCli(['lint', '-t', filePath, '--format', 'json', '--gate'], [0, 1, 2, 3]);
     vscode.window.showInformationMessage(`Quality Gate: ${output.trim()}`);
   } catch (err: any) {
     const msg = err.message || String(err);
@@ -317,7 +339,8 @@ async function runPiiScanOnActiveFile() {
   }
   const filePath = editor.document.uri.fsPath;
   try {
-    const output = await executeCli(['scan', '-t', filePath, '--format', 'json']);
+    // R360-N4: scan 退出码 0/1/2 均为正常裁决
+    const output = await executeCli(['scan', '-t', filePath, '--format', 'json'], [0, 1, 2]);
     const report = JSON.parse(output);
     const findings: ScanFinding[] = report.findings || [];
     const piiFindings = findings.filter(f => f.rule_id?.startsWith('PII'));
@@ -424,30 +447,24 @@ function renderEvaluateHtml(report: any, score: number): string {
 }
 
 async function applyQuickFix(docUri: vscode.Uri, ruleId: string) {
+  // R360-N4: 修复走 CLI `lint --fix` 单一真源(53 条安全子集, 含写回逻辑)——
+  // 删除硬编码 4 规则 map(第三真源, 与 offer 集 6 条互相漂移, P016/P006
+  // 被提供却弹"暂不支持"=死按钮同族)。CLI 修复后磁盘文件变更, 干净缓冲区
+  // 由 VSCode 文件监听自动重载; 重载后重跑 lint 刷新诊断。
   const doc = await vscode.workspace.openTextDocument(docUri);
-  const editor = await vscode.window.showTextDocument(doc);
-  const text = doc.getText();
-
-  const autoFixRules: Record<string, string> = {
-    'P005': '\n\n请按照以上要求进行回答。',
-    'P025': '\n\n请将回答控制在500字以内。',
-    'P026': "\n\n如果无法确定，请回复'信息不足，无法判断'而不编造。",
-    'P029': '\n\n（请对输入进行校验）',
-  };
-
-  const fixText = autoFixRules[ruleId];
-  if (!fixText) {
-    vscode.window.showWarningMessage(`Prompt Lint: 规则 ${ruleId} 暂不支持自动修复`);
+  if (doc.isDirty) {
+    await doc.save();
+  }
+  try {
+    await executeCli(['lint', '-t', docUri.fsPath, '--fix'], [0, 1, 2]);
+  } catch (err: any) {
+    vscode.window.showWarningMessage(`Prompt Lint: 自动修复失败 — ${err.message}`);
     return;
   }
-
-  await editor.edit((editBuilder) => {
-    const lastLine = doc.lineCount - 1;
-    const lastChar = doc.lineAt(lastLine).text.length;
-    editBuilder.insert(new vscode.Position(lastLine, lastChar), fixText);
-  });
-
-  vscode.window.showInformationMessage(`Prompt Lint: 已应用 ${ruleId} 自动修复`);
+  const reloaded = await vscode.workspace.openTextDocument(docUri);
+  await vscode.window.showTextDocument(reloaded);
+  await runLint(reloaded);
+  vscode.window.showInformationMessage(`Prompt Lint: 已运行 --fix 自动修复(${ruleId} 等安全子集)`);
 }
 
 async function runAbTestOnActiveFile() {
@@ -488,7 +505,7 @@ async function runTokenAnalyzeOnActiveFile() {
   }
   const filePath = editor.document.uri.fsPath;
   try {
-    const output = await executeCli(['lint', '-t', filePath, '--format', 'json']);
+    const output = await executeCli(['lint', '-t', filePath, '--format', 'json'], [0, 1, 2]);
     const report = JSON.parse(output);
     const results = report.results || [];
     const text = editor.document.getText();
@@ -607,7 +624,8 @@ async function runLint(doc: vscode.TextDocument) {
   const severityOverrides = config.get<Record<string, string>>('severityOverrides') || {};
 
   try {
-    const output = await executeCli(['lint', '-t', filePath, '--format', 'json']);
+    // R360-N4: lint 退出码 0/1/2 均为正常裁决(无finding/有finding/有高危)
+    const output = await executeCli(['lint', '-t', filePath, '--format', 'json'], [0, 1, 2]);
     const report = JSON.parse(output);
     const results: Array<{ findings: LintFinding[]; template_id: string }> = report.results || [];
 
@@ -682,7 +700,8 @@ async function runScan(doc: vscode.TextDocument) {
   const filePath = doc.uri.fsPath;
 
   try {
-    const output = await executeCli(['scan', '-t', filePath, '--format', 'json']);
+    // R360-N4: scan 退出码 0/1/2 均为正常裁决
+    const output = await executeCli(['scan', '-t', filePath, '--format', 'json'], [0, 1, 2]);
     const report = JSON.parse(output);
     const findings: ScanFinding[] = report.findings || [];
 
@@ -738,7 +757,7 @@ function rangeFromLocation(doc: vscode.TextDocument, location?: string): vscode.
   return new vscode.Range(lineIdx, startCol, lineIdx, endCol);
 }
 
-function executeCli(args: string[]): Promise<string> {
+function executeCli(args: string[], okCodes: number[] = [0, 1]): Promise<string> {
   return new Promise((resolve, reject) => {
     const cliPath = getCliPath();
     const proc = spawn(cliPath, args, {
@@ -757,7 +776,9 @@ function executeCli(args: string[]): Promise<string> {
     });
 
     proc.on('close', (code: number | null) => {
-      if (code === 0 || code === 1) {
+      // R360-N4: lint/scan 退出码语义=0无finding/1有finding/2有高危——
+      // 三者都是"命令正常执行完", 只有越界码/stderr 才是失败
+      if (code !== null && okCodes.includes(code)) {
         resolve(stdout);
       } else {
         reject(new Error(stderr || `Exit code: ${code}`));
@@ -828,13 +849,15 @@ class PromptCodeLensProvider implements vscode.CodeLensProvider {
 class PromptQuickFixProvider implements vscode.CodeActionProvider {
   static providedCodeActionKinds = [vscode.CodeActionKind.QuickFix];
 
-  provideCodeActions(
+  async provideCodeActions(
     document: vscode.TextDocument,
     range: vscode.Range | vscode.Selection,
     context: vscode.CodeActionContext,
-  ): vscode.CodeAction[] {
+  ): Promise<vscode.CodeAction[]> {
     const actions: vscode.CodeAction[] = [];
-    const autoFixRules = new Set(['P005', 'P016', 'P006', 'P025', 'P026', 'P029']);
+    // R360-N4: 可修判定=CLI 单一真源(export-rules cli_fixable, 53 集),
+    // 删除硬编码 6 集(与 applyQuickFix 4 集互相漂移的第三真源)
+    const cliAutoFixRules = await getCliAutoFixRules();
 
     for (const diag of context.diagnostics) {
       if (diag.source !== DIAGNOSTIC_SOURCE && diag.source !== 'prompt-scan' && diag.source !== 'prompt-pii') {
@@ -842,9 +865,9 @@ class PromptQuickFixProvider implements vscode.CodeActionProvider {
       }
       const ruleId = typeof diag.code === 'string' ? diag.code : String(diag.code || '');
 
-      if (autoFixRules.has(ruleId)) {
+      if (cliAutoFixRules.has(ruleId)) {
         const action = new vscode.CodeAction(
-          `修复 ${ruleId}`,
+          `修复 ${ruleId} (--fix)`,
           vscode.CodeActionKind.QuickFix
         );
         action.diagnostics = [diag];

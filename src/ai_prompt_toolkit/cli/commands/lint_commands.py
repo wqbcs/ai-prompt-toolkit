@@ -1497,9 +1497,12 @@ def scan(
 
     if fmt == "json":
         # R360-F6: scan json 落 stdout(同 lint F6——此前仅 cli 分支+摘要,
-        # 扩展 runScan 的 JSON.parse 永远拿不到数据)。与 --output 报告同源。
+        # 扩展 runScan 的 JSON.parse 永远拿不到数据)。results 与 --output
+        # 报告同源; findings=扁平 finding 列表(VSCode 扩展/机器消费契约,
+        # Finding.to_dict 单一真源, location 空=文件级)。
         import json as _json
 
+        _flat_findings = [f.to_dict() for r in all_results for f in r.all_findings]
         click.echo(
             _json.dumps(
                 {
@@ -1507,6 +1510,7 @@ def scan(
                     "scan_target": target,
                     "total_files": len(templates),
                     "total_findings": total_findings,
+                    "findings": _flat_findings,
                     "results": report_result_dicts(all_results),
                 },
                 ensure_ascii=False,

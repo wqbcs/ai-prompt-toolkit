@@ -75,6 +75,10 @@ class TestScanJsonStdout:
         assert report["_report_type"] == "security_scan"
         assert report["total_files"] == 1
         assert "results" in report
+        # 扩展契约: 扁平 findings(Finding.to_dict 字段), 攻击文本必出安全发现
+        assert report["findings"], "攻击文本应有扁平 findings"
+        for f_ in report["findings"]:
+            assert f_["rule_id"] and f_["severity"] and "description" in f_
 
     def test_scan_clean_file(self, tmp_path: Path):
         f = tmp_path / "ok.md"
