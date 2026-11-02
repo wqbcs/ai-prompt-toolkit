@@ -2,6 +2,21 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.144] - 2026-11-02
+
+### Added（R363：P3-42 第三族）
+
+- **P191/P192/P194/P195 autofix 合入（P3-42 第三族 T1 取证, `_AUTO_APPEND_FIXES` 49→53）**：Agent 安全族两轮取证（隔离+措辞变体）——P191（简版 `permissions: [read, search]` 零级联）/ P192（纯中文无冒号变体消 P048）/ P194（原版即零级联）/ P195（去 PII·sandbox 词变体消 P114·P188）4/5 过三判据合入（CLI_AUTO_FIX_RULES 57→61, 可修并集 124→128）；**P193 ✗ 结构性冲突**（清除关键词"隔离/推理/思维链"本身是 P028 链式指令缺失的复杂度指标词, 任何清除追加必然触发 P028, 措辞不可解, 取证留痕）；拒绝钉死累计 7 条（P181/P182/P184/P186/P189/P190/P193）
+
+### Changed
+
+- 版本 v67.34.143 → v67.34.144（4 处: pyproject/__init__/README 徽章/npm 锁步）
+- **"可自动修复"口径**：并集 124→128（--fix 61 / 引擎 73 / 交集 6）, README×3/rules.md/徽章真源同步
+
+### 验证
+
+- 全量 pytest **7338 collected**（无新增测试文件, 既有类扩面 4 case+1 拒绝）; 受影响 128 passed（含 R359/autofix 安全护栏回归）| 双基线不回归 | ruff 变更面 clean
+
 ## [v67.34.143] - 2026-11-02
 
 ### Added（R362：P3-42 第二族 + N5 SARIF agentPrompt）
