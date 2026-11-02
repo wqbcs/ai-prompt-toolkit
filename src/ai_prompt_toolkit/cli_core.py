@@ -42,7 +42,7 @@ def _generate_sarif(
     path_map: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     from ai_prompt_toolkit.linter.rules import get_rule
-    from ai_prompt_toolkit.sarif_report import REPO_URL
+    from ai_prompt_toolkit.sarif_report import REPO_URL, _build_agent_prompt
     from ai_prompt_toolkit.types import parse_location
 
     # R201: 显式dict标注 — 嵌套字典字面量推断为dict[str,Collection[str]], 下标报错
@@ -101,14 +101,19 @@ def _generate_sarif(
                 if _col is not None:
                     _region["startColumn"] = _col
                 _physical["region"] = _region
-            sarif["runs"][0]["results"].append(
-                {
-                    "ruleId": f.rule_id,
-                    "level": sev_map.get(sev, "warning"),
-                    "message": {"text": f.description},
-                    "locations": [{"physicalLocation": _physical}],
-                }
-            )
+            # R362-N5: agentPrompt——给 AI 编码 agent 的现成修复指令(properties
+            # 命名空间包, 与 sarif_report.add_lint_finding 同一 helper=模板单一
+            # 真源; promptfoo aiAgentPrompt/微软 ai/handoff 同位惯例)。
+            _agent_prompt = _build_agent_prompt(f.rule_id, f.description, getattr(f, "remediation", "") or "", _uri)
+            _result_entry: dict[str, Any] = {
+                "ruleId": f.rule_id,
+                "level": sev_map.get(sev, "warning"),
+                "message": {"text": f.description},
+                "locations": [{"physicalLocation": _physical}],
+            }
+            if _agent_prompt:
+                _result_entry["properties"] = {"prompt-cli/agentPrompt": _agent_prompt}
+            sarif["runs"][0]["results"].append(_result_entry)
     return sarif
 
 

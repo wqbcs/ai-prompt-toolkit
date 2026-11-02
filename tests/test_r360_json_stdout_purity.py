@@ -78,6 +78,33 @@ class TestAbTestJsonStdout:
         assert "simulated_no_api_key" in report
 
 
+class TestSarifAgentPrompt:
+    """R362-N5: CLI --format sarif 的 result.properties 含 prompt-cli/agentPrompt。"""
+
+    def test_cli_sarif_carries_agent_prompt(self, tmp_path: Path):
+        f = tmp_path / "p.md"
+        f.write_text(_ATTACK, encoding="utf-8")
+        out_sarif = tmp_path / "r.sarif"
+        rc, _ = _run(["lint", "-t", str(f), "--format", "sarif", "--output", str(out_sarif)])
+        assert rc in (0, 1, 2)
+        report = json.loads(out_sarif.read_text(encoding="utf-8-sig"))
+        results = report["runs"][0]["results"]
+        assert results, "攻击文本应有 SARIF results"
+        for r in results:
+            # 每条 finding 都有 agent 指令(properties 包, message.text 零污染)
+            assert r["properties"]["prompt-cli/agentPrompt"]
+            assert r["ruleId"] in r["properties"]["prompt-cli/agentPrompt"]
+            assert "prompt-cli/agentPrompt" not in r["message"]["text"]
+
+    def test_agent_prompt_template_single_source(self):
+        """cli_core 与 sarif_report 共用同一 helper(模板单一真源)。"""
+        from ai_prompt_toolkit.sarif_report import _build_agent_prompt
+
+        assert _build_agent_prompt("P001", "描述", "", "a.md") == "在 a.md 处理规则 P001: 描述"
+        assert _build_agent_prompt("P001", "描述", "修复", "a.md") == "在 a.md 处理规则 P001: 修复"
+        assert _build_agent_prompt("P001", "", "", "") == ""
+
+
 class TestVersionJsonStdout:
     """R361: version list 空态 json 合法(空数组, 非 empty_state_tip 文本)。"""
 

@@ -166,6 +166,33 @@ class TestSarifRun:
         run.add_lint_finding("P001", "medium", "Medium issue")
         assert run.results[0].level == "warning"
 
+    def test_agent_prompt_in_properties(self):
+        """R362-N5: agentPrompt 落 properties 命名空间包(promptfoo 同位惯例),
+        不污染 result.message.text。"""
+        run = SarifRun()
+        run.add_lint_finding("P006", "high", "发现明文凭据", uri="a.md", remediation="遮蔽敏感信息")
+        res = run.results[0].to_dict()
+        assert res["properties"]["prompt-cli/agentPrompt"] == "在 a.md 处理规则 P006: 遮蔽敏感信息"
+        assert res["message"]["text"] == "发现明文凭据"  # message 面零污染
+
+    def test_agent_prompt_fallback_description(self):
+        """remediation 缺省 → 落 description; 双空 → 无 properties 字段。"""
+        run = SarifRun()
+        run.add_lint_finding("P001", "low", "缺少角色定义", uri="b.md")
+        res = run.results[0].to_dict()
+        assert res["properties"]["prompt-cli/agentPrompt"] == "在 b.md 处理规则 P001: 缺少角色定义"
+        run2 = SarifRun()
+        run2.add_lint_finding("P002", "info", "", uri="c.md")
+        res2 = run2.results[0].to_dict()
+        assert "properties" not in res2
+
+    def test_agent_prompt_deterministic(self):
+        """确定性楔子: 同输入两次构建逐字节一致。"""
+        run1, run2 = SarifRun(), SarifRun()
+        for run in (run1, run2):
+            run.add_lint_finding("P258", "medium", "词内零宽字符", uri="p.md", line=3, remediation="剥离隐藏字符")
+        assert run1.results[0].to_dict() == run2.results[0].to_dict()
+
     def test_invocation_time(self):
         run = SarifRun()
         assert run.invocation_time != ""

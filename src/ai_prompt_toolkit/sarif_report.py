@@ -154,6 +154,12 @@ class SarifRun:
         remediation: str = "",
     ) -> None:
         level_map = {"critical": "error", "high": "error", "medium": "warning", "low": "note", "info": "note"}
+        # R362-N5: agentPrompt——给 AI 编码 agent 的现成修复指令(promptfoo
+        # code-scans aiAgentPrompt 同位惯例; 放 properties 命名空间前缀包,
+        # 不污染 result.message.text=GitHub Code Scanning 直接展示面)。
+        # 确定性静态包装(零 LLM): 位置+规则+修复要点; 示例代码留 rule 级
+        # (微软 sarif-sdk ai/handoff 分层同范式), 不逐条膨胀。
+        agent_prompt = _build_agent_prompt(rule_id, description, remediation, uri)
         self.results.append(
             SarifResult(
                 rule_id=rule_id,
@@ -163,6 +169,7 @@ class SarifRun:
                 start_line=line,
                 start_column=column,
                 remediation=remediation,
+                properties={"prompt-cli/agentPrompt": agent_prompt} if agent_prompt else {},
             )
         )
 
@@ -223,6 +230,19 @@ class SarifReport:
     @property
     def warning_count(self) -> int:
         return sum(1 for r in self.runs for res in r.results if res.level == "warning")
+
+
+def _build_agent_prompt(rule_id: str, description: str, remediation: str, uri: str) -> str:
+    """R362-N5: finding → agent 可执行修复指令(确定性插值, 零 LLM)。
+
+    模板=位置 + 规则 + 修复要点(remediation 优先, 缺省落 description);
+    无任何可行动信息(description/remediation 双空) → 空串(不发字段)。
+    """
+    action = remediation or description
+    if not action:
+        return ""
+    where = uri or "目标文件"
+    return f"在 {where} 处理规则 {rule_id}: {action}"
 
 
 def lint_results_to_sarif(
