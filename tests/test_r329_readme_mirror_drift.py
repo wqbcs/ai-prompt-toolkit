@@ -227,8 +227,10 @@ class TestSyncBadgesWriter:
         counts = self._counts(facts)
         text = _read("README.md")
         line = next(ln for ln in text.splitlines() if "**Lint规则**" in ln)
-        stale = re.sub(r"\d+条可自动修复", "1条可自动修复", line, count=1)
+        # R366 留痕: 陈旧值须选不可能成为真实计数子串的数(141 含子串"1条",
+        # 原"1条"假红), 999 任何真实计数都不含
+        stale = re.sub(r"\d+条可自动修复", "999条可自动修复", line, count=1)
         assert stale != line
         out = sync_badges.apply_core_table(text.replace(line, stale, 1), counts)
         assert f"{counts['auto_fixable']}条可自动修复" in out
-        assert "1条可自动修复" not in out
+        assert "999条可自动修复" not in out
