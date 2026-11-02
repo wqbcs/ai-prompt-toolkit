@@ -69,8 +69,10 @@ def ab_test(config: str, models: str | None, dataset: str | None, output: str | 
 
     engine = ParallelEngine(ab_config)
 
-    click.echo(f"A/B测试 | 模型: {', '.join(m.provider.value + ':' + m.model_name for m in parsed_models)}")
-    click.echo(f"数据集: {len(items)}条 | 模板: {len(templates)}个")
+    # R360-F6 同族: json=机器通道, 横幅不入 stdout(数据已在 report_data 内)
+    if fmt != "json":
+        click.echo(f"A/B测试 | 模型: {', '.join(m.provider.value + ':' + m.model_name for m in parsed_models)}")
+        click.echo(f"数据集: {len(items)}条 | 模板: {len(templates)}个")
 
     results = asyncio.run(engine.run())
     summary = engine.get_summary()
@@ -112,5 +114,5 @@ def ab_test(config: str, models: str | None, dataset: str | None, output: str | 
     from ai_prompt_toolkit.ab_test.provider import get_cost_tracker
 
     cost_tracker = get_cost_tracker()
-    if cost_tracker.spent > 0:
+    if cost_tracker.spent > 0 and fmt != "json":  # R360-F6 同族: json stdout 纯净
         click.echo(f"\n总费用: ${cost_tracker.spent:.4f} (剩余: ${cost_tracker.remaining:.2f})")

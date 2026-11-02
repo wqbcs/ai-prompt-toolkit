@@ -65,6 +65,19 @@ class TestLintJsonStdout:
         json.loads(out)  # 零 finding 也必须纯净可 parse
 
 
+class TestAbTestJsonStdout:
+    """R361-F7/F6 同族: ab-test json stdout 纯净(横幅/费用行对 json 豁免)。"""
+
+    def test_ab_test_json_stdout_pure(self, tmp_path: Path):
+        cfg = tmp_path / "ab.yaml"
+        cfg.write_text('models:\n  - "gpt-4o"\nprompt_templates:\n  - "请回答：{input}"\n', encoding="utf-8")
+        rc, out = _run(["ab-test", "-c", str(cfg), "--format", "json"])
+        assert rc in (0, 1, 2), f"ab-test 退出码越界: {rc}"
+        report = json.loads(out)  # 整体可 parse=零污染(横幅/费用行)
+        assert "summary" in report and "results" in report
+        assert "simulated_no_api_key" in report
+
+
 class TestScanJsonStdout:
     def test_scan_parses(self, tmp_path: Path):
         f = tmp_path / "p.md"

@@ -1,5 +1,7 @@
 import * as vscode from 'vscode';
 import { spawn } from 'child_process';
+import * as fs from 'fs';
+import * as os from 'os';
 
 const DIAGNOSTIC_SOURCE = 'prompt-lint';
 const DEBOUNCE_MS = 300;
@@ -480,10 +482,25 @@ async function runAbTestOnActiveFile() {
       { placeHolder: '选择A/B测试Provider', canPickMany: true }
     );
     if (!providers || providers.length === 0) { return; }
-    const providerStr = providers.includes('all') ? '' : providers.join(',');
-    const args = ['ab-test', '--target', filePath, '--format', 'json'];
-    if (providerStr) { args.push('--providers', providerStr); }
-    const output = await executeCli(args);
+    // R361-F7: ab-test CLI 真实契约=`-c <yaml>` 必填(无 --target/--providers
+    // 选项, 此前调用=Usage 错误断链, P3-43 审计实测)。扩展侧生成临时 YAML
+    // (models + prompt_templates=当前文件内容), 走真实契约; 用后即删。
+    const providerList = providers.includes('all') ? [] : providers;
+    const docText = editor.document.getText();
+    const yamlModels = providerList.length
+      ? providerList.map(p => `  - "${p}"`).join('\n')
+      : '';
+    const yamlBody = 'models:\n' + (yamlModels || '  - "gpt-4o"') +
+      '\nprompt_templates:\n  - |\n' +
+      docText.split('\n').map(l => '    ' + l).join('\n') + '\n';
+    const tmpCfg = path.join(os.tmpdir(), `promptlint-abtest-${Date.now()}.yaml`);
+    fs.writeFileSync(tmpCfg, yamlBody, 'utf-8');
+    let output: string;
+    try {
+      output = await executeCli(['ab-test', '-c', tmpCfg, '--format', 'json'], [0, 1, 2]);
+    } finally {
+      try { fs.unlinkSync(tmpCfg); } catch { /* 临时文件清理失败无害 */ }
+    }
     const report = JSON.parse(output);
     const panel = vscode.window.createWebviewPanel(
       'promptAbTest',
