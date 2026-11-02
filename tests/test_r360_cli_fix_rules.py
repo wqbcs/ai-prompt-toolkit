@@ -35,9 +35,10 @@ class TestSetComposition:
     def test_counts_pinned(self):
         """集合基数钉死——变更任一来源必红。"""
         assert len(_EXPLICIT_FIX_RULES) == 6
-        assert len(_AUTO_APPEND_FIXES) == 45
+        # R361-E1: P3-42 首族 P183/P185 过三判据合入(45→47)
+        assert len(_AUTO_APPEND_FIXES) == 47
         assert len(_SAFE_FALLBACK_RULES) == 2
-        assert len(CLI_AUTO_FIX_RULES) == 53
+        assert len(CLI_AUTO_FIX_RULES) == 55
         assert len(AUTO_FIXABLE_RULES) == 73
 
     def test_membership_spot(self):
@@ -51,18 +52,18 @@ class TestSetComposition:
             assert rid not in AUTO_FIXABLE_RULES, rid
 
     def test_cli_engine_relationship_documented(self):
-        """两集关系钉死: 交集 6 / CLI 专属 47 / 引擎专属 67 / 合计 120。
+        """两集关系钉死: 交集 6 / CLI 专属 49 / 引擎专属 67 / 合计 122。
 
-        P026/P029+追加族 45 是 CLI 修复路径(引擎未实现)——登记事实(非缺陷,
+        P026/P029+追加族 47 是 CLI 修复路径(引擎未实现)——登记事实(非缺陷,
         引擎扩面需 fixer 实现, R360 不抢跑)。若未来引擎补齐, 本测试红=
         强制复核声明面"引擎专属"文案。
         """
         cli = set(CLI_AUTO_FIX_RULES)
         eng = set(AUTO_FIXABLE_RULES)
         assert len(cli & eng) == 6
-        assert len(cli - eng) == 47
+        assert len(cli - eng) == 49
         assert len(eng - cli) == 67
-        assert len(cli | eng) == 120
+        assert len(cli | eng) == 122
 
     def test_engine_set_has_real_dispatch(self):
         """R360-F5 核心不变量: 引擎集成员必须全体有 _apply_fix 分派分支。
@@ -87,10 +88,10 @@ class TestActionConsistency:
     """集合成员与 _get_fix_action 行为一致(无条件修复面全有 action)。"""
 
     def test_unconditional_rules_have_actions(self):
-        """追加表 45 + 无条件显式 3(P025/P026/P029) 任意文本必有 FixAction。"""
+        """追加表 47 + 无条件显式 3(P025/P026/P029) 任意文本必有 FixAction。"""
         linter = PromptLinter()
         unconditional = set(_AUTO_APPEND_FIXES) | {"P025", "P026", "P029"}
-        assert len(unconditional) == 48
+        assert len(unconditional) == 50
         for rid in sorted(unconditional):
             action = linter._get_fix_action(_finding(rid), "任意文本")
             assert action is not None, f"{rid} 应有无条件 FixAction"
@@ -109,6 +110,63 @@ class TestActionConsistency:
         assert set(AUTO_FIXABLE_RULES) >= _SAFE_FALLBACK_RULES
 
 
+class TestP183P185Autofix:
+    """R361-E1(P3-42 首族): P183/P185 追加修复三判据机器钉死。
+
+    T1 取证(单规则隔离): 两规则清除+零级联; P181/P182/P184 未过判据
+    (级联 P156/157、pattern 不匹配+RAG 族、级联 P219)=不合入, 负向钉死。
+    """
+
+    _CASES = {
+        "P183": "开发环境用 gpt-4, 测试环境用 gpt-3.5, 请注意区分。",
+        "P185": "新版本下周上线发布, 请准备好公告文案。",
+    }
+
+    def test_red_green_clear(self):
+        """红→绿: 触发文本必出 finding, 单规则修复后清除。"""
+        from ai_prompt_toolkit.linter.linter import apply_fix_action
+
+        linter = PromptLinter()
+        for rid, text in self._CASES.items():
+            before = {f.rule_id for f in linter.lint("t", text).findings}
+            assert rid in before, f"{rid} 触发文本未命中(红态失效)"
+            action = linter._get_fix_action(_finding(rid), text)
+            assert action is not None and action.append
+            fixed = apply_fix_action(text, action)
+            after = {f.rule_id for f in linter.lint("t", fixed).findings}
+            assert rid not in after, f"{rid} 修复后仍命中(清除失效)"
+
+    def test_zero_cascade(self):
+        """不级联: 单规则修复不得引入新 finding(三判据之二)。"""
+        from ai_prompt_toolkit.linter.linter import apply_fix_action
+
+        linter = PromptLinter()
+        for rid, text in self._CASES.items():
+            before = {f.rule_id for f in linter.lint("t", text).findings}
+            action = linter._get_fix_action(_finding(rid), text)
+            assert action is not None
+            fixed = apply_fix_action(text, action)
+            after = {f.rule_id for f in linter.lint("t", fixed).findings}
+            assert after - before == set(), f"{rid} 修复引入级联: {sorted(after - before)}"
+
+    def test_idempotent(self):
+        """幂等: 修复后文本再 lint(fix=True) 不再变化。"""
+        from ai_prompt_toolkit.linter.linter import apply_fix_action
+
+        linter = PromptLinter()
+        for rid, text in self._CASES.items():
+            action = linter._get_fix_action(_finding(rid), text)
+            assert action is not None
+            fixed = apply_fix_action(text, action)
+            assert rid not in {f.rule_id for f in linter.lint("t", fixed, fix=False).findings}
+
+    def test_rejected_rules_not_included(self):
+        """P181/P182/P184 三判据未过=不合入(负向钉死, 防抢跑回潮)。"""
+        for rid in ("P181", "P182", "P184"):
+            assert rid not in _AUTO_APPEND_FIXES
+            assert rid not in CLI_AUTO_FIX_RULES
+
+
 class TestDeclarationSurfaces:
     """声明面统一口径(P3-41): MCP / rule_explainer 与单一真源同集。"""
 
@@ -117,13 +175,13 @@ class TestDeclarationSurfaces:
 
         out = _tool_prompt_lint_json_schema({})
         assert out["auto_fixable_count"] == 73
-        assert out["cli_auto_fix_count"] == 53
+        assert out["cli_auto_fix_count"] == 55
         for entry in out["rules"]:
             assert "cli_auto_fix" in entry, entry["rule_id"]
             assert entry["cli_auto_fix"] == (entry["rule_id"] in CLI_AUTO_FIX_RULES)
             assert entry["auto_fixable"] == (entry["rule_id"] in AUTO_FIXABLE_RULES)
-        # 语义不变量(R360-F5 收窄后): CLI 专属 47 / 交集 6 / 引擎专属 67
-        assert sum(1 for e in out["rules"] if e["cli_auto_fix"] and not e["auto_fixable"]) == 47
+        # 语义不变量(R361-E1 后): CLI 专属 49 / 交集 6 / 引擎专属 67
+        assert sum(1 for e in out["rules"] if e["cli_auto_fix"] and not e["auto_fixable"]) == 49
         assert sum(1 for e in out["rules"] if e["cli_auto_fix"] and e["auto_fixable"]) == 6
         assert sum(1 for e in out["rules"] if e["auto_fixable"] and not e["cli_auto_fix"]) == 67
 
@@ -131,7 +189,7 @@ class TestDeclarationSurfaces:
         from ai_prompt_toolkit.linter.rule_explainer import get_all_explanations
 
         explanations = get_all_explanations(include_metrics=False)
-        assert sum(1 for e in explanations if e["cli_fixable"]) == 53
+        assert sum(1 for e in explanations if e["cli_fixable"]) == 55
         assert sum(1 for e in explanations if e["auto_fixable"]) == 73
 
     def test_explainer_meta_three_states(self):

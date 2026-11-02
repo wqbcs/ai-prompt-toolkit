@@ -80,14 +80,25 @@ _AUTO_APPEND_FIXES: dict[str, str] = {
     "P173": "\n\n[@Reusable状态重置] 在aboutToReuse()中重置组件状态, 清理上一次实例残留数据",
     "P174": "\n\n[UIAbility生命周期] 实现onForeground/onBackground回调, 保存/恢复应用状态和Prompt上下文",
     "P175": "\n\n[分布式数据安全] 为分布式数据配置access权限组和加密策略, 禁止敏感Prompt明文同步",
+    # R361-E1(P3-42 首族 T1 取证后裁决): P181-P185 运维声明族仅 P183/P185
+    # 过三判据(幂等/不级联/无可见侵入, 单规则隔离实测):
+    #   P183 环境隔离 ✓ 清除+零级联 / P185 灰度发布 ✓ 清除+零级联;
+    #   P181 ✗ 级联 P156/P157("version: 1.0.0"触发版本管理/灰度更深声明);
+    #   P182 ✗ "dependencies:"不匹配 _DEP_PATTERN(需"依赖:" immediate colon)
+    #          且级联 P060/P206-P209(RAG 族, API 名词触发);
+    #   P184 ✗ 级联 P219——三判据不过=不合入(R359 纪律), 留痕 P3-42 下轮
+    #   (P181 候选方向=联动声明块设计; P182 候选="依赖:"措辞+RAG 触发词回避)。
+    "P183": "\n\n[环境隔离] env: default(多环境参数经配置文件隔离)",
+    "P185": "\n\n[灰度发布] canary: 10%(初始 10% 流量观察, 异常率<0.1% 逐步放量)",
 }
 
 # R360-N2: CLI --fix 自动应用集单一真源(声明面统一口径, P3-41 落地)。
 # 语义区分: AUTO_FIXABLE_RULES(fixer.py, 73, R360-F5 收窄后=引擎真实分派集)
-# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(53)=--fix 默认自动应用集
-# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 45 + 回落安全子集 2)。
-# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 47,
-# 引擎专属 67, 合计可修 120。增删 if 链规则必须同步本集——
+# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(55)=--fix 默认自动应用集
+# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 47 + 回落安全子集 2;
+#  R361-E1 追加表 45→47=P183/P185 过三判据合入)。
+# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 49,
+# 引擎专属 67, 合计可修 122。增删 if 链规则必须同步本集——
 # tests/test_r360_cli_fix_rules.py 计数钉死。
 _EXPLICIT_FIX_RULES = frozenset({"P005", "P006", "P016", "P025", "P026", "P029"})
 CLI_AUTO_FIX_RULES: frozenset[str] = _EXPLICIT_FIX_RULES | frozenset(_AUTO_APPEND_FIXES) | _SAFE_FALLBACK_RULES

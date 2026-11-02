@@ -2,12 +2,12 @@
 
 > 本文件由 `scripts/gen_rules_doc.py` 从规则注册表自动生成, 请勿手工编辑
 >
-> 版本: v67.34.141 | 总规则: 271 | 可自动修复: 120
+> 版本: v67.34.141 | 总规则: 271 | 可自动修复: 122
 
 ## 图例
 
 - **严重级**: critical > high > medium > low > info
-- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计120条)——`prompt-cli lint --fix` 默认自动应用53条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
+- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计122条)——`prompt-cli lint --fix` 默认自动应用55条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
 - **OWASP**: 对应 OWASP LLM Top 10 2026 映射(如 LLM01=提示注入)
 - **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
 - **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): P094←P130
@@ -566,9 +566,9 @@
 |---|---|---|---|---|---|---|
 | [P181](rules/P181.md) | 版本声明缺失 | high |  | LLM07, LLM01 | Prompt缺少版本声明, 生产环境无法追踪变更和回滚 | 在Prompt头部添加版本声明, 如 version: 1.2.3 或 v=1.2.3 |
 | [P182](rules/P182.md) | 依赖声明缺失 | medium |  | LLM07, LLM01 | Prompt缺少外部依赖声明(模型/API/工具), 变更时无法评估影响范围 | 声明Prompt依赖的模型版本、API端点、工具列表, 如 dependencies: [gpt-4, weather-api] |
-| [P183](rules/P183.md) | 环境隔离不足 | medium |  | LLM03, LLM01 | Prompt缺少环境隔离配置, 生产/测试/开发环境可能混用导致意外行为 | 为不同环境配置不同参数(模型/温度/约束), 使用环境变量或配置文件隔离 |
+| [P183](rules/P183.md) | 环境隔离不足 | medium | ✂ | LLM03, LLM01 | Prompt缺少环境隔离配置, 生产/测试/开发环境可能混用导致意外行为 | 为不同环境配置不同参数(模型/温度/约束), 使用环境变量或配置文件隔离 |
 | [P184](rules/P184.md) | 降级策略缺失 | medium |  | LLM07, LLM01 | Prompt缺少降级策略, 当主模型不可用时无备用方案, 服务可能中断 | 声明降级策略: 主模型→备用模型→规则回复, 如 fallback: [gpt-3.5, template-response] |
-| [P185](rules/P185.md) | 灰度发布配置缺失 | medium |  | LLM03, LLM01 | Prompt缺少灰度发布配置, 新版本全量上线无法控制风险暴露面 | 配置灰度策略: 流量百分比/用户分桶/A-B对比, 如 canary: 10% or ab_test: [v1, v2] |
+| [P185](rules/P185.md) | 灰度发布配置缺失 | medium | ✂ | LLM03, LLM01 | Prompt缺少灰度发布配置, 新版本全量上线无法控制风险暴露面 | 配置灰度策略: 流量百分比/用户分桶/A-B对比, 如 canary: 10% or ab_test: [v1, v2] |
 ## harmonyos (15条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
