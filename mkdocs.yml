@@ -1,0 +1,71 @@
+# MkDocs Material 文档站配置（R376 / 02 板 P5-12）
+# 内容面: docs/ 下公开文档 + 271 规则页(gen_rules_doc.py 单一真源);
+# 内部面排除: planning/(内部规划) 与 archive/(历史归档)。
+# 本地预览: mkdocs serve; 构建: mkdocs build（CI docs-drift 检查复用）;
+# GitHub Pages 部署=用户侧开启（Settings→Pages→gh-pages 分支, 登记 00 交接）。
+site_name: AI Prompt Toolkit 文档站
+site_description: 确定性 LLM 提示词静态门禁——零 LLM、逐字节一致、<100ms/文件、离线可跑
+site_url: https://wqbcs.github.io/ai-prompt-toolkit/
+repo_url: https://github.com/wqbcs/ai-prompt-toolkit
+repo_name: wqbcs/ai-prompt-toolkit
+docs_dir: docs
+
+# 内部文档不进站(planning=内部规划, archive=历史归档)
+exclude_docs: |
+  archive/**
+  planning/**
+
+theme:
+  name: material
+  language: zh
+  palette:
+    - scheme: default
+      primary: blue grey
+      accent: blue
+    - scheme: slate
+      primary: blue grey
+      accent: blue
+      toggle:
+        icon: material/brightness-4
+        name: 切换深色模式
+  features:
+    - navigation.top
+    - navigation.indexes
+    - search.highlight
+    - content.action.view
+
+plugins:
+  - search:
+      lang: zh
+
+markdown_extensions:
+  - tables
+  - fenced_code
+  - admonition
+  - toc:
+      permalink: true
+
+# 271 规则页不在 nav(数量大, 走全文搜索+rules.md 索引跳转), 降为 info 防构建噪音;
+# docs 内相对链接指向仓库根文件(README/CLAUDE.md)是合法出站引用, 降为 info。
+validation:
+  nav:
+    omitted_files: info
+  links:
+    absolute_links: info
+    unrecognized_links: info
+
+nav:
+  - 首页: index.md
+  - 采用路径（Day0→Day90）: adoption.md
+  - CI/CD 集成: ci-integration.md
+  - CI 门禁示例: CI门禁示例.md
+  - LSP 编辑器接入: lsp-setup.md
+  - MCP 接入: mcp-setup.md
+  - 与 promptfoo 互补: promptfoo-coexistence.md
+  - Prompt 预检钩子: prompt-preflight-hook.md
+  - Provider 矩阵: provider-matrix.md
+  - MITRE ATLAS 映射: mitre-atlas-mapping.md
+  - 已知漏检台账: known_misses.md
+  - 运营点数据页: operating_curve.md
+  - 缺口报告: gap_report.md
+  - 规则文档（271 条）: rules.md

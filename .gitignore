@@ -136,3 +136,6 @@ Thumbs.db
 
 # 营销物料草稿(含未发布内容, 仅本地保留)
 /marketing/
+
+# MkDocs 构建产物(R376 文档站, 源=docs/+mkdocs.yml, 产物不入库)
+/site/

@@ -2,6 +2,21 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.155] - 2026-11-02
+
+### Added（R376：MkDocs Material 文档站, 板行 P5-12/19 清单 C-03）
+
+- **`mkdocs.yml` + `docs/index.md` 文档站落地**：MkDocs Material 9.7.7（19 清单 C-03 既有调研结论复用——Python 文档站事实标准, 不选 Docusaurus=Node 链违奥卡姆）; 内容面=docs/ 公开文档 14 篇 nav 分区（采用路径/CI 集成/LSP/MCP/生态定位/合规映射/可信度证据）+ **271 规则页全文搜索可检索**（不进 nav 走 search 索引+rules.md 索引跳转, `validation.nav.omitted_files: info` 降噪）; 内部面排除（planning/+archive/ 经 `exclude_docs` 不进站）; 落地页含 60 秒免安装四通道+文档导航+关键数字; `site/` 构建产物入 .gitignore 不入库
+- **验收实测**：`mkdocs build` **3.83s**（验收 <1min 远超）· 271 规则页全部构建（site/rules/P196/index.html 等）· 中文分词搜索索引 1.9MB · 构建零错误（仅 Material 团队横幅提示）
+
+### Changed
+
+- 版本 v67.34.154 → v67.34.155（4 处: pyproject/__init__/README 徽章/npm 锁步）
+
+### 验证
+
+- 受影响=文档面无代码改动（mkdocs build 实测通过）; gate 30/30 PASS; 剩余=GitHub Pages 部署（用户侧: Settings→Pages, 或 CI 加 mkdocs gh-deploy 作业）+ 版本化（mike, 登记后续）
+
 ## [v67.34.154] - 2026-11-02
 
 ### Added（R374：agentPrompt JSON 自有格式侧）
