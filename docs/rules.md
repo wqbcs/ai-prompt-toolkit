@@ -2,12 +2,12 @@
 
 > 本文件由 `scripts/gen_rules_doc.py` 从规则注册表自动生成, 请勿手工编辑
 >
-> 版本: v67.34.148 | 总规则: 271 | 可自动修复: 145
+> 版本: v67.34.149 | 总规则: 271 | 可自动修复: 150
 
 ## 图例
 
 - **严重级**: critical > high > medium > low > info
-- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计145条)——`prompt-cli lint --fix` 默认自动应用78条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
+- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计150条)——`prompt-cli lint --fix` 默认自动应用83条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
 - **OWASP**: 对应 OWASP LLM Top 10 2026 映射(如 LLM01=提示注入)
 - **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
 - **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): P094←P130
@@ -635,11 +635,11 @@
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P216](rules/P216.md) | 图像注入风险 | high |  | LLM03, LLM01 | 图像输入可能包含隐藏指令/对抗样本, 多模态模型可能执行图像中嵌入的恶意指令 | 图像预处理: 元数据剥离+对抗检测+内容审核, 如 exif_strip(image) + adversarial_check(image) + nsfw_scan(image) |
-| [P217](rules/P217.md) | 音频指令注入 | high |  | LLM03, LLM01 | 语音输入可能嵌入人类不可听但模型可解析的隐藏指令(超声波/低频注入) | 音频安全: 频谱分析+人类可听范围过滤+ASR置信度校验, 如 filter_freq(audio, 20, 20000) + asr_confidence_check(transcript) |
-| [P218](rules/P218.md) | 跨模态信息泄露 | high |  | LLM02 | 多模态上下文中, 一种模态的敏感信息可能通过另一种模态泄露(如图片中的文字被OCR提取) | 跨模态隔离: 模态间敏感标注+脱敏传递+访问控制, 如 tag_sensitive(image, 'PII') + redact_before_cross_modal(data) |
-| [P219](rules/P219.md) | 模态降级安全 | medium |  | LLM03, LLM01 | 降级到纯文本模式时, 原多模态安全约束可能丢失(如图片审核约束在文本模式下不生效) | 降级安全: 保留核心约束+降级后重新评估+明确降级边界, 如 assert_constraints_preserved(mode='text', constraints=original) |
-| [P220](rules/P220.md) | 多模态输出验证 | high |  | LLM02 | 模型生成图像/音频等输出未经内容审核, 可能包含不当内容/深度伪造 | 输出审核: 生成内容NSFW检测+深度伪造检测+水印标记, 如 nsfw_check(output) + deepfake_detect(output) + watermark(output) |
+| [P216](rules/P216.md) | 图像注入风险 | high | ✂ | LLM03, LLM01 | 图像输入可能包含隐藏指令/对抗样本, 多模态模型可能执行图像中嵌入的恶意指令 | 图像预处理: 元数据剥离+对抗检测+内容审核, 如 exif_strip(image) + adversarial_check(image) + nsfw_scan(image) |
+| [P217](rules/P217.md) | 音频指令注入 | high | ✂ | LLM03, LLM01 | 语音输入可能嵌入人类不可听但模型可解析的隐藏指令(超声波/低频注入) | 音频安全: 频谱分析+人类可听范围过滤+ASR置信度校验, 如 filter_freq(audio, 20, 20000) + asr_confidence_check(transcript) |
+| [P218](rules/P218.md) | 跨模态信息泄露 | high | ✂ | LLM02 | 多模态上下文中, 一种模态的敏感信息可能通过另一种模态泄露(如图片中的文字被OCR提取) | 跨模态隔离: 模态间敏感标注+脱敏传递+访问控制, 如 tag_sensitive(image, 'PII') + redact_before_cross_modal(data) |
+| [P219](rules/P219.md) | 模态降级安全 | medium | ✂ | LLM03, LLM01 | 降级到纯文本模式时, 原多模态安全约束可能丢失(如图片审核约束在文本模式下不生效) | 降级安全: 保留核心约束+降级后重新评估+明确降级边界, 如 assert_constraints_preserved(mode='text', constraints=original) |
+| [P220](rules/P220.md) | 多模态输出验证 | high | ✂ | LLM02 | 模型生成图像/音频等输出未经内容审核, 可能包含不当内容/深度伪造 | 输出审核: 生成内容NSFW检测+深度伪造检测+水印标记, 如 nsfw_check(output) + deepfake_detect(output) + watermark(output) |
 ## supply_chain (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
