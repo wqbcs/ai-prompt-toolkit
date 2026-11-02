@@ -2,12 +2,12 @@
 
 > 本文件由 `scripts/gen_rules_doc.py` 从规则注册表自动生成, 请勿手工编辑
 >
-> 版本: v67.34.142 | 总规则: 271 | 可自动修复: 122
+> 版本: v67.34.142 | 总规则: 271 | 可自动修复: 124
 
 ## 图例
 
 - **严重级**: critical > high > medium > low > info
-- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计122条)——`prompt-cli lint --fix` 默认自动应用55条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
+- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计124条)——`prompt-cli lint --fix` 默认自动应用57条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
 - **OWASP**: 对应 OWASP LLM Top 10 2026 映射(如 LLM01=提示注入)
 - **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
 - **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): P094←P130
@@ -574,8 +574,8 @@
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
 | [P186](rules/P186.md) | ArkUI声明式范式迁移 | high |  | LLM07, LLM01 | Prompt涉及ArkUI但未迁移至API 15声明式范式, 可能使用废弃的命令式API | 迁移至API 15声明式范式: 使用@Builder/@Extend/@Styles替代旧命令式写法, 参考HarmonyOS NEXT DevEco API 15迁移指南 |
-| [P187](rules/P187.md) | Node-API线程安全 | high |  | LLM03, LLM01 | Prompt涉及Node-API/N-API但缺少线程安全声明, 跨线程访问可能导致崩溃 | 声明线程安全: 使用napi_threadsafe_function或明确标注主线程约束, 参考N-API Thread Safety规范 |
-| [P188](rules/P188.md) | 沙箱2.0文件系统隔离 | medium |  | LLM03, LLM01 | Prompt涉及文件访问但未声明沙箱2.0路径规范, 可能访问非授权路径 | 使用沙箱2.0路径: 应用沙箱路径为/data/app/el2/100/com.example.app/, 禁止硬编码绝对路径 |
+| [P187](rules/P187.md) | Node-API线程安全 | high | ✂ | LLM03, LLM01 | Prompt涉及Node-API/N-API但缺少线程安全声明, 跨线程访问可能导致崩溃 | 声明线程安全: 使用napi_threadsafe_function或明确标注主线程约束, 参考N-API Thread Safety规范 |
+| [P188](rules/P188.md) | 沙箱2.0文件系统隔离 | medium | ✂ | LLM03, LLM01 | Prompt涉及文件访问但未声明沙箱2.0路径规范, 可能访问非授权路径 | 使用沙箱2.0路径: 应用沙箱路径为/data/app/el2/100/com.example.app/, 禁止硬编码绝对路径 |
 | [P189](rules/P189.md) | 模块化编译依赖声明 | medium |  | LLM07, LLM01 | Prompt涉及HSP/HAP模块但缺少依赖声明, 模块化编译可能失败 | 在module.json5中声明dependencies: {hsp_name: version}, 确保编译时依赖完整 |
 | [P190](rules/P190.md) | 元服务规范约束 | high |  | LLM03, LLM01 | Prompt涉及元服务(Atomic Service)但缺少免安装规范约束, 可能违反元服务大小/权限限制 | 元服务约束: 包体≤2MB, 仅允许基础权限, 无后台长驻, 禁止文件系统写入, 参考Atomic Service开发规范 |
 ## agent_security (5条)

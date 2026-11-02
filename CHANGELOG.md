@@ -2,6 +2,22 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.143] - 2026-11-02
+
+### Added（R362：P3-42 第二族 + N5 SARIF agentPrompt）
+
+- **P187/P188 autofix 合入（P3-42 第二族 T1 取证, `_AUTO_APPEND_FIXES` 47→49）**：P186-P190 鸿蒙族单规则隔离取证——**P187 Node-API 线程安全 / P188 沙箱2.0 路径** 三判据全过合入（CLI_AUTO_FIX_RULES 55→57, 可修并集 122→124）；**P186 ✗ 级联 P042**（两措辞变体均顽固级联）/ **P189 ✗ 级联 P084**（"version"词可回避但 P084 对 module.json5/dependencies 面顽固）/ **P190 ✗ 级联 P048+P124**（标点混用+权限最小化更深声明）——负向钉死 6 条拒绝（首族 3+第二族 3, 防抢跑回潮）
+- **SARIF `prompt-cli/agentPrompt` 字段（N5）**：给 AI 编码 agent 的确定性修复指令（零 LLM, 模板=位置+规则+修复要点, remediation 优先落 description）——调研取证落点=result.properties 命名空间包（promptfoo code-scans `aiAgentPrompt` + 微软 sarif-sdk `ai/handoff` 同位惯例, 不污染 `result.message.text`=GitHub Code Scanning 展示面）; `_build_agent_prompt` helper 单一真源, 双路径接线：`SarifRun.add_lint_finding`（lint/scan 双转换器）+ `cli_core._generate_sarif`（CLI `--format sarif` 真实出口）
+
+### Changed
+
+- 版本 v67.34.142 → v67.34.143（4 处: pyproject/__init__/README 徽章/npm 锁步）
+- **"可自动修复"口径**：并集 122→124（--fix 57 / 引擎 73 / 交集 6, P187/P188 合入）, README×3/rules.md/徽章真源同步
+
+### 验证
+
+- 全量 pytest **7338 collected**（7333+5 净增: r36 agentPrompt 3 + purity SARIF 2）; 受影响电池 128+130 passed | SARIF schema check OK（6 results 全带 agentPrompt, message.text 零污染）| ruff+mypy 变更面 clean
+
 ## [v67.34.142] - 2026-11-02
 
 ### Added（R361：P3-42 首族 + P3-43 扩展通道闭环 + 19 长期改进清单立档）
