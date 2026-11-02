@@ -90,15 +90,24 @@ _AUTO_APPEND_FIXES: dict[str, str] = {
     #   (P181 候选方向=联动声明块设计; P182 候选="依赖:"措辞+RAG 触发词回避)。
     "P183": "\n\n[环境隔离] env: default(多环境参数经配置文件隔离)",
     "P185": "\n\n[灰度发布] canary: 10%(初始 10% 流量观察, 异常率<0.1% 逐步放量)",
+    # R362-E1(P3-42 第二族 T1 取证后裁决): P186-P190 鸿蒙族仅 P187/P188 过
+    # 三判据(单规则隔离实测 清除+零级联):
+    #   P187 Node-API 线程安全 ✓ / P188 沙箱2.0 路径 ✓;
+    #   P186 ✗ 级联 P042(措辞两变体均级联, 短至"API 15 声明式范式"仍触 P042);
+    #   P189 ✗ 级联 P084("version"词触发版本族 P156/157 可措辞回避, 但 P084
+    #          对 module.json5/dependencies 面顽固, 两变体均级联);
+    #   P190 ✗ 级联 P048(标点混用)+P124(权限最小化更深声明)——拒绝留痕 P3-42。
+    "P187": "\n\n[线程安全] 使用 napi_threadsafe_function, 主线程约束明确标注",
+    "P188": "\n\n[沙箱2.0] 应用沙箱路径 /data/app/el2/100/<package>/, 禁止硬编码绝对路径",
 }
 
 # R360-N2: CLI --fix 自动应用集单一真源(声明面统一口径, P3-41 落地)。
 # 语义区分: AUTO_FIXABLE_RULES(fixer.py, 73, R360-F5 收窄后=引擎真实分派集)
-# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(55)=--fix 默认自动应用集
-# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 47 + 回落安全子集 2;
-#  R361-E1 追加表 45→47=P183/P185 过三判据合入)。
-# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 49,
-# 引擎专属 67, 合计可修 122。增删 if 链规则必须同步本集——
+# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(57)=--fix 默认自动应用集
+# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 49 + 回落安全子集 2;
+#  R361-E1 追加表 45→47=P183/P185; R362-E1 47→49=P187/P188 过三判据合入)。
+# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 51,
+# 引擎专属 67, 合计可修 124。增删 if 链规则必须同步本集——
 # tests/test_r360_cli_fix_rules.py 计数钉死。
 _EXPLICIT_FIX_RULES = frozenset({"P005", "P006", "P016", "P025", "P026", "P029"})
 CLI_AUTO_FIX_RULES: frozenset[str] = _EXPLICIT_FIX_RULES | frozenset(_AUTO_APPEND_FIXES) | _SAFE_FALLBACK_RULES
