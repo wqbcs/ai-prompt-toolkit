@@ -2,6 +2,28 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.142] - 2026-11-02
+
+### Added（R361：P3-42 首族 + P3-43 扩展通道闭环 + 19 长期改进清单立档）
+
+- **P183/P185 autofix 合入（P3-42 首族 T1 取证, `_AUTO_APPEND_FIXES` 45→47）**：P181-P185 运维声明族逐条单规则隔离取证（R359 三判据：幂等/不级联/无可见侵入）——**P183 环境隔离 / P185 灰度发布** 清除+零级联+幂等全过合入（CLI_AUTO_FIX_RULES 53→55, 可修并集 120→122）；**P181 ✗ 级联 P156/P157**（"version: 1.0.0"触发版本管理/灰度更深声明, 候选=联动声明块）/ **P182 ✗ "dependencies:"不匹配 `_DEP_PATTERN`+级联 RAG 族 P060/P206-209**（候选="依赖："措辞）/ **P184 ✗ 级联 P219**——三判据不过=不合入（负向钉死防抢跑, 候选方向留痕板行 P3-42）；tests/test_r360_cli_fix_rules.py::TestP183P185Autofix（新增 4 测试：红绿清除/零级联/幂等/拒绝项负向）
+- **ab-test 扩展断链根治（F7, P3-43 首批）**：扩展 `ab-test --target <f>` vs CLI `-c <yaml>` 必填=Usage 错误必然失败（审计实测）→ 裁决=扩展侧生成临时 YAML（models+prompt_templates=当前文件内容, 走真实契约, 用后即删; CLI 契约不动, 奥卡姆）；CLI 侧"A/B测试|模型/数据集"横幅+费用行对 `--format json` 豁免（F6 同族污染）+ purity 测试钉死
+- **F-08 扩展命令签名面闭环**：compile/version diff/engine/badge/export-rules 签名+stdout 逐一 spawn 实测（正常留痕）; 两真缺口修复=**version list 空态对 `--format json` 输出 `[]`**（原输出 empty_state_tip 文本破 JSON.parse, 扩展 versionDiff 链路对无版本模板必然报错）+ **score/engine 退出码白名单 [0,1,2]**（score 高危 RC2 被 executeCli 默认 [0,1] reject, scorecard 对有 finding 文件必然失败）
+- **docs/planning/19_长期改进清单.md**（新增, 用户长期指令①）：四维（功能增添/内容改进/细节与体验/商业化与增长）产品面清单, 每项带优先级/证据/开源参考/验收标准/状态; 执行状态权威仍 02 总板（不双源）; 立项四问纪律（证据≥2 源/先找轮子/第一性砍伪需求/否决留痕）+ 每轮收口维护协议
+
+### Fixed（R361）
+
+- **F5 同族漏网钉死（test_r87 P176-180 / test_r97 P186-190）**：全量 pytest 7327 实测暴露 2 个 grep 截断漏网文件, 按 F5 口径改负向断言（无实现收窄留痕, 未来实现须改回正向+补分派）
+
+### Changed
+
+- 版本 v67.34.141 → v67.34.142（4 处: pyproject/__init__/README 徽章/npm 锁步）
+- **"可自动修复"口径**：并集 120→122（--fix 55 / 引擎 73 / 交集 6, P183/P185 合入）, README×3/rules.md/徽章真源同步
+
+### 验证
+
+- 全量 pytest **7333 collected**（7327+6 净增: purity ab-test/version 2 + TestP183P185Autofix 4）; 受影响电池 191 passed（r360 两文件 21 + r329 护栏 22 + r236/r242 34 + r359 20 + autofix 安全护栏 94）| ruff+mypy 变更面 clean | tsc compile clean | 1.8MB 性能楔单测隔离 62s 过（全量红=负载 flake, R356 同族敏感性, 非回归）
+
 ## [v67.34.141] - 2026-11-02
 
 ### Fixed（R360：声明面=实现面一致性工程——F1/F5/F6 三硬伤根治 + N2/N3/N4 声明统一）
