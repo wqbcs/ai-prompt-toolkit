@@ -218,3 +218,56 @@ class TestImportParsing:
             "linter/lsp_server",
         }
         assert set(FORBIDDEN_TARGETS) == expected
+
+
+# ---------------------------------------------------------------- R359: L2 full_rel 子模块回退(顶层包子模块误判修复)
+
+
+class TestL2FullRelFallback:
+    """R359-E1: L2 full_rel 子模块回退专属测试(红绿两态)。
+
+    根因: _target_key 对非 linter 子包只取首段(security.normalization → security),
+    cand='security.py' 不在 kernel 集(集存完整路径 'security/normalization.py') →
+    kernel→kernel 子模块边(R358 fixer→normalization)被误判为 kernel→非kernel。
+    修复: L2 检查加 full_rel 子模块回退(不动 _target_key 全局签名, 零 L3 影响面)。
+    本类精准钉死回退分支——整体 check 绿只证"当前无违规", 不证"回退逻辑正确"。
+    """
+
+    def _make_src(self, src: Path) -> None:
+        """最小包结构: kernel 文件 fixer import 顶层子包模块 security.normalization。"""
+        linter_dir = src / "linter"
+        linter_dir.mkdir(parents=True)
+        security_dir = src / "security"
+        security_dir.mkdir()
+        (src / "__init__.py").write_text("", encoding="utf-8")
+        (linter_dir / "__init__.py").write_text("", encoding="utf-8")
+        (security_dir / "__init__.py").write_text("", encoding="utf-8")
+        (linter_dir / "fixer.py").write_text(
+            "from ai_prompt_toolkit.security.normalization import _CF_RE\n",
+            encoding="utf-8",
+        )
+        (security_dir / "normalization.py").write_text("_CF_RE = None\n", encoding="utf-8")
+
+    def test_full_rel_in_kernel_no_false_positive(self, tmp_path: Path):
+        """绿态: full_rel=security/normalization.py 在 kernel → 无 L2 误报(回退生效)。"""
+        src = tmp_path / "pkg"
+        self._make_src(src)
+        kernel = {"linter/fixer.py", "security/normalization.py"}
+        result = scan(src, kernel, {})
+        l2 = [v for v in result["violations"] if v["check"] == "L2 kernel→非kernel"]
+        assert l2 == [], f"full_rel 回退未生效, 误报: {l2}"
+        assert result["ok"]
+
+    def test_full_rel_not_in_kernel_violation(self, tmp_path: Path):
+        """红态: full_rel 不在 kernel(normalization.py 未登记) → L2 违规报出。
+
+        防空假绿: 目标模块真不在 kernel 时回退不得吞掉违规(防回退逻辑过度放松)。
+        """
+        src = tmp_path / "pkg"
+        self._make_src(src)
+        kernel = {"linter/fixer.py"}  # 不含 security/normalization.py
+        result = scan(src, kernel, {})
+        l2 = [v for v in result["violations"] if v["check"] == "L2 kernel→非kernel"]
+        assert len(l2) == 1
+        assert l2[0]["file"] == "linter/fixer.py"
+        assert l2[0]["target"] == "security"
