@@ -49,13 +49,15 @@ class TestP191P195Rules:
             assert rid in _RULE_MAP
 
     def test_p191_p195_auto_fixable(self):
-        # R360-F5: P191-P195 全路径无修复实现(历史虚标收窄, P3-42 登记)——
-        # 负向断言钉死诚实口径, 未来实现落地后须改回正向并补分派测试
+        # R360-F5 负向断言 → R363 三族取证后分化(R364 全量 pytest 漏网钉死):
+        # P191/P192/P194/P195 三判据过=合入 CLI 追加表; P193 结构性冲突不合入。
         from ai_prompt_toolkit.linter.linter import CLI_AUTO_FIX_RULES
 
-        for rid in ("P191", "P192", "P193", "P194", "P195"):
-            assert rid not in AUTO_FIXABLE_RULES
-            assert rid not in CLI_AUTO_FIX_RULES
+        for rid in ("P191", "P192", "P194", "P195"):
+            assert rid in CLI_AUTO_FIX_RULES
+            assert rid not in AUTO_FIXABLE_RULES  # 引擎未实现, CLI 追加承载
+        assert "P193" not in AUTO_FIXABLE_RULES
+        assert "P193" not in CLI_AUTO_FIX_RULES
 
     def test_total_rules_195(self):
         rules = get_all_rules()

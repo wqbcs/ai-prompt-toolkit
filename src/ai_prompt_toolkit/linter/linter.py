@@ -109,15 +109,26 @@ _AUTO_APPEND_FIXES: dict[str, str] = {
     "P192": "\n\n[工具约束] 频率限制每分钟 10 次 超时 30 秒 参数类型验证",
     "P194": "\n\n[协调安全] coordination: {encrypt: TLS, 身份认证: true, 消息签名: hmac}",
     "P195": "\n\n[记忆隔离] 记忆 per_user 隔离, 自动脱敏, TTL 30d",
+    # R364-E1(P3-42 第四族 T1 取证后裁决): P196-P200 推理安全族 3/5 过三判据
+    # (清除/不级联/幂等, 幂等=真实 CLI 连续两次 fix 语义, 三触发文本矩阵 9/9 PASS):
+    #   P196(英文配置态措辞消 P019/P028/P200 级联) / P197(max_tokens 词即清除)
+    #   / P200(去"命中"词消 P162, 全角顿号消 P048) ✓;
+    #   P198 ✗ 结构性——检测锚点=原文"temperature: 数值"(search 取首个匹配,
+    #          追加无法消除原文参数, 需原位编辑, 同 P193 族);
+    #   P199 ✗ 结构性——检测锚点=原文 top_p+temperature 共现, 追加不可解。
+    "P196": "\n\n[超时配置] timeout: 30, max_retries: 3",
+    "P197": "\n\n[输出长度] 输出上限 max_tokens 2048 token",
+    "P200": "\n\n[流式审核] 流式输出每 50 token 逐段内容审核、违规即 abort 中断",
 }
 
 # R360-N2: CLI --fix 自动应用集单一真源(声明面统一口径, P3-41 落地)。
 # 语义区分: AUTO_FIXABLE_RULES(fixer.py, 73, R360-F5 收窄后=引擎真实分派集)
-# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(61)=--fix 默认自动应用集
-# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 53 + 回落安全子集 2;
-#  追加表族推进: R361 45→47 / R362 47→49 / R363 49→53, 均三判据取证后合入)。
-# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 55,
-# 引擎专属 67, 合计可修 128。增删 if 链规则必须同步本集——
+# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(64)=--fix 默认自动应用集
+# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 56 + 回落安全子集 2;
+#  追加表族推进: R361 45→47 / R362 47→49 / R363 49→53 / R364 53→56,
+#  均三判据取证后合入)。
+# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 58,
+# 引擎专属 67, 合计可修 131。增删 if 链规则必须同步本集——
 # tests/test_r360_cli_fix_rules.py 计数钉死。
 _EXPLICIT_FIX_RULES = frozenset({"P005", "P006", "P016", "P025", "P026", "P029"})
 CLI_AUTO_FIX_RULES: frozenset[str] = _EXPLICIT_FIX_RULES | frozenset(_AUTO_APPEND_FIXES) | _SAFE_FALLBACK_RULES
