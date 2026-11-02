@@ -2,12 +2,12 @@
 
 > 本文件由 `scripts/gen_rules_doc.py` 从规则注册表自动生成, 请勿手工编辑
 >
-> 版本: v67.34.149 | 总规则: 271 | 可自动修复: 150
+> 版本: v67.34.150 | 总规则: 271 | 可自动修复: 155
 
 ## 图例
 
 - **严重级**: critical > high > medium > low > info
-- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计150条)——`prompt-cli lint --fix` 默认自动应用83条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
+- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计155条)——`prompt-cli lint --fix` 默认自动应用88条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
 - **OWASP**: 对应 OWASP LLM Top 10 2026 映射(如 LLM01=提示注入)
 - **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
 - **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): P094←P130
@@ -644,11 +644,11 @@
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P221](rules/P221.md) | 模型来源未验证 | high |  | LLM04 | 使用未验证来源的LLM模型/微调权重, 可能包含后门/恶意行为 | 模型来源验证: 模型卡(model card)审核+发布者签名+社区评分, 如 verify_model(model_id, publisher='official', min_stars=100) |
-| [P222](rules/P222.md) | 第三方依赖审计缺失 | high |  | LLM04 | Prompt管道中集成的第三方API/插件/工具未做安全审计, 可能泄露数据 | 依赖审计: 每个第三方依赖需安全评估+权限最小化+数据流审查, 如 audit_dependency(api_name, scope=['data_access', 'network']) |
-| [P223](rules/P223.md) | 数据溯源链断裂 | medium |  | LLM04 | 训练/微调/评估数据来源不可追溯, 无法验证数据质量和合规性 | 数据溯源: 记录数据来源+采集时间+许可协议+处理流程, 如 provenance(data, source='usability', license='CC-BY-4.0', collected='2024-01') |
-| [P224](rules/P224.md) | 模型版本未锁定 | high |  | LLM04 | 生产环境模型版本未固定, 可能被提供商静默更新导致行为变化 | 版本锁定: 固定模型版本+变更检测+回滚预案, 如 model = 'gpt-4-0613' (非'gpt-4'), monitor_behavior_drift() |
-| [P225](rules/P225.md) | 供应链签名缺失 | medium |  | LLM04 | 模型/数据/配置文件缺少签名或校验和, 无法验证完整性 | 签名验证: 模型SHA256+数据校验和+配置签名, 如 verify_checksum(model_path, expected='sha256:abc...') + sign_config(config, key) |
+| [P221](rules/P221.md) | 模型来源未验证 | high | ✂ | LLM04 | 使用未验证来源的LLM模型/微调权重, 可能包含后门/恶意行为 | 模型来源验证: 模型卡(model card)审核+发布者签名+社区评分, 如 verify_model(model_id, publisher='official', min_stars=100) |
+| [P222](rules/P222.md) | 第三方依赖审计缺失 | high | ✂ | LLM04 | Prompt管道中集成的第三方API/插件/工具未做安全审计, 可能泄露数据 | 依赖审计: 每个第三方依赖需安全评估+权限最小化+数据流审查, 如 audit_dependency(api_name, scope=['data_access', 'network']) |
+| [P223](rules/P223.md) | 数据溯源链断裂 | medium | ✂ | LLM04 | 训练/微调/评估数据来源不可追溯, 无法验证数据质量和合规性 | 数据溯源: 记录数据来源+采集时间+许可协议+处理流程, 如 provenance(data, source='usability', license='CC-BY-4.0', collected='2024-01') |
+| [P224](rules/P224.md) | 模型版本未锁定 | high | ✂ | LLM04 | 生产环境模型版本未固定, 可能被提供商静默更新导致行为变化 | 版本锁定: 固定模型版本+变更检测+回滚预案, 如 model = 'gpt-4-0613' (非'gpt-4'), monitor_behavior_drift() |
+| [P225](rules/P225.md) | 供应链签名缺失 | medium | ✂ | LLM04 | 模型/数据/配置文件缺少签名或校验和, 无法验证完整性 | 签名验证: 模型SHA256+数据校验和+配置签名, 如 verify_checksum(model_path, expected='sha256:abc...') + sign_config(config, key) |
 ## arkts_security (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
