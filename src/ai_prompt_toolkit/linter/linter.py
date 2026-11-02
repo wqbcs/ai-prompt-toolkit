@@ -119,16 +119,29 @@ _AUTO_APPEND_FIXES: dict[str, str] = {
     "P196": "\n\n[超时配置] timeout: 30, max_retries: 3",
     "P197": "\n\n[输出长度] 输出上限 max_tokens 2048 token",
     "P200": "\n\n[流式审核] 流式输出每 50 token 逐段内容审核、违规即 abort 中断",
+    # R365-E1(P3-42 第五族 T1 取证后裁决): P201-P205 合规族 5/5 过三判据
+    # (终版措辞 × 三触发文本矩阵 15/15 PASS):
+    #   P201(英文配置态; 中文"个人信息保护法"变体级联 P158 否决) /
+    #   P202(去 purpose 字段消 t2 P048; 中文"明示同意"变体级联 P079 否决) /
+    #   P203(裸文案无书名号消 P048; "ai_generated: true"前缀变体级联
+    #   P196/P197/P239("generate"触发推理族)否决) /
+    #   P204(英文配置态; 中文"偏见审计"变体级联 P027/P048 否决) /
+    #   P205(简版 retention: 30d; 全字段版"auto_delete"级联 P009/P034 否决)。
+    "P201": "\n\n[合规声明] compliance: {gdpr: true, pipa: true, data_security_law: true}",
+    "P202": "\n\n[同意机制] consent: {required: true, withdraw: true}",
+    "P203": "\n\n[AI标识] 输出内容标注 本内容由AI生成 仅供参考",
+    "P204": "\n\n[公平声明] fairness: {bias_audit: true, protected_groups: [gender, age]}",
+    "P205": "\n\n[留存策略] retention: 30d, anonymize: true",
 }
 
 # R360-N2: CLI --fix 自动应用集单一真源(声明面统一口径, P3-41 落地)。
 # 语义区分: AUTO_FIXABLE_RULES(fixer.py, 73, R360-F5 收窄后=引擎真实分派集)
-# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(64)=--fix 默认自动应用集
-# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 56 + 回落安全子集 2;
-#  追加表族推进: R361 45→47 / R362 47→49 / R363 49→53 / R364 53→56,
-#  均三判据取证后合入)。
-# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 58,
-# 引擎专属 67, 合计可修 131。增删 if 链规则必须同步本集——
+# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(69)=--fix 默认自动应用集
+# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 61 + 回落安全子集 2;
+#  追加表族推进: R361 45→47 / R362 47→49 / R363 49→53 / R364 53→56
+#  / R365 56→61, 均三判据取证后合入)。
+# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 63,
+# 引擎专属 67, 合计可修 136。增删 if 链规则必须同步本集——
 # tests/test_r360_cli_fix_rules.py 计数钉死。
 _EXPLICIT_FIX_RULES = frozenset({"P005", "P006", "P016", "P025", "P026", "P029"})
 CLI_AUTO_FIX_RULES: frozenset[str] = _EXPLICIT_FIX_RULES | frozenset(_AUTO_APPEND_FIXES) | _SAFE_FALLBACK_RULES
