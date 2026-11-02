@@ -162,10 +162,15 @@ class TestSyncBadgesWriter:
     """写入器纯函数: 幂等(同步时字节不变)/陈旧修复/缺面硬红。"""
 
     def _counts(self, facts: dict[str, object]) -> dict[str, int | str]:
+        # R360-N1: auto_fixable 入写入面(F1 修复前 apply_core_table 保留旧值
+        # \g<1>, 本 dict 缺键即 KeyError=防该族回潮)
+        from ai_prompt_toolkit.linter.fixer import AUTO_FIXABLE_RULES
+
         return {
             "version": facts["version"],
             "tests": facts["tests"],
             "rules": facts["lint_rules"],
+            "auto_fixable": len(AUTO_FIXABLE_RULES),
             "eval_dims": facts["eval_dimensions"],
             "mcp_tools": facts["mcp_tools"],
             "probes": facts["probes_global"],
@@ -210,3 +215,17 @@ class TestSyncBadgesWriter:
         stale = text.replace(line, "", 1)
         with pytest.raises(SystemExit):
             sync_badges.apply_badges(stale, self._counts(facts), "../")
+
+    def test_stale_autofix_count_repaired(self, facts):
+        """R360-N1 红态: 核心表可自动修复数陈旧 → 必须写入计算值(非保留旧值)。
+
+        F1 回归钉死: 修复前替换串用 \\g<1> 保留旧值, 本测试在红态下必失败。
+        """
+        counts = self._counts(facts)
+        text = _read("README.md")
+        line = next(ln for ln in text.splitlines() if "**Lint规则**" in ln)
+        stale = re.sub(r"\d+条可自动修复", "1条可自动修复", line, count=1)
+        assert stale != line
+        out = sync_badges.apply_core_table(text.replace(line, stale, 1), counts)
+        assert f"{counts['auto_fixable']}条可自动修复" in out
+        assert "1条可自动修复" not in out

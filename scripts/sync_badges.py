@@ -141,8 +141,10 @@ def apply_core_table(text: str, counts: dict[str, int | str]) -> str:
     """核心数据表 3 行(仅主 README, 中文标签形态; 镜像表格为叙事面由护栏检查)。"""
     text = replace_or_fail(
         text,
-        r"\| \*\*Lint规则\*\* \| \d+ \| P001-P\d+，(\d+)条可自动修复",
-        rf"| **Lint规则** | {counts['rules']} | P001-P{counts['rules']}，\g<1>条可自动修复",
+        # R360-N1: 可自动修复数必须写入计算值——R359 前替换保留旧值 \g<1>,
+        # stdout 打印 fixable=198 造成"已同步"假象, README 数从未真实同步。
+        r"\| \*\*Lint规则\*\* \| \d+ \| P001-P\d+，\d+条可自动修复",
+        rf"| **Lint规则** | {counts['rules']} | P001-P{counts['rules']}，{counts['auto_fixable']}条可自动修复",
         "核心数据-Lint规则",
     )
     text = replace_or_fail(
