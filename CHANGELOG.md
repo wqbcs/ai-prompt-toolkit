@@ -2,6 +2,21 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.151] - 2026-11-02
+
+### Added（R370：P3-42 第十族）
+
+- **P227/P228/P229/P230 autofix 合入（P3-42 第十族 T1 取证, `_AUTO_APPEND_FIXES` 80→84）**：鸿蒙 TS/ArkTS 族 4/5 过三判据（终版措辞×多触发文本矩阵 PASS, CLI_AUTO_FIX_RULES 88→92, 可修并集 155→159）——P227 CryptoFramework 配置态（"encrypt 后存储"变体级联 P048/P162/P201/P202/P205 否决）; P228 accessControl 配置态（"requestPermission+acl"变体级联 P048/P130 否决）; **P226 ✗ 结构性**（@ts-ignore 分支锚点在原文追加不可消除, 且 any/ts-ignore 双形态并存清除不可靠, 同 P198/P214 族）——拒绝钉死累计 11 条
+
+### Changed
+
+- 版本 v67.34.150 → v67.34.151（4 处: pyproject/__init__/README 徽章/npm 锁步）
+- **"可自动修复"口径**：并集 155→159（--fix 92 / 引擎 73 / 交集 6）, README×3/rules.md/徽章真源同步
+
+### 验证
+
+- 受影响电池（r360 14）| 双基线不回归 | ruff 变更面 clean
+
 ## [v67.34.150] - 2026-11-02
 
 ### Added（R369：P3-42 第九族）

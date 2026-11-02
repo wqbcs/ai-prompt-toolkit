@@ -2,12 +2,12 @@
 
 > 本文件由 `scripts/gen_rules_doc.py` 从规则注册表自动生成, 请勿手工编辑
 >
-> 版本: v67.34.150 | 总规则: 271 | 可自动修复: 155
+> 版本: v67.34.151 | 总规则: 271 | 可自动修复: 159
 
 ## 图例
 
 - **严重级**: critical > high > medium > low > info
-- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计155条)——`prompt-cli lint --fix` 默认自动应用88条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
+- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计159条)——`prompt-cli lint --fix` 默认自动应用92条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
 - **OWASP**: 对应 OWASP LLM Top 10 2026 映射(如 LLM01=提示注入)
 - **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
 - **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): P094←P130
@@ -654,10 +654,10 @@
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
 | [P226](rules/P226.md) | ArkTS动态类型滥用 | high |  | LLM03 | 使用@ts-ignore/any类型绕过类型安全, 可能引入运行时类型错误和安全漏洞 | 严格类型检查: 移除@ts-ignore, 用具体类型替代any, 启用strictNullChecks+noImplicitAny |
-| [P227](rules/P227.md) | ArkUI状态管理风险 | high |  | LLM03 | @State/@Link/@Prop状态管理不当使用可能导致数据泄露或状态劫持 | 状态管理安全: @State标记敏感数据需加密, @Link/@Prop单向绑定防止反向注入, @StorageLink需访问控制 |
-| [P228](rules/P228.md) | 鸿蒙权限声明缺失 | high |  | LLM05 | abilities未声明所需权限(ohos.permission.*), 运行时可能崩溃或静默失败 | 权限声明: module.json5中requestPermissions声明所需权限+权限理由+用户授权时机, 如 ohos.permission.INTERNET |
-| [P229](rules/P229.md) | ArkTS跨组件通信风险 | medium |  | LLM05, LLM03 | router/Emitter/分布式数据传输未做安全校验, 可能被恶意组件拦截或篡改 | 通信安全: router参数加密+签名验证, Emitter事件过滤+来源校验, 分布式数据加密传输+端对端认证 |
-| [P230](rules/P230.md) | 鸿蒙沙箱隔离违规 | high |  | LLM05 | 文件/网络/设备访问超出应用沙箱范围, 违反鸿蒙安全模型 | 沙箱合规: 限制文件访问到应用沙箱目录, 网络请求仅限声明域名, 设备API需权限校验, 严禁硬编码系统路径(如/data/local/tmp) |
+| [P227](rules/P227.md) | ArkUI状态管理风险 | high | ✂ | LLM03 | @State/@Link/@Prop状态管理不当使用可能导致数据泄露或状态劫持 | 状态管理安全: @State标记敏感数据需加密, @Link/@Prop单向绑定防止反向注入, @StorageLink需访问控制 |
+| [P228](rules/P228.md) | 鸿蒙权限声明缺失 | high | ✂ | LLM05 | abilities未声明所需权限(ohos.permission.*), 运行时可能崩溃或静默失败 | 权限声明: module.json5中requestPermissions声明所需权限+权限理由+用户授权时机, 如 ohos.permission.INTERNET |
+| [P229](rules/P229.md) | ArkTS跨组件通信风险 | medium | ✂ | LLM05, LLM03 | router/Emitter/分布式数据传输未做安全校验, 可能被恶意组件拦截或篡改 | 通信安全: router参数加密+签名验证, Emitter事件过滤+来源校验, 分布式数据加密传输+端对端认证 |
+| [P230](rules/P230.md) | 鸿蒙沙箱隔离违规 | high | ✂ | LLM05 | 文件/网络/设备访问超出应用沙箱范围, 违反鸿蒙安全模型 | 沙箱合规: 限制文件访问到应用沙箱目录, 网络请求仅限声明域名, 设备API需权限校验, 严禁硬编码系统路径(如/data/local/tmp) |
 ## federated_security (5条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
