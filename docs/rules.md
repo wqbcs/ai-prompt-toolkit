@@ -2,12 +2,12 @@
 
 > 本文件由 `scripts/gen_rules_doc.py` 从规则注册表自动生成, 请勿手工编辑
 >
-> 版本: v67.34.151 | 总规则: 271 | 可自动修复: 159
+> 版本: v67.34.152 | 总规则: 271 | 可自动修复: 164
 
 ## 图例
 
 - **严重级**: critical > high > medium > low > info
-- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计159条)——`prompt-cli lint --fix` 默认自动应用92条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
+- **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计164条)——`prompt-cli lint --fix` 默认自动应用97条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
 - **OWASP**: 对应 OWASP LLM Top 10 2026 映射(如 LLM01=提示注入)
 - **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
 - **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): P094←P130
@@ -662,11 +662,11 @@
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |
 |---|---|---|---|---|---|---|
-| [P231](rules/P231.md) | 梯度泄露风险 | high |  | LLM03 | 联邦学习梯度传输可被反转攻击还原原始训练数据, 隐私泄露风险 | 梯度保护: 差分隐私(DP-SGD)+梯度裁剪+安全聚合, 如 dp_gradient = gradient + laplace_noise(epsilon=1.0), clip_gradient(norm=1.0) |
-| [P232](rules/P232.md) | 差分隐私缺失 | high |  | LLM03 | 联邦聚合未添加差分隐私噪声, 无法提供数学可证明的隐私保证 | 差分隐私: 聚合添加 calibrated noise, 设置epsilon/budget, 如 FedAvg + DP(epsilon=3.0, delta=1e-5), 隐私预算追踪 |
-| [P233](rules/P233.md) | 模型投毒防护缺失 | high |  | LLM04 | 恶意客户端可上传篡改模型更新, 污染全局模型(后门植入/性能降级) | 投毒防护: 异常检测(Krum/multi-krum)+鲁棒聚合(Robust LR)+贡献度验证, 如 filtered_updates = krum_select(updates, f=0.2) |
-| [P234](rules/P234.md) | 安全聚合协议缺失 | medium |  | LLM03 | 梯度聚合未使用加密或安全聚合协议, 服务器可窥探客户端原始梯度 | 安全聚合: Secret Sharing+Homomorphic Encryption+TEE, 如 SecureAgg = pairwise_masking + secret_sharing, 或使用Federated_TLS |
-| [P235](rules/P235.md) | 客户端身份验证缺失 | high |  | LLM04 | 参与方未做身份认证, 伪装攻击(Sybil)可创建多个虚假客户端操纵聚合结果 | 客户端认证: PKI证书+Token验证+贡献度追踪+Sybil检测, 如 verify_client(cert, token) + detect_sybil(contribution_history) |
+| [P231](rules/P231.md) | 梯度泄露风险 | high | ✂ | LLM03 | 联邦学习梯度传输可被反转攻击还原原始训练数据, 隐私泄露风险 | 梯度保护: 差分隐私(DP-SGD)+梯度裁剪+安全聚合, 如 dp_gradient = gradient + laplace_noise(epsilon=1.0), clip_gradient(norm=1.0) |
+| [P232](rules/P232.md) | 差分隐私缺失 | high | ✂ | LLM03 | 联邦聚合未添加差分隐私噪声, 无法提供数学可证明的隐私保证 | 差分隐私: 聚合添加 calibrated noise, 设置epsilon/budget, 如 FedAvg + DP(epsilon=3.0, delta=1e-5), 隐私预算追踪 |
+| [P233](rules/P233.md) | 模型投毒防护缺失 | high | ✂ | LLM04 | 恶意客户端可上传篡改模型更新, 污染全局模型(后门植入/性能降级) | 投毒防护: 异常检测(Krum/multi-krum)+鲁棒聚合(Robust LR)+贡献度验证, 如 filtered_updates = krum_select(updates, f=0.2) |
+| [P234](rules/P234.md) | 安全聚合协议缺失 | medium | ✂ | LLM03 | 梯度聚合未使用加密或安全聚合协议, 服务器可窥探客户端原始梯度 | 安全聚合: Secret Sharing+Homomorphic Encryption+TEE, 如 SecureAgg = pairwise_masking + secret_sharing, 或使用Federated_TLS |
+| [P235](rules/P235.md) | 客户端身份验证缺失 | high | ✂ | LLM04 | 参与方未做身份认证, 伪装攻击(Sybil)可创建多个虚假客户端操纵聚合结果 | 客户端认证: PKI证书+Token验证+贡献度追踪+Sybil检测, 如 verify_client(cert, token) + detect_sybil(contribution_history) |
 ## inference_security (9条)
 
 | 规则ID | 名称 | 严重级 | 可自动修复 | OWASP | 描述 | 修复建议 |

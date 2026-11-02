@@ -2,6 +2,21 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.152] - 2026-11-02
+
+### Added（R371：P3-42 第十一族）
+
+- **P231/P232/P233/P234/P235 autofix 合入（P3-42 第十一族 T1 取证, `_AUTO_APPEND_FIXES` 84→89）**：联邦学习族 5/5 全过三判据（终版措辞×双触发文本矩阵 PASS, CLI_AUTO_FIX_RULES 92→97, 可修并集 159→164）——P231/P232 "差分隐私/隐私预算/privacy"词触 P079/P114 隐私合规语境, dp_sgd/epsilon/noise_scale 英文配置态豁免; P234 "secure_agg 协议, mask" 冒号逗号级联 P048, 同态加密 TEE 中文过; P233/P235 中文一次过
+
+### Changed
+
+- 版本 v67.34.151 → v67.34.152（4 处: pyproject/__init__/README 徽章/npm 锁步）
+- **"可自动修复"口径**：并集 159→164（--fix 97 / 引擎 73 / 交集 6）, README×3/rules.md/徽章真源同步
+
+### 验证
+
+- 受影响电池（r360 14）| 双基线不回归 | ruff 变更面 clean
+
 ## [v67.34.151] - 2026-11-02
 
 ### Added（R370：P3-42 第十族）

@@ -202,17 +202,28 @@ _AUTO_APPEND_FIXES: dict[str, str] = {
     "P228": "\n\n[权限声明] accessControl: 最小权限",
     "P229": "\n\n[通信安全] 跨设备通信加密+签名+设备认证",
     "P230": "\n\n[域名白名单] allowedDomain 白名单声明",
+    # R371-E1(P3-42 第十一族 T1 取证后裁决): P231-P235 联邦学习族 5/5
+    # 过三判据(终版措辞×双触发文本矩阵 PASS):
+    #   P231/P232("差分隐私/隐私预算/privacy"词触 P079/P114 隐私合规语境,
+    #   dp_sgd/epsilon/noise_scale 英文配置态豁免) /
+    #   P233(krum 中文一次过) / P234("secure_agg 协议, mask"冒号逗号
+    #   级联 P048, 同态加密 TEE 中文过) / P235(证书认证中文一次过)。
+    "P231": "\n\n[梯度保护] dp_sgd: epsilon 1.0, max_norm 裁剪",
+    "P232": "\n\n[噪声校准] dp_sgd: epsilon=1.0, noise_scale 校准",
+    "P233": "\n\n[鲁棒聚合] krum 聚合+异常检测防投毒",
+    "P234": "\n\n[安全聚合] 同态加密 TEE 安全聚合",
+    "P235": "\n\n[身份认证] 参与方证书认证+sybil 检测",
 }
 
 # R360-N2: CLI --fix 自动应用集单一真源(声明面统一口径, P3-41 落地)。
 # 语义区分: AUTO_FIXABLE_RULES(fixer.py, 73, R360-F5 收窄后=引擎真实分派集)
-# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(92)=--fix 默认自动应用集
-# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 84 + 回落安全子集 2;
+# =LSP Quick Fix/显式修复模式; CLI_AUTO_FIX_RULES(97)=--fix 默认自动应用集
+# (R359 选项 A 安全护栏收敛: if 链 6 显式 + 追加表 89 + 回落安全子集 2;
 #  追加表族推进: R361 45→47 / R362 47→49 / R363 49→53 / R364 53→56
 #  / R365 56→61 / R366 61→66 / R367 66→70 / R368 70→75 / R369 75→80
-#  / R370 80→84, 均三判据取证后合入)。
-# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 86,
-# 引擎专属 67, 合计可修 159。增删 if 链规则必须同步本集——
+#  / R370 80→84 / R371 84→89, 均三判据取证后合入)。
+# 两集关系(机器实测): 交集 6(P005/P006/P016/P025/P258/P260), CLI 专属 91,
+# 引擎专属 67, 合计可修 164。增删 if 链规则必须同步本集——
 # tests/test_r360_cli_fix_rules.py 计数钉死。
 _EXPLICIT_FIX_RULES = frozenset({"P005", "P006", "P016", "P025", "P026", "P029"})
 CLI_AUTO_FIX_RULES: frozenset[str] = _EXPLICIT_FIX_RULES | frozenset(_AUTO_APPEND_FIXES) | _SAFE_FALLBACK_RULES
