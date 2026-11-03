@@ -39,6 +39,10 @@ class LintOutputView:
     exit_code: int = 0
     path_map: dict[str, str] = field(default_factory=dict)
     fix_hint: bool = False
+    # R385-P2-07: 基线增量语义 — None = 未启用基线(默认输出零变化);
+    # set = 该次对比的新增 finding 键(与增量门禁同一 finding_key 尺子)。
+    baseline_new_keys: set[str] | None = None
+    baseline_id: str = ""
 
 
 class OutputAdapter(Protocol):
@@ -152,7 +156,13 @@ class SarifAdapter:
     def render(self, view: LintOutputView) -> str:
         from ai_prompt_toolkit.cli_core import _generate_sarif
 
-        data = _generate_sarif(view.results, view.target, view.path_map)
+        data = _generate_sarif(
+            view.results,
+            view.target,
+            view.path_map,
+            baseline_new_keys=view.baseline_new_keys,
+            baseline_id=view.baseline_id,
+        )
         return json.dumps(data, ensure_ascii=False, indent=2)
 
 

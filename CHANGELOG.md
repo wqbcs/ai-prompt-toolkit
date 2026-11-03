@@ -2,6 +2,26 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.163] - 2026-11-03
+
+### Added（R385：P2-07 剩余子项 — SARIF baseline 增量语义）
+
+- **SARIF baseline 增量语义**：`--baseline` 对比（含 `--incremental`）时，
+  `--format sarif` 每条 result 写标准 **`baselineState`**（`new` = 基线外新增 /
+  `unchanged` = 基线内已有），run 写 **`automationDetails.id`**（`prompt-cli/lint`，
+  GitHub Code Scanning 同工具多 run 归类口径）。板行旧名 "automatedBaselineId"
+  勘误：SARIF 2.1.0 无此字段，标准载体是 `run.automationDetails.id` +
+  `result.baselineState`（OASIS spec §3.27.24 枚举）。
+- **键单一真源**：`linter/baseline.py::_finding_key` 升级为公开 `finding_key`，
+  增量门禁与 SARIF 生成器共用同一匹配键（防"基线放行但 SARIF 标 new"的双尺子）。
+- **向后兼容**：未启用基线时两字段均不出现 —— R382 四路黄金快照逐字节零 diff。
+- **快照与护栏**：先采集 `tests/golden/r385_sarif_baseline.json`（真 CLI：save →
+  改文本 → sarif）再锁定；`test_r385_sarif_baseline.py` 8 测试（单元 new/unchanged、
+  无基线零字段、finding_key 单源、CLI 黄金、validator 红绿两态）；离线
+  `scripts/check_sarif_schema.py` 扩展校验 `baselineState` 枚举与
+  `automationDetails.id` 类型。
+- 版本 v67.34.162 → v67.34.163。
+
 ## [v67.34.162] - 2026-11-03
 
 ### Fixed（R384：P5-20 MCP 参数错误面 -32602 化 + fuzz 人话化）

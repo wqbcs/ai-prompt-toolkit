@@ -21,6 +21,8 @@ import sys
 from pathlib import Path
 
 _SARIF_LEVELS = {"none", "note", "warning", "error"}
+# SARIF 2.1.0 spec §3.27.24 baselineState 枚举
+_BASELINE_STATES = {"new", "unchanged", "updated", "absent"}
 
 
 def _fail(msg: str) -> int:
@@ -47,6 +49,10 @@ def validate_sarif(data: dict) -> int:
             return _fail(f"runs[{i}].tool.driver.name 缺失")
         if not driver.get("version"):
             return _fail(f"runs[{i}].tool.driver.version 缺失")
+        # R385-P2-07: baseline 增量语义字段(出现时校验形态)
+        automation = run.get("automationDetails")
+        if automation is not None and not isinstance(automation.get("id"), str):
+            return _fail(f"runs[{i}].automationDetails.id 非法: {automation!r}")
 
         for j, result in enumerate(run.get("results", [])):
             if not result.get("ruleId"):
@@ -57,6 +63,9 @@ def validate_sarif(data: dict) -> int:
             msg = result.get("message", {}).get("text")
             if not isinstance(msg, str) or not msg:
                 return _fail(f"runs[{i}].results[{j}].message.text 缺失")
+            baseline_state = result.get("baselineState")
+            if baseline_state is not None and baseline_state not in _BASELINE_STATES:
+                return _fail(f"runs[{i}].results[{j}].baselineState 非法: {baseline_state!r}")
             # locations 存在时结构必须完整
             for k, loc in enumerate(result.get("locations", [])):
                 phys = loc.get("physicalLocation", {})

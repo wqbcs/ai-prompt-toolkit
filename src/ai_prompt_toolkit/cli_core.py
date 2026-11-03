@@ -40,7 +40,22 @@ def _generate_sarif(
     results: list[Any],
     target: str,
     path_map: dict[str, str] | None = None,
+    *,
+    baseline_new_keys: set[str] | None = None,
+    baseline_id: str = "",
 ) -> dict[str, Any]:
+    """生成 SARIF 2.1.0。
+
+    R385-P2-07 baseline 增量语义(最小面):
+    - ``baseline_new_keys`` 非 None → 每条 result 写 SARIF 标准 ``baselineState``
+      (``new`` = 基线外新增; ``unchanged`` = 基线内已有)。键与增量门禁/基线对比
+      共用 ``linter.baseline.finding_key``, 不另拼串(单一尺子)。
+    - ``baseline_id`` 非空 → run 写 ``automationDetails.id``。SARIF 2.1.0 无
+      "automatedBaselineId" 字段(板行旧名勘误); 标准载体是 run.automationDetails.id,
+      GitHub Code Scanning 用它给同工具多 run 归类, 我方单 run 用固定类别 id。
+    - 未启用基线时两字段都不出现(默认输出与 R382 黄金快照逐字节一致)。
+    """
+    from ai_prompt_toolkit.linter.baseline import finding_key
     from ai_prompt_toolkit.linter.rules import get_rule
     from ai_prompt_toolkit.sarif_report import REPO_URL, _build_agent_prompt
     from ai_prompt_toolkit.types import parse_location
@@ -113,7 +128,15 @@ def _generate_sarif(
             }
             if _agent_prompt:
                 _result_entry["properties"] = {"prompt-cli/agentPrompt": _agent_prompt}
+            if baseline_new_keys is not None:
+                _result_entry["baselineState"] = (
+                    "new"
+                    if finding_key({"rule_id": f.rule_id, "description": f.description}) in baseline_new_keys
+                    else "unchanged"
+                )
             sarif["runs"][0]["results"].append(_result_entry)
+    if baseline_id:
+        sarif["runs"][0]["automationDetails"] = {"id": baseline_id}
     return sarif
 
 

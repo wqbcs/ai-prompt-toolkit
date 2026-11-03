@@ -92,7 +92,13 @@ class BaselineDiff:
         }
 
 
-def _finding_key(f: dict[str, Any]) -> str:
+def finding_key(f: dict[str, Any]) -> str:
+    """基线匹配键 — 增量门禁/基线对比/SARIF baselineState 共用单一真源。
+
+    R385-P2-07: 原私有 `_finding_key` 升级为公开函数; SARIF 生成器需要同一
+    键判定 new/unchanged, 若各自拼串=两套尺子(基线放行但 SARIF 标 new 的
+    漂移风险)。
+    """
     return f"{f.get('rule_id', '')}:{f.get('description', '')}"
 
 
@@ -174,10 +180,10 @@ def verify_baseline(path: str | Path) -> dict[str, Any]:
 
 
 def compare_baseline(current_findings: list[dict[str, Any]], baseline: BaselineSnapshot) -> BaselineDiff:
-    baseline_keys = {_finding_key(f) for f in baseline.findings}
-    current_keys = {_finding_key(f) for f in current_findings}
-    baseline_map = {_finding_key(f): f for f in baseline.findings}
-    current_map = {_finding_key(f): f for f in current_findings}
+    baseline_keys = {finding_key(f) for f in baseline.findings}
+    current_keys = {finding_key(f) for f in current_findings}
+    baseline_map = {finding_key(f): f for f in baseline.findings}
+    current_map = {finding_key(f): f for f in current_findings}
     new_keys = current_keys - baseline_keys
     fixed_keys = baseline_keys - current_keys
     unchanged_keys = baseline_keys & current_keys

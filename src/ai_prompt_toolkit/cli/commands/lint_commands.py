@@ -951,7 +951,7 @@ def lint(
                     err=True,
                 )
     if baseline_path:
-        from ai_prompt_toolkit.linter.baseline import compare_baseline, load_baseline, save_baseline
+        from ai_prompt_toolkit.linter.baseline import compare_baseline, finding_key, load_baseline, save_baseline
 
         all_findings_for_baseline = []
         for lint_res in all_results:
@@ -987,6 +987,10 @@ def lint(
                 baseline = None
             if baseline is not None:
                 diff = compare_baseline(all_findings_for_baseline, baseline)
+                # R385-P2-07: SARIF 输出面消费同一 diff(新增集 → baselineState);
+                # baseline_id 用固定类别(单 run, GitHub 按 id 归类同工具多 run)。
+                _view.baseline_new_keys = {finding_key(f) for f in diff.new_findings}
+                _view.baseline_id = "prompt-cli/lint"
                 click.echo("\n── 基线对比 ──")
                 click.echo(
                     f"  基线: {baseline.total_findings} (score={baseline.score:.1f}) | 当前: {diff.current_total} | Δ={diff.delta:+d}"
@@ -1127,7 +1131,7 @@ def lint(
         if not baseline_path:
             click.echo("错误: --incremental 需配合 --baseline <path>(基线文件)使用", err=True)
             sys.exit(2)
-        from ai_prompt_toolkit.linter.baseline import compare_baseline, load_baseline
+        from ai_prompt_toolkit.linter.baseline import compare_baseline, finding_key, load_baseline
 
         _bp = Path(baseline_path)
         if baseline_from_ref:
@@ -1160,7 +1164,7 @@ def lint(
                     }
                 )
         _diff = compare_baseline(_all_f, _base)
-        _incremental_new_keys = {f"{f['rule_id']}:{f['description']}" for f in _diff.new_findings}
+        _incremental_new_keys = {finding_key(f) for f in _diff.new_findings}
         click.echo(
             f"── 增量门禁 ──\n"
             f"  基线: {_base.total_findings} | 当前: {_diff.current_total} | "
