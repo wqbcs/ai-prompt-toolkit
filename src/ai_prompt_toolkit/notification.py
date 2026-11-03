@@ -184,6 +184,11 @@ def _post_json(url: str, payload: dict[str, Any], headers: dict[str, str] | None
     if headers:
         req_headers.update(headers)
 
+    # P5-19: B310 scheme 白名单 — webhook 只允许 http(s), 堵 file:// 等本地读取面
+    if urllib.parse.urlsplit(url).scheme.lower() not in ("http", "https"):
+        logger.warning("Notification URL scheme not allowed: %s", url[:30])
+        return False
+
     req = urllib.request.Request(url, data=data, headers=req_headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:

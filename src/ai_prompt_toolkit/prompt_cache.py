@@ -241,8 +241,13 @@ class LTSLogger:
             return 0
         if self._endpoint:
             try:
+                import urllib.parse
                 import urllib.request
 
+                # P5-19: B310 scheme 白名单 — LTS 端只允许 http(s)
+                if urllib.parse.urlsplit(self._endpoint).scheme.lower() not in ("http", "https"):
+                    logger.debug("LTS log endpoint scheme not allowed; skip flush")
+                    return 0
                 payload = json.dumps(
                     {
                         "logs": [e.to_dict() for e in entries],

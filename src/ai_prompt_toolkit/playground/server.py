@@ -220,7 +220,7 @@ async def api_evaluate(body: dict[str, Any]) -> dict[str, Any]:
     from ai_prompt_toolkit.evaluator import evaluate_template
 
     template = body.get("template", "")
-    _template_type = body.get("template_type", "prompt")  # 预留: 模板类型路由
+    # 预留: template_type 模板类型路由
     dimensions = body.get("dimensions", [])
     try:
         result = evaluate_template("playground", template, dimensions=dimensions or None)

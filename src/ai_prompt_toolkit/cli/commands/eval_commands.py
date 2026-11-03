@@ -1320,7 +1320,7 @@ def gepa_optimize_cmd(
         train_path = resolve_path(trainset)
         train_data = _json.loads(read_prompt_text(train_path))
 
-    reflection_lm = None
+    reflection_lm: Any = None
     if reflection_model and not dry_run:
         try:
             # R196记账: providers包无get_provider; BaseProvider也无.call方法 —
@@ -1330,8 +1330,10 @@ def gepa_optimize_cmd(
             provider = get_provider(reflection_model)
             if provider:
 
-                def reflection_lm(prompt: str) -> str:
+                def _reflection_lm(prompt: str) -> str:
                     return str(provider.call(prompt, model=reflection_model).get("text", ""))
+
+                reflection_lm = _reflection_lm
         except Exception:
             click.echo(f"警告: 无法加载反射模型 '{reflection_model}', 将使用启发式提议", err=True)
 

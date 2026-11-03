@@ -422,7 +422,7 @@ class FlowExecutor:
             }
 
         elif node.node_type == NodeType.CONDITION:
-            _condition = node.config.get("expression", "")  # 表达式求值未实现, 当前语义为阈值比较
+            # 表达式求值未实现, 当前语义为阈值比较
             value = inputs.get("value", inputs.get("score", 0))
             if isinstance(value, (int, float)):
                 threshold = node.config.get("threshold", 0)
@@ -644,7 +644,7 @@ class InteractiveFlowExecutor:
             results = detector.detect(str(text), template_id=node.name)
             return {"injection_count": len(results) if isinstance(results, list) else 0}
         elif node.node_type == NodeType.CONDITION:
-            _condition = node.config.get("expression", "")  # 表达式求值未实现, 当前语义为阈值比较
+            # 表达式求值未实现, 当前语义为阈值比较
             value = inputs.get("value", inputs.get("score", 0))
             if isinstance(value, (int, float)):
                 threshold = node.config.get("threshold", 0)

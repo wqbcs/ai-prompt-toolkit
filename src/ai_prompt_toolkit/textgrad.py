@@ -249,7 +249,7 @@ class TGDOptimizer:
         return result
 
     def _apply_momentum(self, current: TextualGradient, previous: TextualGradient) -> TextualGradient:
-        _m = self.config.momentum  # 动量机制预留, 当前未接入
+        # 动量机制预留, 当前未接入
         return TextualGradient(
             criticism=current.criticism,
             suggestion=(

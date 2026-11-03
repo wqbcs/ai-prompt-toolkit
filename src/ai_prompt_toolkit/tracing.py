@@ -414,9 +414,15 @@ class HuaweiAOMExporter:
 
         try:
             import urllib.error
+            import urllib.parse
             import urllib.request
 
             url = f"{self.config.endpoint}/v1/{self.config.project_id}/traces"
+            # P5-19: B310 scheme 白名单 — 导出端只允许 http(s)
+            if urllib.parse.urlsplit(url).scheme.lower() not in ("http", "https"):
+                result["status"] = "export_failed"
+                result["error"] = "unsupported endpoint scheme (http/https only)"
+                return result
             req = urllib.request.Request(
                 url,
                 data=payload.encode("utf-8"),

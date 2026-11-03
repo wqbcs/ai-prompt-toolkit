@@ -577,7 +577,6 @@ def friendly_fix_suggestion(rule_id: str, description: str) -> str:
 def print_rich_findings(results: list[Any], console: Any = None) -> None:
     try:
         from rich.console import Console as _Console
-        from rich.panel import Panel as _Panel  # noqa: F401 — 可用性探测
         from rich.text import Text as _Text
     except ImportError:
         for result in results:

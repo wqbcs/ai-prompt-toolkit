@@ -2,6 +2,24 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.161] - 2026-11-03
+
+### Fixed（R383：P5-19 深测残留卫生面 — pyflakes 真发现清零 + B310 scheme 白名单）
+
+- **B310×3 安全加固**：`notification._post_json`、`prompt_cache.LTSLogger.flush`、
+  `tracing.HuaweiAOMExporter.export_trace` 三处 `urllib.request.urlopen` 补
+  **http(s) scheme 白名单**——配置/环境注入的 `file://` 或自定义 scheme 不再触发
+  本地读取，统一安全失败（返回可诊断结果 + 不发请求）。
+- **pyflakes 真发现清零**（排除包级 `__init__` 公开 API 重导出与两处带 `# noqa`
+  的 httpx 可用性探测）：`flow_dag` 两处未用 `_condition`、`textgrad` 未用 `_m`、
+  `playground/server` 未用 `_template_type` 注释/删除死赋值；`eval_commands` 反射
+  模型闭包重定义改显式 `_reflection_lm` + 赋值；`benchmarks/__init__` 删除 3 个
+  未用编译器导入；`onboarding/__init__` 删除未用 `sys`/`yaml`；`cli_helpers`
+  删除未用 rich `Panel` 探测导入。
+- 新增 `tests/test_r383_p519_scheme_guard.py` 4 测试（file:// 拒绝 + https 放行 +
+  三处端不发请求）；`tests/test_tracing.py` 21 项回归全绿。
+- 版本 v67.34.160 → v67.34.161。
+
 ## [v67.34.160] - 2026-11-03
 
 ### Changed（R382：P4-05 输出适配器接口, 4 路渲染收口）
