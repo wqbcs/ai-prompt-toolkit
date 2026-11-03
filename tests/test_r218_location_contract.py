@@ -240,20 +240,21 @@ def test_sarif_file_level_no_region():
 def test_three_ends_same_contract_function():
     """三端消费同一契约函数(parse_location) — 防未来再次分叉硬编码。
 
-    断言源码级: LSP/SARIF 均 import parse_location; CLI 走同一函数;
+    断言源码级: LSP/SARIF 均 import parse_location; CLI 位置渲染在 R382 迁入
+    OutputAdapter(`output_adapters.CliTextAdapter`)后仍走同一函数;
     编辑器端 parseLocation 语义对齐(由本文件契约单测 + tsc 编译共同守护)。
     """
     import pathlib
 
-    import ai_prompt_toolkit.cli.commands.lint_commands as cli_mod
     import ai_prompt_toolkit.linter.lsp_server as lsp_mod
+    import ai_prompt_toolkit.output_adapters as adapter_mod
     import ai_prompt_toolkit.sarif_report as sarif_mod
     from ai_prompt_toolkit.types import parse_location
 
-    # LSP 与 SARIF 源码引用契约函数(非各自硬编码解析)
+    # LSP / SARIF / CLI 适配器源码引用契约函数(非各自硬编码解析)
     lsp_src = pathlib.Path(lsp_mod.__file__).read_text(encoding="utf-8")
     sarif_src = pathlib.Path(sarif_mod.__file__).read_text(encoding="utf-8")
-    cli_src = pathlib.Path(cli_mod.__file__).read_text(encoding="utf-8")
+    cli_src = pathlib.Path(adapter_mod.__file__).read_text(encoding="utf-8")
     assert "parse_location" in lsp_src
     assert "parse_location" in sarif_src
     assert "parse_location" in cli_src

@@ -18,6 +18,10 @@
   TypeErr 兜底 / required 表来自 schema / fuzz 无 Traceback rc=2）；MCP 相关
   235 项回归全绿。
 - 版本 v67.34.161 → v67.34.162。
+- **R382 补漏（全量 pytest 抓出）**：L218 `test_three_ends_same_contract_function`
+  的 CLI 端断言原指向 `lint_commands` 源码；R382 把位置渲染迁入
+  `output_adapters.CliTextAdapter` 后断言改指适配器源码（契约仍是同一
+  `parse_location`，三端未分叉）。
 
 ## [v67.34.161] - 2026-11-03
 
