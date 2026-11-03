@@ -2,6 +2,17 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.157] - 2026-11-03
+
+### Docs（R379：配置优先级一表, 板行 P5-18 / 19 清单 U-03）
+
+- `docs/adoption.md` 新增「配置优先级（高 → 低）」：通用配置（`PromptCliConfig`：
+  `PROMPT_CLI_*` > 项目 `.prompt-cli.*` > 用户全局 > 默认）与 lint 规则配置
+  （`--config` 只读该文件 > 项目 `promptlint.toml`/`pyproject [tool.promptlint]` > 旧 rc >
+  默认）分列成表，事实全部取自 `config.py::load_config` 与 `lint_commands` 的解析分支。
+- 明确三条易混淆约定：`--ignore-file` 只管文件发现、两套配置互不覆盖、解析结果确定性。
+- 纯文档 / 零命令面 / 零行为改动（无代码 diff）；版本 v67.34.156 → v67.34.157。
+
 ## [v67.34.156] - 2026-11-03
 
 ### Fixed（R378：`--color-theme` 死选项诚实接线 + NO_COLOR 语义, 板行 P5-17/19 清单 U-02）

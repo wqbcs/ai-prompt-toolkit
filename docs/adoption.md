@@ -267,6 +267,25 @@ ID 或通配符）。`unknown_rule` 不立即红：规则 ID 打错=该豁免没
 - 特定模型/行业的条件编译模板：`prompt-cli compile -s tpl.md -c context.json`
 - 华为云/等保合规场景追加：`prompt-cli compliance -t ./prompts --format sarif`
 
+## 配置优先级（高 → 低）
+
+命令行参数永远压过任何文件/环境配置；没有 CLI 开关覆盖的项目配置不会被环境变量悄悄改写。
+
+| 层级 | 通用配置（`PromptCliConfig`，编辑器/服务面） | lint 规则配置（`lint` 命令） |
+|------|------|------|
+| 1. 命令行参数 | — | `--config` 显式路径（**只读该文件**，不再自动发现）· `--rules` / `--ignore-rules` 与文件内 include/exclude 叠加 |
+| 2. 环境变量 | `PROMPT_CLI_*`（前缀映射，如 `PROMPT_CLI_LINT_ON_SAVE`） | `PROMPT_TOOLKIT_THEME`（仅进度条主题，CLI 显式值优先） |
+| 3. 项目配置（向上查找） | `.prompt-cli.toml` / `.prompt-cli.yaml` / `.prompt-cli.yml` | `promptlint.toml` 或 `pyproject.toml` 的 `[tool.promptlint]` |
+| 4. 旧版 rc（仅当前目录） | — | `.lint-rc.yml` / `.lint-rc.yaml` / `.prompt-toolkit.yml` / `.prompt-toolkit.yaml`（仅当第 3 层未命中） |
+| 5. 用户全局 | `~/.config/prompt-cli/config.toml` | — |
+| 6. 代码默认值 | `config.py::_DEFAULTS` | `linter/lint_config.py` 内置默认 |
+
+补充约定：
+
+- **文件发现面**：`--ignore-file`（默认 `.promptignore`）只影响"扫哪些文件"，不参与规则开关。
+- **两套配置相互独立**：通用配置（第 1 列）与 lint 规则配置（第 2 列）不交叉覆盖——改 `.prompt-cli.toml` 不会改变 lint 的 rule include/exclude，反之亦然。
+- **确定性**：同一文件树 + 同一组参数，解析结果逐字节一致（无随机源、无网络、无 LLM）。
+
 ## 颜色与 NO_COLOR（本地人类面）
 
 - lint 人类面唯一的 ANSI 出口是 rich 进度条；`--color-theme default|monokai|solarized|nord|dracula`
