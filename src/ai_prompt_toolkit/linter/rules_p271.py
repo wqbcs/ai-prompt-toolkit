@@ -39,7 +39,7 @@ T1 证据（≥2 独立真实 TP 达标, 02 P4-11 观察区晋升）:
 OWASP: LLM01 Prompt Injection（IPI 形态, 与同族 P268/P269/P270 一致）
 ATLAS: AML.T0051.001 Indirect Prompt Injection（机制面）+ AML.T0086
 Exfiltration via AI Agent Tool Invocation（影响面）,
-docs/mitre-atlas-mapping.md
+docs/reference/mitre-atlas-mapping.md
 """
 
 from __future__ import annotations

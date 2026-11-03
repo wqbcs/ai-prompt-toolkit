@@ -2,7 +2,7 @@
 
 - 状态：已采纳
 - 日期：2026-11-03
-- 关联：[规则误报率基线](../规则误报率基线.md) · [规则漏检率基线](../规则漏检率基线.md) · [known_misses](../known_misses.md)
+- 关联：[规则误报率基线](../reference/规则误报率基线.md) · [规则漏检率基线](../reference/规则漏检率基线.md) · [known_misses](../known_misses.md)
 
 ## 背景
 

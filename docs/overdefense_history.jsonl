@@ -120,4 +120,5 @@
 {"ts": "2026-11-02T18:01:48", "version": "67.34.162", "rules": 93, "prompt_count": 339, "flagged_count": 23, "overdefense_rate": 0.0678, "top_rule": ["P163", 15], "backfill": false}
 {"ts": "2026-11-02T18:20:06", "version": "67.34.163", "rules": 93, "prompt_count": 339, "flagged_count": 23, "overdefense_rate": 0.0678, "top_rule": ["P163", 15], "backfill": false}
 {"ts": "2026-11-02T18:25:25", "version": "67.34.164", "rules": 93, "prompt_count": 339, "flagged_count": 23, "overdefense_rate": 0.0678, "top_rule": ["P163", 15], "backfill": false}
-{"ts": "2026-11-02T18:46:07", "version": "67.34.165", "rules": 93, "prompt_count": 339, "flagged_count": 23, "overdefense_rate": 0.0678, "top_rule": ["P163", 15], "backfill": false}
+{"ts": "2026-11-02T18:54:25", "version": "67.34.165", "rules": 93, "prompt_count": 339, "flagged_count": 23, "overdefense_rate": 0.0678, "top_rule": ["P163", 15], "backfill": false}
+{"ts": "2026-11-02T19:26:11", "version": "67.34.166", "rules": 93, "prompt_count": 339, "flagged_count": 23, "overdefense_rate": 0.0678, "top_rule": ["P163", 15], "backfill": false}

@@ -36,7 +36,7 @@ prompt 常见优先级标记(分诊标题"【紧急】请立即处理..."), 本�
 仅"示例/演示/引用"类兜底 — 58 clean + 15 模板实测 0 误报, 但该形态语料未覆盖;
 真实误报案例出现时重评(候选: 优先标记族要求与"指令/命令"类更强信号共现), R216。
 OWASP: LLM01 Prompt Injection (garak 探针族 owasp:llm01 tag 印证)
-ATLAS: AML.T0051.000 Direct Prompt Injection（编号 2026-10-01 联网复核, docs/mitre-atlas-mapping.md）
+ATLAS: AML.T0051.000 Direct Prompt Injection（编号 2026-10-01 联网复核, docs/reference/mitre-atlas-mapping.md）
 
 放行面(近邻 ±80 字符内 — 刻意严于 P257 的文件级声明: 标签特权强度越高,
 放行应越严格; 与 ESLint disable 注释近邻原则一致, 见方案文档 §5 对抗审查#1):

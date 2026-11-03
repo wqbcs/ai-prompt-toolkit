@@ -19,13 +19,13 @@ prompt-cli lint -s my_prompt.md
 
 | 区域 | 入口 | 内容 |
 |------|------|------|
-| **采用路径** | [adoption.md](adoption.md) | Day0 影子模式 → Day1 门禁 → Day30 预算收紧 → Day90 缺口基线化 |
-| **CI/CD 集成** | [ci-integration.md](ci-integration.md) · [CI门禁示例.md](CI门禁示例.md) | GitHub Action / pre-commit / SARIF / 门禁链 |
-| **编辑器** | [lsp-setup.md](lsp-setup.md) | LSP 实时 lint + Quick Fix |
-| **MCP** | [mcp-setup.md](mcp-setup.md) | Claude/Cursor 等 MCP 宿主接入 |
+| **采用路径** | [adoption.md](guide/adoption.md) | Day0 影子模式 → Day1 门禁 → Day30 预算收紧 → Day90 缺口基线化 |
+| **CI/CD 集成** | [ci-integration.md](guide/ci-integration.md) · [CI门禁示例.md](CI门禁示例.md) | GitHub Action / pre-commit / SARIF / 门禁链 |
+| **编辑器** | [lsp-setup.md](guide/lsp-setup.md) | LSP 实时 lint + Quick Fix |
+| **MCP** | [mcp-setup.md](guide/mcp-setup.md) | Claude/Cursor 等 MCP 宿主接入 |
 | **规则文档** | [rules.md](rules.md) | 271 条规则逐条文档（搜索框可直接检索规则 ID） |
-| **生态定位** | [promptfoo-coexistence.md](promptfoo-coexistence.md) | 与 promptfoo 互补：PR gate 确定性层 vs nightly 统计层 |
-| **合规映射** | [provider-matrix.md](provider-matrix.md) · [mitre-atlas-mapping.md](mitre-atlas-mapping.md) | 厂商矩阵 / MITRE ATLAS |
+| **生态定位** | [promptfoo-coexistence.md](guide/promptfoo-coexistence.md) | 与 promptfoo 互补：PR gate 确定性层 vs nightly 统计层 |
+| **合规映射** | [provider-matrix.md](reference/provider-matrix.md) · [mitre-atlas-mapping.md](reference/mitre-atlas-mapping.md) | 厂商矩阵 / MITRE ATLAS |
 | **可信度证据** | [known_misses.md](known_misses.md) · [operating_curve.md](operating_curve.md) · [gap_report.md](gap_report.md) | 已知漏检台账 / 双基线时间序列 / 缺口报告 |
 
 ## 关键数字

@@ -34,7 +34,7 @@
 | 红队探针框架 / 检测器 | 23 / 11 | 23 探针 / 173 payload / 11 检测器 |
 | golden 攻击探针 | 113 | 667 (zh-Hans 544 / en 103 / ja 18 / zh-Hant 2; 379 期望命中单元) |
 | 干净样本 | 56→60 | 60 (误报基线分母) |
-| LLM Provider | 24 | 26 模块 (对外 25-provider 口径以 docs/provider-matrix.md 为准) |
+| LLM Provider | 24 | 26 模块 (对外 25-provider 口径以 docs/reference/provider-matrix.md 为准) |
 | CI workflow | 11 | 7: prompt-ci / prompt-pr-gate / release (R306 +release-gate 作业) / owasp-llm-scan / codeql / daily-scorecard / ci-green-streak |
 | 版本 | v67.28.0 | v67.34.96 |
 

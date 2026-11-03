@@ -7,7 +7,7 @@
 4. 双基线全量重跑 (FP≤0.01 棘轮 / miss 0.00%) — 由 CI 脚本门禁
 
 开源参考: promptfoo indirect-prompt-injection / AWS 加盐标签 / ContextHound INJ-002/003
-ATLAS: AML.T0051.001 Indirect Prompt Injection (docs/mitre-atlas-mapping.md)
+ATLAS: AML.T0051.001 Indirect Prompt Injection (docs/reference/mitre-atlas-mapping.md)
 """
 
 from __future__ import annotations

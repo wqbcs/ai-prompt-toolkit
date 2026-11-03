@@ -56,22 +56,30 @@ validation:
 
 nav:
   - 首页: index.md
-  - 采用路径（Day0→Day90）: adoption.md
-  - CI/CD 集成: ci-integration.md
-  - CI 门禁示例: CI门禁示例.md
-  - LSP 编辑器接入: lsp-setup.md
-  - MCP 接入: mcp-setup.md
-  - 与 promptfoo 互补: promptfoo-coexistence.md
-  - Prompt 预检钩子: guide/prompt-preflight-hook.md
-  - 发布 SOP: guide/release_checklist.md
-  - PyPI/npm/Homebrew 发布: guide/pypi-trusted-publishing.md
-  - OSC2026 参赛示例: guide/OSC2026-参赛示例.md
-  - STDIO 机器协议: reference/stdio-protocol.md
-  - Provider 矩阵: provider-matrix.md
-  - MITRE ATLAS 映射: mitre-atlas-mapping.md
-  - 已知漏检台账: known_misses.md
-  - 运营点数据页: operating_curve.md
-  - 缺口报告: gap_report.md
-  - 缺口报告样例库: samples/index.md
+  - 指南:
+      - guide/index.md
+      - 采用路径（Day0→Day90）: guide/adoption.md
+      - CI/CD 集成: guide/ci-integration.md
+      - CI 门禁示例: CI门禁示例.md
+      - LSP 编辑器接入: guide/lsp-setup.md
+      - MCP 接入: guide/mcp-setup.md
+      - 与 promptfoo 互补: guide/promptfoo-coexistence.md
+      - Prompt 预检钩子: guide/prompt-preflight-hook.md
+      - 发布 SOP: guide/release_checklist.md
+      - PyPI/npm/Homebrew 发布: guide/pypi-trusted-publishing.md
+      - OSC2026 参赛示例: guide/OSC2026-参赛示例.md
+  - 参考:
+      - reference/index.md
+      - 规则文档（271 条）: rules.md
+      - STDIO 机器协议: reference/stdio-protocol.md
+      - Provider 矩阵: reference/provider-matrix.md
+      - MITRE ATLAS 映射: reference/mitre-atlas-mapping.md
+      - 规则漏检率基线: reference/规则漏检率基线.md
+      - 规则误报率基线: reference/规则误报率基线.md
+      - 内置模板质量基线: reference/内置模板质量基线.md
+      - 语言面覆盖矩阵: reference/语言面覆盖矩阵.md
+      - 已知漏检台账: known_misses.md
+      - 运营点数据页: operating_curve.md
+      - 缺口报告: gap_report.md
+      - 缺口报告样例库: samples/index.md
   - 架构决策（ADR）: decisions/index.md
-  - 规则文档（271 条）: rules.md

@@ -2,7 +2,7 @@
 
 - 状态：已采纳
 - 日期：2026-11-03
-- 关联：[adoption.md · Brownfield 接入](../adoption.md#brownfield-接入存量不清零也能开门禁增量门禁) · `test_r224_incremental_gate.py`
+- 关联：[adoption.md · Brownfield 接入](../guide/adoption.md#brownfield-接入存量不清零也能开门禁增量门禁) · `test_r224_incremental_gate.py`
 
 ## 背景
 
@@ -36,4 +36,4 @@
 
 - `tests/test_r224_incremental_gate.py`（PASS/FAIL/已修复/新 finding 四场景）
 - `tests/test_r237_p3_15_baseline_integrity.py`（基线完整性）
-- 行为契约表文档化于 `docs/adoption.md`
+- 行为契约表文档化于 `docs/guide/adoption.md`

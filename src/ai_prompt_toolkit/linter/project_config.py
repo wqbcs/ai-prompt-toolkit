@@ -252,7 +252,7 @@ def load_project_config(path: Path | None) -> LintConfig:
 DEFAULT_PROMPTLINT_TOML: str = """\
 # promptlint.toml — ai-prompt-toolkit 项目级 lint 配置
 # 发现: 从 cwd 向上查找(就近优先, git 根锚定); 兼容 pyproject.toml [tool.promptlint]
-# 采用路径: docs/adoption.md   规则语义 / 修复指引: prompt-cli explain Pxxx
+# 采用路径: docs/guide/adoption.md   规则语义 / 修复指引: prompt-cli explain Pxxx
 # 变更纪律: 放宽 fail_on / 增 waiver / 降 gap 阈值 = 显式 PR + 理由(棘轮只收紧)
 
 # 门禁级别: critical / high / medium (默认 high; CLI --fail-on 优先)

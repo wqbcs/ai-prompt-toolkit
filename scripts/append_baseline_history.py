@@ -1,6 +1,6 @@
 """R230-P2-04: 双基线时间序列数据基础设施
 
-误报率 6.03%→0.91% 的收紧史此前只存在于文档叙述（docs/规则误报率基线.md
+误报率 6.03%→0.91% 的收紧史此前只存在于文档叙述（docs/reference/规则误报率基线.md
 表格），没有机器可查的时间序列。本脚本把每轮收口的双基线数字追加进
 docs/baseline_history.jsonl —— precision 时间序列是获客渠道（08 发现 1：
 社区在自建误报基准，prompt-guard 把"benchmark in CI"当卖点）。
@@ -89,7 +89,7 @@ def measure() -> dict:
 
 
 def backfill_rows() -> list[dict]:
-    """从 docs/规则误报率基线.md 与 规则漏检率基线.md 总览表反推的历史点。
+    """从 docs/reference/规则误报率基线.md 与 规则漏检率基线.md 总览表反推的历史点。
 
     口径注意（写进每行 note）：
     - R210 前为 32 样本口径，R210 后 56，R221 后 60 —— 分母变化处不可直接对比

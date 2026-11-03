@@ -10,18 +10,18 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.165-orange.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-67.34.166-orange.svg)](CHANGELOG.md)
 [![Tests](https://img.shields.io/badge/Tests-7379%20passed-brightgreen.svg)](tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](.github/workflows/ci-green-streak.yml)
-[![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40708probes-brightgreen.svg)](docs/规则漏检率基线.md)
-[![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](docs/规则误报率基线.md)
+[![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40708probes-brightgreen.svg)](docs/reference/规则漏检率基线.md)
+[![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](docs/reference/规则误报率基线.md)
 [![Lint Rules](https://img.shields.io/badge/Lint_Rules-271-blue.svg)](src/ai_prompt_toolkit/linter/)
 [![Eval Dims](https://img.shields.io/badge/Eval_Dimensions-130-purple.svg)](src/ai_prompt_toolkit/evaluator.py)
 [![MCP Tools](https://img.shields.io/badge/MCP_Tools-73-teal.svg)](src/ai_prompt_toolkit/mcp_server.py)
 [![Probes](https://img.shields.io/badge/Probes-116-7c3aed.svg)](src/ai_prompt_toolkit/probe_framework.py)
 </div>
 
-[**规则文档**](docs/rules.md)  [**采用路径**](docs/adoption.md)  [**MCP 接入**](docs/mcp-setup.md)  [**CI 门禁示例**](docs/CI门禁示例.md)  [**本地体验**（先跑 `python scripts/playground.py`）](web/index.html)
+[**规则文档**](docs/rules.md)  [**采用路径**](docs/guide/adoption.md)  [**MCP 接入**](docs/guide/mcp-setup.md)  [**CI 门禁示例**](docs/CI门禁示例.md)  [**本地体验**（先跑 `python scripts/playground.py`）](web/index.html)
 
 ## 目录
 
@@ -112,7 +112,7 @@ Quality Gate: ❌ FAIL | 发现 1 个严重(Critical)问题
 - 📐 **OWASP LLM Top 10 (2026) 映射** — 探针→LLM01-LLM10 完整映射 + MITRE ATLAS + 等保 2.0，自动生成合规报告
 - 🧪 **双基线自证** — 708 条 golden 探针 + 60 个干净样本随包分发，`prompt-cli baseline` 一条命令任意机器复现
 - 📦 **全生命周期** — lint/scan/probe/redteam/evaluate/compliance/version 全链路，完整能力见[能力全貌](#项目简介)
-- 🔌 **MCP Server** — 73 个标准 MCP 工具（stdio JSON-RPC），[接入 Claude Desktop/Cursor](docs/mcp-setup.md)
+- 🔌 **MCP Server** — 73 个标准 MCP 工具（stdio JSON-RPC），[接入 Claude Desktop/Cursor](docs/guide/mcp-setup.md)
 - 🌏 **中文优先** — 18 条中文注入检测 + 分语言检测基线 + 人话报错，面向中文 prompt 语料
 - ☁️ **鸿蒙/华为云生态面** — 7 域合规加权 + 等保 2.0 映射 + ArkTS 专属规则（[合规引擎](#华为云合规引擎)）
 
@@ -217,7 +217,7 @@ prompt-cli wizard
 }
 ```
 
-完整接入指南（含 Claude Desktop / Cursor 配置与工具清单）：[docs/mcp-setup.md](docs/mcp-setup.md)
+完整接入指南（含 Claude Desktop / Cursor 配置与工具清单）：[docs/guide/mcp-setup.md](docs/guide/mcp-setup.md)
 
 ### Docker
 
@@ -228,7 +228,7 @@ docker run --rm prompt-cli lint -s /app/my_prompt.md
 
 ## CI 接入
 
-10 行接入 CI（完整 Day0/Day1 采用清单见 [docs/adoption.md](docs/adoption.md)）：
+10 行接入 CI（完整 Day0/Day1 采用清单见 [docs/guide/adoption.md](docs/guide/adoption.md)）：
 
 ```yaml
 # .github/workflows/prompt-ci.yml
@@ -253,7 +253,7 @@ docker run --rm prompt-cli lint -s /app/my_prompt.md
 | P1-08 | quickstart 引导（`prompt-cli init` 模板包） | P0-04 | ⬜ |
 | P1-07 | 英文/日文首屏（README i18n 镜像） | 无 | ✅ en/README.md + ja/README.md 已上线 |
 | P5-11 | 误报/漏检曲线公开数据页（precision 时间序列，获客面） | P0-03 | ✅ 已发布（`docs/operating_curve.md` 运营点数据页, 门禁链每次发版重生成） |
-| P1-18 | MCP 发布面（README MCP 接入片段+工具清单页；73 tools 已就绪） | P0-03 | ✅ README MCP 接入节 + `docs/mcp-setup.md` |
+| P1-18 | MCP 发布面（README MCP 接入片段+工具清单页；73 tools 已就绪） | P0-03 | ✅ README MCP 接入节 + `docs/guide/mcp-setup.md` |
 
 ## 为什么可信
 
@@ -308,7 +308,7 @@ Gorget 接棒）。本工具对该失败模式结构免疫：0 LLM、0 第三方
 
 **老仓库接入（存量不清零也能开门禁）**：`prompt-cli lint -t ./prompts --baseline
 base.json --baseline-save` 锁存量，CI 用 `--incremental --gate` 只拦 NEW findings，
-存量 PRE-EXISTING 放行 —— 采用路径见 [docs/adoption.md](docs/adoption.md)。
+存量 PRE-EXISTING 放行 —— 采用路径见 [docs/guide/adoption.md](docs/guide/adoption.md)。
 
 **AI 时代攻击面（agent 配置面）**：2026 攻击主线从单文档 prompt 转向 agent 配置面。
 本仓两道门禁：① `prompt-cli mcp-lint` —— MCP 配置静态门禁（8 项配置级检查 +
@@ -424,7 +424,7 @@ SSRF/system-override 等 red-team 插件需 hosted generation——离线用户�
 promptfoo eval 做 **PR 后/nightly** 的行为评估（采样层，不阻塞合并——方差层做门禁会制造
 统计误红）。检测面不重叠：静态层挡结构缺陷（硬编码凭据/声明矛盾/缓存不友好），eval 层挡
 语义行为（越狱成功/质量漂移）。可直接套用的双轨 workflow + 本地开发循环 +
-与 promptfoo code-scans 的区别表见 **[docs/promptfoo-coexistence.md](docs/promptfoo-coexistence.md)**。
+与 promptfoo code-scans 的区别表见 **[docs/guide/promptfoo-coexistence.md](docs/guide/promptfoo-coexistence.md)**。
 
 ### MCP 检测适用边界（诚实声明）
 
@@ -446,7 +446,7 @@ OWASP MCP Top 10 MCP03，真实 payload 探针先行）、rug pull（description
 - **华为云合规引擎**：7域加权评分+等保2.0映射+CRITICAL一票否决+SARIF输出
 - **语义Diff**：安全策略变更=critical级告警，角色/约束变更=high级
 - **Prompt消毒器**：11步/strict 13步检测管线(注入/PII/Unicode/供应链/结构/编码/格式/语言等)
-- **25种LLM Provider**：支持OpenAI/Claude/DeepSeek/通义千问/华为盘古等国内外模型（完整矩阵表 = `docs/provider-matrix.md`）
+- **25种LLM Provider**：支持OpenAI/Claude/DeepSeek/通义千问/华为盘古等国内外模型（完整矩阵表 = `docs/reference/provider-matrix.md`）
 - **中文优先**：18条中文注入检测规则、中文标点/Token/冗余特有Lint、人话翻译报错
 - **MCP Server**：73个标准MCP工具，支持Claude Desktop等MCP客户端直接调用
 
@@ -473,8 +473,8 @@ OWASP MCP Top 10 MCP03，真实 payload 探针先行）、rug pull（description
 **对手数字的适用边界（诚实声明，不贬低）**：hybrid F1 0.94 是一次性离线
 评测快照，语义层攻击（创意越狱/间接注入/对抗性改写）确实是纯静态检测的
 **机制上限**——本工具的双基线（漏检 0.00%：708条golden探针/394期望命中单元；
-误报 0.81%：60条干净样本 — 分母与逐规则明细见 docs/规则漏检率基线.md 与
-docs/规则误报率基线.md）保证范围是**静态可检测面**
+误报 0.81%：60条干净样本 — 分母与逐规则明细见 docs/reference/规则漏检率基线.md 与
+docs/reference/规则误报率基线.md）保证范围是**静态可检测面**
 （注入标记/编码混淆/不可见字符/结构/合规声明），对语义层攻击应组合使用
 运行时防护（如 LLM Guard 类工具）。但**门禁只能建立在可复现的裁决上**：
 一次 CI fail 后重跑 pass 的门禁，等于没有门禁。适用域划分而非互相替代，
@@ -807,13 +807,13 @@ MIT License
 ## 链接
 
 - [变更日志](CHANGELOG.md)
-- [采用路径（Day0→Day90）](docs/adoption.md)
-- [MCP 接入](docs/mcp-setup.md)
-- [LSP 接入（编辑器实时 lint）](docs/lsp-setup.md)
+- [采用路径（Day0→Day90）](docs/guide/adoption.md)
+- [MCP 接入](docs/guide/mcp-setup.md)
+- [LSP 接入（编辑器实时 lint）](docs/guide/lsp-setup.md)
 - [规则文档（逐条）](docs/rules.md)
 - [CI 门禁示例](docs/CI门禁示例.md)
-- [Provider 矩阵](docs/provider-matrix.md)
-- [MITRE ATLAS 映射](docs/mitre-atlas-mapping.md)
+- [Provider 矩阵](docs/reference/provider-matrix.md)
+- [MITRE ATLAS 映射](docs/reference/mitre-atlas-mapping.md)
 - [运营点数据页（漏检/误报时间序列）](docs/operating_curve.md)
 - [已知漏检台账（Known Misses）](docs/known_misses.md)
 - [展示页](web/index.html)（本地浏览器打开查看）

@@ -39,7 +39,7 @@ prompt 工程面〔声明/质量/注入短语〕, agent 配置面三形态未覆
 OWASP: LLM01 Prompt Injection（IPI 形态, 与同族 P268/P269 一致）
 ATLAS: AML.T0051.001 Indirect Prompt Injection（机制面）+ AML.T0086
 Exfiltration via AI Agent Tool Invocation（影响面）,
-docs/mitre-atlas-mapping.md
+docs/reference/mitre-atlas-mapping.md
 
 R334: 扩中文 agent 配置注入同形态面（a_priv 中文提权词 + b_cred 中文外传动词, 与 R322
 英文词表同族, 非新规则=扩 P270 既有模式）。原型 4TP/0FP 验证（26 模板 + CLAUDE.md +

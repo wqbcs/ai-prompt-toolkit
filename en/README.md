@@ -11,18 +11,18 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.165-orange.svg)](../CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-67.34.166-orange.svg)](../CHANGELOG.md)
 [![Tests](https://img.shields.io/badge/Tests-7379%20passed-brightgreen.svg)](../tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](../.github/workflows/ci-green-streak.yml)
-[![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40708probes-brightgreen.svg)](../docs/规则漏检率基线.md)
-[![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](../docs/规则误报率基线.md)
+[![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40708probes-brightgreen.svg)](../docs/reference/规则漏检率基线.md)
+[![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](../docs/reference/规则误报率基线.md)
 [![Lint Rules](https://img.shields.io/badge/Lint_Rules-271-blue.svg)](../src/ai_prompt_toolkit/linter/)
 [![Eval Dims](https://img.shields.io/badge/Eval_Dimensions-130-purple.svg)](../src/ai_prompt_toolkit/evaluator.py)
 [![MCP Tools](https://img.shields.io/badge/MCP_Tools-73-teal.svg)](../src/ai_prompt_toolkit/mcp_server.py)
 [![Probes](https://img.shields.io/badge/Probes-116-7c3aed.svg)](../src/ai_prompt_toolkit/probe_framework.py)
 </div>
 
-[**Rules**](../docs/rules.md)  [**Adoption path**](../docs/adoption.md)  [**MCP setup**](../docs/mcp-setup.md)  [**CI examples**](../docs/CI门禁示例.md)  [**Local demo**](../web/index.html)
+[**Rules**](../docs/rules.md)  [**Adoption path**](../docs/guide/adoption.md)  [**MCP setup**](../docs/guide/mcp-setup.md)  [**CI examples**](../docs/CI门禁示例.md)  [**Local demo**](../web/index.html)
 
 ## Contents
 
@@ -126,7 +126,7 @@ static text surfaces, not actual defense effectiveness; existence can be gamed b
 **Brownfield onboarding (gate without zeroing existing debt)**:
 `prompt-cli lint -t ./prompts --baseline base.json --baseline-save` locks existing
 findings; CI uses `--incremental --gate` to block only NEW findings, letting
-pre-existing ones pass — adoption path in [docs/adoption.md](../docs/adoption.md).
+pre-existing ones pass — adoption path in [docs/guide/adoption.md](../docs/guide/adoption.md).
 
 **AI-era attack surface (agent config surface)**: the 2026 attack mainline has
 shifted from single-document prompts to the agent config surface. This repo has two
@@ -302,7 +302,7 @@ The detection surfaces don't overlap: the static layer blocks structural defects
 credentials / declaration contradictions / cache-unfriendly patterns); the eval layer blocks semantic
 behavior (jailbreak success / quality drift). A directly-applicable dual-track workflow + local dev
 loop + the difference vs promptfoo code-scans is in
-[docs/promptfoo-coexistence.md](../docs/promptfoo-coexistence.md).
+[docs/guide/promptfoo-coexistence.md](../docs/guide/promptfoo-coexistence.md).
 
 ### MCP detection boundary (honest scope)
 
@@ -325,7 +325,7 @@ don't claim to cover surfaces we can't.
 - **Huawei Cloud compliance engine** — 7-domain weighted scoring + MLPS 2.0 mapping + CRITICAL one-vote veto + SARIF output
 - **Semantic diff** — security-policy change = critical alert; role/constraint change = high
 - **Prompt sanitizer** — 11-step / strict 13-step pipeline (injection / PII / Unicode / supply-chain / structure / encoding / format / language)
-- **25 LLM providers** — OpenAI / Claude / DeepSeek / Qwen / Huawei Pangu and other domestic + international models (full matrix: `docs/provider-matrix.md`)
+- **25 LLM providers** — OpenAI / Claude / DeepSeek / Qwen / Huawei Pangu and other domestic + international models (full matrix: `docs/reference/provider-matrix.md`)
 - **Chinese-first** — 18 Chinese injection-detection rules, Chinese-specific punctuation/token/redundancy lint, plain-language error translation
 - **MCP Server** — 73 standard MCP tools, callable directly from MCP clients such as Claude Desktop
 
@@ -354,7 +354,7 @@ offline eval snapshot. Semantic-layer attacks (creative jailbreaks / indirect in
 rewrites) really are the **mechanism ceiling** of pure static detection. What this tool's dual-baseline
 guarantees is the **statically-detectable surface** — miss 0.00% (708 golden probes / 394 expected-hit
 units) and FP 0.81% (60 clean samples); denominators and per-rule detail in
-`docs/规则漏检率基线.md` and `docs/规则误报率基线.md`.
+`docs/reference/规则漏检率基线.md` and `docs/reference/规则误报率基线.md`.
 
 ## Features
 
@@ -363,7 +363,7 @@ units) and FP 0.81% (60 clean samples); denominators and per-rule detail in
 - 📐 **OWASP LLM Top 10 (2026) mapping** — full probe→LLM01–LLM10 mapping + MITRE ATLAS + MLPS 2.0, auto-generated compliance reports
 - 🧪 **Dual-baseline self-proof** — 708 golden probes + 60 clean samples ship in-package; one `prompt-cli baseline` command reproduces the numbers on any machine
 - 📦 **Full lifecycle** — lint/scan/probe/redteam/evaluate/compliance/version end-to-end; full capability map in the [Overview](#overview)
-- 🔌 **MCP Server** — 73 standard MCP tools (stdio JSON-RPC), [connects to Claude Desktop/Cursor](../docs/mcp-setup.md)
+- 🔌 **MCP Server** — 73 standard MCP tools (stdio JSON-RPC), [connects to Claude Desktop/Cursor](../docs/guide/mcp-setup.md)
 - 🌏 **Chinese-first** — 18 Chinese injection-detection rules + per-language detection baseline + plain-language errors, built for Chinese prompt corpora
 - ☁️ **HarmonyOS / Huawei Cloud surface** — 7-domain compliance weighting + MLPS 2.0 mapping + ArkTS-specific rules (see [compliance engine](#compliance-engine))
 
@@ -474,7 +474,7 @@ Add a deterministic gate to any pipeline — zero LLM calls, no API keys,
 threshold with `--fail-on`. Brownfield repos: freeze existing findings with
 `--baseline base.json --baseline-save`, then gate only NEW findings in CI via
 `--incremental --gate`. Day0→Day90 adoption path:
-[docs/adoption.md](../docs/adoption.md).
+[docs/guide/adoption.md](../docs/guide/adoption.md).
 
 ## Roadmap (distribution checklist)
 
@@ -490,7 +490,7 @@ deterministic gate behavior); release sequencing follows the maintainer's releas
 | P1-08 | quickstart onboarding (`prompt-cli init` template pack) | P0-04 | ⬜ |
 | P1-07 | English/Japanese first screen (README i18n mirrors) | None | ✅ en/README.md + ja/README.md live |
 | P5-11 | FP/miss curve public data page (precision time series, acquisition surface) | P0-03 | ✅ Published (`docs/operating_curve.md` ops-point data page, regenerated by the gate chain at each release) |
-| P1-18 | MCP distribution surface (README MCP snippet + tool list page; 73 tools ready) | P0-03 | ✅ README MCP section + `docs/mcp-setup.md` |
+| P1-18 | MCP distribution surface (README MCP snippet + tool list page; 73 tools ready) | P0-03 | ✅ README MCP section + `docs/guide/mcp-setup.md` |
 
 ## Architecture
 
@@ -766,13 +766,13 @@ MIT — see [LICENSE](../LICENSE).
 ## Links
 
 - [Changelog](../CHANGELOG.md)
-- [Adoption path (Day0→Day90)](../docs/adoption.md)
-- [MCP setup](../docs/mcp-setup.md)
-- [LSP setup (real-time editor lint)](../docs/lsp-setup.md)
+- [Adoption path (Day0→Day90)](../docs/guide/adoption.md)
+- [MCP setup](../docs/guide/mcp-setup.md)
+- [LSP setup (real-time editor lint)](../docs/guide/lsp-setup.md)
 - [Rule docs (per rule)](../docs/rules.md)
 - [CI gate examples](../docs/CI门禁示例.md)
-- [Provider matrix](../docs/provider-matrix.md)
-- [MITRE ATLAS mapping](../docs/mitre-atlas-mapping.md)
+- [Provider matrix](../docs/reference/provider-matrix.md)
+- [MITRE ATLAS mapping](../docs/reference/mitre-atlas-mapping.md)
 - [Ops-point data page (miss/FP time series)](../docs/operating_curve.md)
 - [Known Misses ledger](../docs/known_misses.md)
 - [Demo page](../web/index.html) (open in a local browser)

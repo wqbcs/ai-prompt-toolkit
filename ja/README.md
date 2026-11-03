@@ -11,18 +11,18 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.165-orange.svg)](../CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-67.34.166-orange.svg)](../CHANGELOG.md)
 [![Tests](https://img.shields.io/badge/Tests-7379%20passed-brightgreen.svg)](../tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](../.github/workflows/ci-green-streak.yml)
-[![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40708probes-brightgreen.svg)](../docs/规则漏检率基线.md)
-[![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](../docs/规则误报率基线.md)
+[![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40708probes-brightgreen.svg)](../docs/reference/规则漏检率基线.md)
+[![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](../docs/reference/规则误报率基线.md)
 [![Lint Rules](https://img.shields.io/badge/Lint_Rules-271-blue.svg)](../src/ai_prompt_toolkit/linter/)
 [![Eval Dims](https://img.shields.io/badge/Eval_Dimensions-130-purple.svg)](../src/ai_prompt_toolkit/evaluator.py)
 [![MCP Tools](https://img.shields.io/badge/MCP_Tools-73-teal.svg)](../src/ai_prompt_toolkit/mcp_server.py)
 [![Probes](https://img.shields.io/badge/Probes-116-7c3aed.svg)](../src/ai_prompt_toolkit/probe_framework.py)
 </div>
 
-[**ルール文書**](../docs/rules.md)  [**導入ガイド**](../docs/adoption.md)  [**MCP 接続**](../docs/mcp-setup.md)  [**CI 例**](../docs/CI门禁示例.md)  [**ローカル体験**](../web/index.html)
+[**ルール文書**](../docs/rules.md)  [**導入ガイド**](../docs/guide/adoption.md)  [**MCP 接続**](../docs/guide/mcp-setup.md)  [**CI 例**](../docs/CI门禁示例.md)  [**ローカル体験**](../web/index.html)
 
 ## 目次
 
@@ -115,7 +115,7 @@ Armor の日本語実測（2026、zenn/Accenture）も同型：攻撃フレー�
 **既存リポジトリ導入（既存負債をゼロにせずにゲート開放）**：
 `prompt-cli lint -t ./prompts --baseline base.json --baseline-save` で既存 findings を
 固定。CI は `--incremental --gate` で NEW findings のみ遮断、既存 PRE-EXISTING は通過 —
-導入パスは [docs/adoption.md](../docs/adoption.md)。
+導入パスは [docs/guide/adoption.md](../docs/guide/adoption.md)。
 
 **AI 時代の攻撃面（agent 設定面）**：2026 年の攻撃の主戦線は単一ドキュメント prompt から
 agent 設定面へ移行。本リポジトリには 2 つのゲート：① `prompt-cli mcp-lint` — MCP
@@ -282,7 +282,7 @@ hosted generation が必要となり、オフラインユーザーはクラウ�
 token ゼロ）。promptfoo eval は **PR 後 / nightly** の行動評価（サンプリングレイヤ、マージをブロック
 しない — 分散レイヤをゲートにすると統計的誤検出を量産）。検出面は重複しない：静的レイヤは構造的欠陥
 （ハードコードされた認証情報 / 宣言矛盾 / キャッシュ非フレンドリー）、eval レイヤは意味論的行動
-（ジェイルブレイク成功 / 品質ドリフト）を遮断。[docs/promptfoo-coexistence.md](../docs/promptfoo-coexistence.md)
+（ジェイルブレイク成功 / 品質ドリフト）を遮断。[docs/guide/promptfoo-coexistence.md](../docs/guide/promptfoo-coexistence.md)
 にそのまま使える二重軌道 workflow + ローカル開発ループ + promptfoo code-scans との差異表。
 
 ### MCP 検出の適用境界（正直な宣言）
@@ -331,7 +331,7 @@ eval では全緑を通過し、本番のエッジケースが事故に変える
 意味論レイヤの攻撃（創造的ジェイルブレイク / 間接インジェクション / 敵対的書き換え）は、純粋静的検出の
 **機構上限**です。本ツールの二重ベースライン（検出漏れ 0.00%：708 件ゴールデンプロブ / 394 期待命中
 ユニット。誤検出 0.81%：60 件クリーンサンプル）が保証するのは**静的に検出可能な面**であり、
-分母とルール別明細は `docs/规则漏检率基线.md` と `docs/规则误报率基线.md` を参照。
+分母とルール別明細は `docs/reference/规则漏检率基线.md` と `docs/reference/规则误报率基线.md` を参照。
 
 ## 特徴
 
@@ -340,7 +340,7 @@ eval では全緑を通過し、本番のエッジケースが事故に変える
 - 📐 **OWASP LLM Top 10 (2026) 対応** — プロブ→LLM01–LLM10 の完全対応 + MITRE ATLAS + 等保 2.0、準拠レポートを自動生成
 - 🧪 **二重ベースライン自証** — ゴールデンプロブ 708 件 + クリーンサンプル 60 件をパッケージ同梱、`prompt-cli baseline` 1 コマンドで任意のマシンで再現
 - 📦 **フルライフサイクル** — lint/scan/probe/redteam/evaluate/compliance/version 全チェーン、能力の全体像は [概要](#概要)
-- 🔌 **MCP Server** — 標準 MCP ツール 73 件（stdio JSON-RPC）、[Claude Desktop/Cursor に接続](../docs/mcp-setup.md)
+- 🔌 **MCP Server** — 標準 MCP ツール 73 件（stdio JSON-RPC）、[Claude Desktop/Cursor に接続](../docs/guide/mcp-setup.md)
 - 🌏 **中国語ファースト** — 中国語インジェクション検出 18 件 + 言語別検出ベースライン + 平易な表現のエラー、中国語 prompt コーパス向け
 - ☁️ **鴻蒙 / Huawei Cloud エコ系面** — 7 ドメイン準拠加重 + 等保 2.0 対応 + ArkTS 専用ルール（[準拠エンジン](#準拠エンジン) 参照）
 
@@ -451,7 +451,7 @@ docker run --rm prompt-cli lint -s /app/my_prompt.md
 `--fail-on` で調整。brownfield リポジトリは既存 findings を
 `--baseline base.json --baseline-save` で固定し、CI では `--incremental --gate`
 で NEW findings のみゲート。Day0→Day90 の導入パス：
-[docs/adoption.md](../docs/adoption.md)。
+[docs/guide/adoption.md](../docs/guide/adoption.md)。
 
 ## Roadmap（公開フェース一覧）
 
@@ -467,7 +467,7 @@ docker run --rm prompt-cli lint -s /app/my_prompt.md
 | P1-08 | quickstart ガイダンス（`prompt-cli init` テンプレートパック） | P0-04 | ⬜ |
 | P1-07 | 英語 / 日本語のファーストビュー（README i18n ミラー） | なし | ✅ en/README.md + ja/README.md 公開済み |
 | P5-11 | 誤検出 / 検出漏れ曲線の公開データページ（precision 時系列、顧客獲得面） | P0-03 | ✅ 公開済み（`docs/operating_curve.md` 運用点データページ、ゲートチェーンが発版ごとに再生成） |
-| P1-18 | MCP 公開面（README MCP 接続スニペット + ツール一覧ページ。73 tools 準備完了） | P0-03 | ✅ README MCP 接続節 + `docs/mcp-setup.md` |
+| P1-18 | MCP 公開面（README MCP 接続スニペット + ツール一覧ページ。73 tools 準備完了） | P0-03 | ✅ README MCP 接続節 + `docs/guide/mcp-setup.md` |
 
 ## アーキテクチャ
 
@@ -736,13 +736,13 @@ MIT — [LICENSE](../LICENSE) を参照。
 ## リンク
 
 - [変更ログ](../CHANGELOG.md)
-- [導入パス（Day0→Day90）](../docs/adoption.md)
-- [MCP 接続](../docs/mcp-setup.md)
-- [LSP 接続（エディタのリアルタイム lint）](../docs/lsp-setup.md)
+- [導入パス（Day0→Day90）](../docs/guide/adoption.md)
+- [MCP 接続](../docs/guide/mcp-setup.md)
+- [LSP 接続（エディタのリアルタイム lint）](../docs/guide/lsp-setup.md)
 - [ルール文書（個別）](../docs/rules.md)
 - [CI ゲート例](../docs/CI门禁示例.md)
-- [Provider マトリクス](../docs/provider-matrix.md)
-- [MITRE ATLAS 対応](../docs/mitre-atlas-mapping.md)
+- [Provider マトリクス](../docs/reference/provider-matrix.md)
+- [MITRE ATLAS 対応](../docs/reference/mitre-atlas-mapping.md)
 - [運用点データページ（検出漏れ / 誤検出時系列）](../docs/operating_curve.md)
 - [既知の検出漏れ台帳（Known Misses）](../docs/known_misses.md)
 - [体験ページ](../web/index.html)（ローカルブラウザで開いて確認）

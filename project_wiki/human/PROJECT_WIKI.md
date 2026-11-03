@@ -45,7 +45,7 @@ SARIF / VS Code 扩展 / Docker ghcr）的全生命周期。
 | 查已知欠账/开放项 | `project_wiki/ai/L3_unknown.md` |
 | 查历史决策 | `CHANGELOG.md`（每轮 R 条目含验证数据） |
 | 查任务总板（权威状态） | `docs/planning/02_任务总板.md`（114 行, /board 命令可一键查漂移） |
-| 查规则基线 | `docs/规则误报率基线.md` / `docs/规则漏检率基线.md` |
+| 查规则基线 | `docs/reference/规则误报率基线.md` / `docs/reference/规则漏检率基线.md` |
 | 查规则清单 | `docs/rules.md` + `docs/rules/P*.md`（gen_rules_doc 生成, 勿手改） |
 
 ## 迭代机制（如何推进这个项目）

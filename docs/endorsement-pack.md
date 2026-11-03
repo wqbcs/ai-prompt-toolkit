@@ -74,7 +74,7 @@
 
 ## 3. promptfoo 生态共存页建议
 
-> 现状：本仓库已有 `docs/promptfoo-coexistence.md`（双轨 workflow：PR 静态层
+> 现状：本仓库已有 `docs/guide/promptfoo-coexistence.md`（双轨 workflow：PR 静态层
 > `prompt-cli lint --gate` + PR 后/nightly promptfoo eval 行为层）。建议动作
 > （用户侧, 任选其一）：
 >

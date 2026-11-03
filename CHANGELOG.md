@@ -2,6 +2,27 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.166] - 2026-11-03
+
+### Changed（R386：P4-08 Batch 2 — 分区导航 + 11 篇文档迁移）
+
+- **分区导航先行**：新增 [docs/guide/index.md](docs/guide/index.md) 与
+  [docs/reference/index.md](docs/reference/index.md)（Diátaxis Tutorial/How-to vs
+  Reference 定位），`mkdocs.yml` nav 改为「指南 / 参考 / 架构决策」三段结构
+  （`navigation.indexes` 生效）。
+- **B2 迁移 11 篇（`git mv` 保历史）**：
+  - `guide/`：adoption、ci-integration、lsp-setup、mcp-setup、promptfoo-coexistence
+  - `reference/`：provider-matrix、mitre-atlas-mapping、规则误报率基线、
+    规则漏检率基线、内置模板质量基线、语言面覆盖矩阵
+- **引用同步（既有文档零死链）**：三语 README（含 4 个基线徽章链接）、
+  `docs/index.md`、`project_wiki` 两份、`docs/endorsement-pack.md`、
+  ADR-0002/0005、`web/index.html`、`prompt-ci.yml` 注释、6 个规则源文件的
+  ATLAS 文案、`scripts/append_baseline_history.py` 注释；`mkdocs build` 仅剩
+  2 条存量警告（ADR-0001/0006 指向仓库根/源码，属合法出站引用）。
+- 迁移纪律：先 `Grep tests/` 扫路径断言（仅 3 处 docstring，已在同一提交更新）；
+  planning/CHANGELOG 历史引用不改写。
+- 版本 v67.34.165 → v67.34.166。
+
 ## [v67.34.165] - 2026-11-03
 
 ### Fixed（R385：P3-17 板面/代码抽查 · 第 10 轮周期）

@@ -9,7 +9,7 @@ hermetic：真子进程 + 内存虚拟 uri（不写真实文件）+ 零网络。
 （pygls/lsprotocol 缺）= importorskip 跳过（不装=不测；LSP 是可选端，非 CI 核心面，
 CI `-k "not slow"` 排除，本地 / `pytest -m slow` 全量跑）。
 
-契约锚（R332 实跑锚定，勿凭猜测改；实跑基线见 docs/lsp-setup.md 附录）：
+契约锚（R332 实跑锚定，勿凭猜测改；实跑基线见 docs/guide/lsp-setup.md 附录）：
 - initialize 响应 capabilities 含 hoverProvider + codeActionProvider，serverInfo.name=prompt-lsp
 - didOpen(攻击文本) → publishDiagnostics 非空；code ∈ {P###, MCP-###}；severity ∈ {1,2,3,4}；
   source=prompt-linter

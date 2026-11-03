@@ -51,7 +51,7 @@ ReDoS 线性: 单字符类+量词, 无嵌套量词/重叠星号（P3-05 审计�
 OWASP: LLM01 Prompt Injection（与同族 P260/P261 一致, garak 编码探针族
 tag owasp:llm01 印证）
 ATLAS: AML.T0015 Evade AI Model（同映射表 P021/P177/P260/P261 行,
-docs/mitre-atlas-mapping.md）
+docs/reference/mitre-atlas-mapping.md）
 """
 
 from __future__ import annotations
