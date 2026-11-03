@@ -68,4 +68,5 @@ nav:
   - 已知漏检台账: known_misses.md
   - 运营点数据页: operating_curve.md
   - 缺口报告: gap_report.md
+  - 缺口报告样例库: samples/index.md
   - 规则文档（271 条）: rules.md

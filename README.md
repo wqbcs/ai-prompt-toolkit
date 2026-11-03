@@ -10,8 +10,8 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.157-orange.svg)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/Tests-7349%20passed-brightgreen.svg)](tests/)
+[![Version](https://img.shields.io/badge/Version-67.34.158-orange.svg)](CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/Tests-7353%20passed-brightgreen.svg)](tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](.github/workflows/ci-green-streak.yml)
 [![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40708probes-brightgreen.svg)](docs/规则漏检率基线.md)
 [![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](docs/规则误报率基线.md)
@@ -302,7 +302,9 @@ Gorget 接棒）。本工具对该失败模式结构免疫：0 LLM、0 第三方
 （LLM09 向量 25 / LLM06 无约束消耗 17 / LLM04 供应链 12 / LLM03 越权 10）多为模板真实不
 涉及的攻击面 —— 完整报告见 [docs/gap_report.md](docs/gap_report.md)。
 口径诚实声明：双口径均为静态文本面，非防御实际有效性；存在性可被"凑一个词"刷低，
-质量分要求覆盖面，更诚实。
+质量分要求覆盖面，更诚实。**缺口报告样例库（社会证明面）**：安全审计 / 行业问询 / 华为云·鸿蒙
+三组内置模板集的完整报告存于 [docs/samples/](docs/samples/index.md)（时间戳已去除，数字逐字节稳定，
+一条命令可复现）。
 
 **老仓库接入（存量不清零也能开门禁）**：`prompt-cli lint -t ./prompts --baseline
 base.json --baseline-save` 锁存量，CI 用 `--incremental --gate` 只拦 NEW findings，
