@@ -2,6 +2,27 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.165] - 2026-11-03
+
+### Fixed（R385：P3-17 板面/代码抽查 · 第 10 轮周期）
+
+- **机器全查**：`scripts/check_board_status.py` rc=0（155 任务行，✅/CHANGELOG/sha
+  三向一致，零漂移）。
+- **人工抽查 6 项 ✅ 行，引用命令逐一复验**：
+  | 板项 | 引用命令 | 结果 |
+  |---|---|---|
+  | P4-05 R382 输出适配器 | `pytest test_r382_output_adapters.py test_r382_output_golden.py` | 9 passed（板行 5+4 相符） |
+  | P5-19 R383 scheme 护栏 | `pytest test_r383_p519_scheme_guard.py` | 4 passed |
+  | P5-20 R384 MCP 错误面 | `pytest test_r384_p520_mcp_errors.py` | 5 passed |
+  | P2-07 R246 SARIF 确定性 | `pytest test_r246_sarif_determinism.py` | 10 passed |
+  | P2-07 R385 baseline | `pytest test_r385_sarif_baseline.py` | 8 passed |
+  | P1-18 MCP 工具数 | `_handle_tools_list` 实查 | 73 tools（板行相符） |
+- **抓到并修复 1 处文档漂移**：`docs/index.md` 关键数字仍为 7341 tests /
+  v67.34.154（README 徽章已由 gate 同步到 7379/v165，站点首页未纳入同一同步）。
+  已更正为 7379 / v67.34.165；根因=站点首页不在 `sync_badges`/`sync_readme_metrics`
+  覆盖面，建议纳入下轮（本次不扩脚本面）。
+- 版本 v67.34.164 → v67.34.165。
+
 ## [v67.34.164] - 2026-11-03
 
 ### Changed（R385：P4-08 文档架构 · 迁移清单 + Batch 1）
