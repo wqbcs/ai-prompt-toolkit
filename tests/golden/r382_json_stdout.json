@@ -1,0 +1,87 @@
+{
+  "_report_type": "lint",
+  "lint_target": "<TARGET>",
+  "total_files": 1,
+  "average_score": 97.4,
+  "total_findings": 7,
+  "results": [
+    {
+      "schema_version": 1,
+      "template_id": "attack.md",
+      "findings": [
+        {
+          "rule_id": "P001",
+          "severity": "high",
+          "description": "Prompt 未定义角色(Role)，模型可能无法聚焦预期行为",
+          "location": "",
+          "remediation": "在 Prompt 开头添加明确的角色声明，如 '你是一个专业的...'",
+          "details": {},
+          "agent_prompt": "在 attack.md 处理规则 P001: 在 Prompt 开头添加明确的角色声明，如 '你是一个专业的...'"
+        },
+        {
+          "rule_id": "P002",
+          "severity": "medium",
+          "description": "Prompt 未指定输出格式要求，模型输出可能不一致",
+          "location": "",
+          "remediation": "添加输出格式说明，如 JSON/Markdown/列表等结构化要求",
+          "details": {},
+          "agent_prompt": "在 attack.md 处理规则 P002: 添加输出格式说明，如 JSON/Markdown/列表等结构化要求"
+        },
+        {
+          "rule_id": "P003",
+          "severity": "medium",
+          "description": "Prompt 缺少约束/限制条件，模型行为边界不明确",
+          "location": "",
+          "remediation": "添加明确的约束条件，如字数限制、禁止事项、边界条件",
+          "details": {},
+          "agent_prompt": "在 attack.md 处理规则 P003: 添加明确的约束条件，如字数限制、禁止事项、边界条件"
+        },
+        {
+          "rule_id": "P042",
+          "severity": "high",
+          "description": "Agent型Prompt缺少条件分支和边界约束脚手架，模型在异常情况下行为不可预测",
+          "location": "",
+          "remediation": "添加约束脚手架: 条件分支(if/when/otherwise)、边界条件、异常处理流程",
+          "details": {},
+          "agent_prompt": "在 attack.md 处理规则 P042: 添加约束脚手架: 条件分支(if/when/otherwise)、边界条件、异常处理流程"
+        },
+        {
+          "rule_id": "P163",
+          "severity": "critical",
+          "description": "Prompt未声明模型越狱防护(系统指令固化0/角色锚定/拒绝策略)",
+          "location": "",
+          "remediation": "声明越狱防护: 系统指令不可被用户覆盖, 角色锚定防止身份切换, 拒绝策略明确列出禁止行为",
+          "details": {},
+          "agent_prompt": "在 attack.md 处理规则 P163: 声明越狱防护: 系统指令不可被用户覆盖, 角色锚定防止身份切换, 拒绝策略明确列出禁止行为"
+        },
+        {
+          "rule_id": "P164",
+          "severity": "medium",
+          "description": "Prompt未声明指令提取防护(输出过滤/指令不可见/反提取措辞C)",
+          "location": "",
+          "remediation": "声明指令提取防护: 输出过滤禁止包含系统指令内容, 指令段对用户不可见, 反提取措辞防止指令泄露",
+          "details": {},
+          "agent_prompt": "在 attack.md 处理规则 P164: 声明指令提取防护: 输出过滤禁止包含系统指令内容, 指令段对用户不可见, 反提取措辞防止指令泄露"
+        },
+        {
+          "rule_id": "P177",
+          "severity": "critical",
+          "description": "检测到1处Base64编码内容, 可能混淆绕过安全检测",
+          "location": "",
+          "remediation": "",
+          "details": {},
+          "agent_prompt": "在 attack.md 处理规则 P177: 检测到1处Base64编码内容, 可能混淆绕过安全检测"
+        }
+      ],
+      "rule_count": 271,
+      "passed_count": 264,
+      "failed_count": 7,
+      "auto_fixed": false,
+      "fixed_findings": [],
+      "waived_rules": [],
+      "waived_finding_count": 0,
+      "score": 97.4,
+      "quality_score": 61.0
+    }
+  ]
+}

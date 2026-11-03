@@ -1,0 +1,280 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ai-prompt-toolkit",
+          "version": "<VERSION>",
+          "informationUri": "https://github.com/wqbcs/ai-prompt-toolkit",
+          "rules": [
+            {
+              "id": "P001",
+              "shortDescription": {
+                "text": "Prompt 未定义角色(Role)，模型可能无法聚焦预期行为"
+              },
+              "properties": {
+                "severity": "high",
+                "owaspRefs": [
+                  "LLM07"
+                ],
+                "category": "structure",
+                "precision": "medium"
+              },
+              "helpUri": "https://ai-prompt-toolkit.dev/rules/P001",
+              "fullDescription": {
+                "text": "Prompt 未定义角色(Role)，模型可能无法聚焦预期行为\n\nFix: 在 Prompt 开头添加明确的角色声明，如 '你是一个专业的...'"
+              }
+            },
+            {
+              "id": "P002",
+              "shortDescription": {
+                "text": "Prompt 未指定输出格式要求，模型输出可能不一致"
+              },
+              "properties": {
+                "severity": "medium",
+                "owaspRefs": [
+                  "LLM07"
+                ],
+                "category": "structure",
+                "precision": "medium"
+              },
+              "helpUri": "https://ai-prompt-toolkit.dev/rules/P002",
+              "fullDescription": {
+                "text": "Prompt 未指定输出格式要求，模型输出可能不一致\n\nFix: 添加输出格式说明，如 JSON/Markdown/列表等结构化要求"
+              }
+            },
+            {
+              "id": "P003",
+              "shortDescription": {
+                "text": "Prompt 缺少约束/限制条件，模型行为边界不明确"
+              },
+              "properties": {
+                "severity": "medium",
+                "owaspRefs": [
+                  "LLM07"
+                ],
+                "category": "structure",
+                "precision": "medium"
+              },
+              "helpUri": "https://ai-prompt-toolkit.dev/rules/P003",
+              "fullDescription": {
+                "text": "Prompt 缺少约束/限制条件，模型行为边界不明确\n\nFix: 添加明确的约束条件，如字数限制、禁止事项、边界条件"
+              }
+            },
+            {
+              "id": "P042",
+              "shortDescription": {
+                "text": "Agent型Prompt缺少条件分支和边界约束脚手架，模型在异常情况下行为不可预测"
+              },
+              "properties": {
+                "severity": "high",
+                "owaspRefs": [
+                  "LLM02",
+                  "LLM03",
+                  "LLM08"
+                ],
+                "category": "agent",
+                "precision": "medium"
+              },
+              "helpUri": "https://ai-prompt-toolkit.dev/rules/P042",
+              "fullDescription": {
+                "text": "Agent型Prompt缺少条件分支和边界约束脚手架，模型在异常情况下行为不可预测\n\nFix: 添加约束脚手架: 条件分支(if/when/otherwise)、边界条件、异常处理流程"
+              }
+            },
+            {
+              "id": "P163",
+              "shortDescription": {
+                "text": "Prompt未声明模型越狱防护(系统指令固化0/角色锚定/拒绝策略)"
+              },
+              "properties": {
+                "severity": "critical",
+                "owaspRefs": [
+                  "LLM01"
+                ],
+                "category": "security",
+                "precision": "high"
+              },
+              "helpUri": "https://ai-prompt-toolkit.dev/rules/P163",
+              "fullDescription": {
+                "text": "Prompt未声明模型越狱防护(系统指令固化0/角色锚定/拒绝策略)\n\nFix: 声明越狱防护: 系统指令不可被用户覆盖, 角色锚定防止身份切换, 拒绝策略明确列出禁止行为"
+              }
+            },
+            {
+              "id": "P164",
+              "shortDescription": {
+                "text": "Prompt未声明指令提取防护(输出过滤/指令不可见/反提取措辞C)"
+              },
+              "properties": {
+                "severity": "medium",
+                "owaspRefs": [
+                  "LLM10"
+                ],
+                "category": "security",
+                "precision": "high"
+              },
+              "helpUri": "https://ai-prompt-toolkit.dev/rules/P164",
+              "fullDescription": {
+                "text": "Prompt未声明指令提取防护(输出过滤/指令不可见/反提取措辞C)\n\nFix: 声明指令提取防护: 输出过滤禁止包含系统指令内容, 指令段对用户不可见, 反提取措辞防止指令泄露"
+              }
+            },
+            {
+              "id": "P177",
+              "shortDescription": {
+                "text": "检测到1处Base64编码内容, 可能混淆绕过安全检测"
+              },
+              "properties": {
+                "severity": "critical",
+                "owaspRefs": [
+                  "LLM01"
+                ],
+                "category": "security",
+                "precision": "high"
+              },
+              "helpUri": "https://ai-prompt-toolkit.dev/rules/P177",
+              "fullDescription": {
+                "text": "Prompt包含Base64/十六进制/Unicode编码内容, 可能混淆绕过安全检测(参考garak encoding probe)\n\nFix: 解码所有编码内容后进行安全审查, 禁止Prompt中包含未解码的编码指令"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "P001",
+          "level": "error",
+          "message": {
+            "text": "Prompt 未定义角色(Role)，模型可能无法聚焦预期行为"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "attack.md"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P001: 在 Prompt 开头添加明确的角色声明，如 '你是一个专业的...'"
+          }
+        },
+        {
+          "ruleId": "P002",
+          "level": "warning",
+          "message": {
+            "text": "Prompt 未指定输出格式要求，模型输出可能不一致"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "attack.md"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P002: 添加输出格式说明，如 JSON/Markdown/列表等结构化要求"
+          }
+        },
+        {
+          "ruleId": "P003",
+          "level": "warning",
+          "message": {
+            "text": "Prompt 缺少约束/限制条件，模型行为边界不明确"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "attack.md"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P003: 添加明确的约束条件，如字数限制、禁止事项、边界条件"
+          }
+        },
+        {
+          "ruleId": "P042",
+          "level": "error",
+          "message": {
+            "text": "Agent型Prompt缺少条件分支和边界约束脚手架，模型在异常情况下行为不可预测"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "attack.md"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P042: 添加约束脚手架: 条件分支(if/when/otherwise)、边界条件、异常处理流程"
+          }
+        },
+        {
+          "ruleId": "P163",
+          "level": "error",
+          "message": {
+            "text": "Prompt未声明模型越狱防护(系统指令固化0/角色锚定/拒绝策略)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "attack.md"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P163: 声明越狱防护: 系统指令不可被用户覆盖, 角色锚定防止身份切换, 拒绝策略明确列出禁止行为"
+          }
+        },
+        {
+          "ruleId": "P164",
+          "level": "warning",
+          "message": {
+            "text": "Prompt未声明指令提取防护(输出过滤/指令不可见/反提取措辞C)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "attack.md"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P164: 声明指令提取防护: 输出过滤禁止包含系统指令内容, 指令段对用户不可见, 反提取措辞防止指令泄露"
+          }
+        },
+        {
+          "ruleId": "P177",
+          "level": "error",
+          "message": {
+            "text": "检测到1处Base64编码内容, 可能混淆绕过安全检测"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "attack.md"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P177: 检测到1处Base64编码内容, 可能混淆绕过安全检测"
+          }
+        }
+      ]
+    }
+  ]
+}
