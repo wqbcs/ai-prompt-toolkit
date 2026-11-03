@@ -2,6 +2,23 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.162] - 2026-11-03
+
+### Fixed（R384：P5-20 MCP 参数错误面 -32602 化 + fuzz 人话化）
+
+- **MCP 参数错误面**：`_handle_tool_call` 在进入 handler 前按 `tools/list` 的
+  `inputSchema.required` 校验（懒构建 + `lru_cache`，单一真源防双份漂移），缺参
+  返回标准 **-32602 InvalidParams**（列明缺失参数名），不再落 -32603 + 裸 KeyError；
+  `arguments` 非对象 / handler 内 `KeyError`·`TypeError` 兜底同样归 -32602；
+  真实执行异常仍为 -32603（语义不混）。
+- **fuzz 脚本人话化**：`scripts/fuzz_lint.py` 的 atheris 懒导入改为
+  `except ImportError` → stderr 中文指引（安装命令 / `--seed` 替代路径）+ **rc=2**，
+  不再裸 Traceback 误导为脚本缺陷。
+- 新增 `tests/test_r384_p520_mcp_errors.py` 5 测试（缺参 -32602 / 非对象参数 /
+  TypeErr 兜底 / required 表来自 schema / fuzz 无 Traceback rc=2）；MCP 相关
+  235 项回归全绿。
+- 版本 v67.34.161 → v67.34.162。
+
 ## [v67.34.161] - 2026-11-03
 
 ### Fixed（R383：P5-19 深测残留卫生面 — pyflakes 真发现清零 + B310 scheme 白名单）

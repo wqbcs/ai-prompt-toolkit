@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import json
 import sys
+from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -1287,6 +1288,20 @@ def _check_auth(params: dict[str, Any]) -> str | None:
     return None
 
 
+@lru_cache(maxsize=1)
+def _tool_required_args() -> dict[str, tuple[str, ...]]:
+    """P5-20: 从 tools/list 的 inputSchema 派生必填参数表(单一真源, 防双份漂移)。
+
+    只在首次工具调用时构建一次; 73 个 schema 的构建成本远小于重复手写映射
+    带来的漂移风险。
+    """
+    data = json.loads(_handle_tools_list(1))
+    return {
+        t.get("name", ""): tuple(t.get("inputSchema", {}).get("required", ()) or ())
+        for t in data.get("result", {}).get("tools", [])
+    }
+
+
 def _handle_tool_call(id_val: Any, params: dict[str, Any]) -> str:
     tool_name = params.get("name", "")
     arguments = params.get("arguments", {})
@@ -1298,11 +1313,23 @@ def _handle_tool_call(id_val: Any, params: dict[str, Any]) -> str:
         handler = _get_tool_dispatch().get(tool_name)
         if handler is None:
             return _make_error(id_val, -32601, f"Unknown tool: {tool_name}")
+        if not isinstance(arguments, dict):
+            return _make_error(id_val, -32602, f"Invalid params: 'arguments' must be an object for tool '{tool_name}'")
+        # P5-20: 缺参在进入 handler 前按 inputSchema.required 判定 → 标准 -32602,
+        # 不再落 -32603 + 裸 KeyError repr
+        missing = [k for k in _tool_required_args().get(tool_name, ()) if k not in arguments]
+        if missing:
+            return _make_error(
+                id_val, -32602, f"Invalid params: missing required argument(s) {missing} for tool '{tool_name}'"
+            )
         result = handler(arguments)
 
         return _make_response(
             id_val, {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False, indent=2)}]}
         )
+    except (KeyError, TypeError) as e:
+        # 参数形态问题兜底(handler 内直接下标/类型误用) → InvalidParams 而非内部错误
+        return _make_error(id_val, -32602, f"Invalid params for tool '{tool_name}': {e}")
     except Exception as e:
         return _make_error(id_val, -32603, f"Tool execution error: {e}")
 

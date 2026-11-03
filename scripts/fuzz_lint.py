@@ -85,7 +85,17 @@ def main() -> None:
         return
 
     # Atheris 懒导入: Windows 本地/CI 未装 atheris 时 --seed 与 import 检查仍可用
-    import atheris
+    try:
+        import atheris
+    except ImportError:
+        # P5-20: 人话指引 + 非零退出 —— 裸 Traceback 会误导成脚本缺陷
+        print(
+            "错误: 未安装 atheris(仅 Linux/macOS 有 wheel, Windows 不可用)。\n"
+            "  安装: pip install atheris\n"
+            "  本机仅生成 seed: python scripts/fuzz_lint.py --seed <dir>",
+            file=sys.stderr,
+        )
+        sys.exit(2)
 
     atheris.Fuzz(
         fuzz_target,
