@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 def test_osc2026_doc_exists():
-    p = Path("docs/OSC2026-参赛示例.md")
+    p = Path("docs/guide/OSC2026-参赛示例.md")  # R385 P4-08 B1: 迁入 guide/
     assert p.exists()
     content = p.read_text(encoding="utf-8")
     assert "255" in content
