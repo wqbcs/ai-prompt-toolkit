@@ -2,6 +2,27 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.160] - 2026-11-03
+
+### Changed（R382：P4-05 输出适配器接口, 4 路渲染收口）
+
+- 新增 `src/ai_prompt_toolkit/output_adapters.py`：`LintOutputView`（中性视图）+
+  `OutputAdapter` Protocol + 注册表（`get_adapter` / `available_formats`），
+  内置 **cli / json / sarif / summary** 四个适配器；新格式=注册 adapter，不动内核。
+- `lint_commands.py` 四个 fmt 分支改为只构造 view + 调 `get_adapter(...).render(view)`；
+  `--output` 报告字典与 JSON stdout 共用 `build_lint_report` 单一真源；summary 渲染迁
+  `MarkdownSummaryAdapter`，墙钟仍在命令层注入（确定性楔子契约不变）。
+- 选型（记录于模块 docstring）：复用 ESLint formatter registry 的"名字→渲染器"形态、
+  flake8 `flake8.report` / pylint reporters 的"内核只产中性结果"分层；**被否**：ESLint
+  两层 adapter 包装（无第三方 formatter 需求）/ ruff Rust emitter trait（Protocol 已够）/
+  全量重写 lint_commands 编排（发布窗口期高风险）。
+- 行为**零漂移**：先落 4 路黄金快照（`tests/golden/r382_*` + `test_r382_output_golden.py`，
+  固定攻击文本真 CLI 采集，仅剥离进度条/临时路径/耗时/版本号等契约外噪声），重构后
+  快照逐字节零 diff；新增 `tests/test_r382_output_adapters.py` 注册表契约与"新增
+  adapter"扩展性测试。
+- 版本 v67.34.159 → v67.34.160；import 面 `report_result_dicts` / `_generate_sarif`
+  语义未变（SARIF 仍复用 `cli_core._generate_sarif`，防双实现漂移）。
+
 ## [v67.34.159] - 2026-11-03
 
 ### Docs（R381：ADR 流程启动, 板行 P4-09）

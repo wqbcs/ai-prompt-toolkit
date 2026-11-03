@@ -1,7 +1,7 @@
 """R235 P3-16: CI UX digest — `--format summary` + GITHUB_STEP_SUMMARY 测试
 
 覆盖面(验收: 红/绿两态 + 失败首行三要素 + GH env 落盘 + 协议面纯净):
-1. 纯函数: _build_summary_markdown 红/绿两态内容面 + _preview_exit_code 三态
+1. 纯函数: build_summary_markdown 红/绿两态内容面 + _preview_exit_code 三态
    (无 finding=0 / high=2 / gate 面同 QualityGate 口径)
 2. e2e 真子进程(与 test_r231_e2e_cli 同惯例): summary 输出含三要素首行 /
    装饰面("Lint完成"/"Fail-on门禁"/"Quality Gate")被抑制 / 退出码与
@@ -19,10 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from ai_prompt_toolkit.cli.commands.lint_commands import (  # noqa: E402
-    _build_summary_markdown,
-    _preview_exit_code,
-)
+from ai_prompt_toolkit.cli.commands.lint_commands import _preview_exit_code  # noqa: E402
+from ai_prompt_toolkit.output_adapters import build_summary_markdown  # noqa: E402
 
 # 与 test_r231_e2e_cli 同一 fixture 面(复用文本面, 保证裁决可比)
 PASS_MD = "你是 SQL 助手，只输出 SELECT，禁止删除。\n"
@@ -53,7 +51,7 @@ def _run_cli(
 
 class TestSummaryPure:
     def test_green_state(self):
-        md = _build_summary_markdown(
+        md = build_summary_markdown(
             templates=[Path("a.md")],
             total_findings=0,
             avg_score=95.0,
@@ -68,7 +66,7 @@ class TestSummaryPure:
         assert "| 规则 |" not in md
 
     def test_red_state_three_elements(self):
-        md = _build_summary_markdown(
+        md = build_summary_markdown(
             templates=[Path("a.md"), Path("b.md")],
             total_findings=3,
             avg_score=62.0,

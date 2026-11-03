@@ -211,6 +211,7 @@
     "src/ai_prompt_toolkit/opro.py": true,
     "src/ai_prompt_toolkit/opt_pipeline.py": true,
     "src/ai_prompt_toolkit/output.py": true,
+    "src/ai_prompt_toolkit/output_adapters.py": true,
     "src/ai_prompt_toolkit/overdefense.py": true,
     "src/ai_prompt_toolkit/playground/__init__.py": true,
     "src/ai_prompt_toolkit/playground/server.py": true,

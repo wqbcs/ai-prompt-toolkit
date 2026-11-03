@@ -10,12 +10,13 @@ import os
 import sys
 import time
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import click
 
-from ai_prompt_toolkit.cli_core import _detect_template_type, _generate_sarif, main
+from ai_prompt_toolkit.cli_core import _detect_template_type, main
 from ai_prompt_toolkit.cli_helpers import read_prompt_text, report_result_dicts
+from ai_prompt_toolkit.output_adapters import LintOutputView, build_lint_report, get_adapter
 
 if TYPE_CHECKING:
     from ai_prompt_toolkit.linter.baseline import BaselineSnapshot
@@ -23,7 +24,6 @@ if TYPE_CHECKING:
     from ai_prompt_toolkit.types import Finding
 
 # P3-16: summary digest helper(纯函数, 无 IO — 便于单测)
-_SEV_MARKERS = {"critical": "🔴", "high": "✗", "medium": "⚠", "low": "ℹ"}
 _RANK = {"critical": 0, "high": 1, "medium": 2}
 
 # R378(P5-17/U-02): --color-theme 此前只 set PROMPT_TOOLKIT_THEME 环境变量、全仓无
@@ -101,43 +101,6 @@ def _build_sarif_path_map(templates: list[Any]) -> dict[str, str]:
         if _key:
             name_to_paths.setdefault(_key, []).append(_rel.as_posix())
     return {k: v[0] for k, v in name_to_paths.items() if len(set(v)) == 1}
-
-
-def _build_summary_markdown(
-    *,
-    templates: list[Path],
-    total_findings: int,
-    avg_score: float,
-    by_rule: list[tuple[str, int]],
-    by_sev: dict[str, int],
-    elapsed_s: float,
-    exit_code: int,
-) -> str:
-    """P3-16: 红/绿两态 digest — 首行三要素(结论+计数+耗时), 失败面附 top rules
-    与 explain 入口。纯函数返回 Markdown, 由调用方决定 echo/GITHUB_STEP_SUMMARY。"""
-    # 状态以裁决退出码为准(与正式 exit 同口径): 0=PASS(含仅 low/medium 非阻塞
-    # finding 的情形 — finding 数≠裁决, 表仍列出供参考), 1=WARN, 2+=FAIL
-    if exit_code == 0:
-        status = "✅ PASS"
-    elif exit_code == 1:
-        status = "⚠ FAIL (exit 1)"
-    else:
-        status = f"❌ FAIL (exit {exit_code})"
-    sev_line = " · ".join(f"{_SEV_MARKERS.get(k, '·')} {k} {v}" for k, v in sorted(by_sev.items())) or "无 finding"
-    lines = [
-        f"**prompt-cli lint** — {status} | 文件 {len(templates)} | 问题 {total_findings} | 均分 {avg_score:.1f}/100 | {elapsed_s:.2f}s",
-        "",
-        sev_line,
-    ]
-    if total_findings > 0:
-        lines.append("")
-        lines.append("| 规则 | 计数 | 说明 |")
-        lines.append("|---|---|---|")
-        for rule_id, cnt in by_rule:
-            lines.append(f"| `{rule_id}` | {cnt} | `prompt-cli explain {rule_id}` |")
-        lines.append("")
-        lines.append("修复指引: `prompt-cli explain <规则ID>` | 完整报告: `--format cli` 或 `--format json`")
-    return "\n".join(lines)
 
 
 def _preview_exit_code(all_results: list[LintResult], fail_on: str | None, gate: bool, avg_score: float = 0.0) -> int:
@@ -778,6 +741,20 @@ def lint(
     # R184: 并行采样扣分制质量分(score v2 RFC方案C)
     avg_quality = sum(r.quality_score for r in all_results) / max(len(all_results), 1)
 
+    # R382 P4-05: 4 路输出统一走适配器(中性 view, 内核不再持有格式分支渲染逻辑)
+    _eff_fail_on = fail_on or (lint_cfg.fail_on if lint_cfg is not None else None)
+    _view = LintOutputView(
+        results=all_results,
+        target=target,
+        templates=templates,
+        total_files=len(templates),
+        total_findings=total_findings,
+        average_score=avg_score,
+        exit_code=_preview_exit_code(all_results, _eff_fail_on, gate, avg_score=avg_score),
+        path_map=_build_sarif_path_map(templates),
+        fix_hint=fix_hint,
+    )
+
     if ci_mode:
         click.echo(f"files={len(templates)} findings={total_findings} score={avg_score:.1f}")
         if total_findings == 0:
@@ -790,27 +767,10 @@ def lint(
         render_interactive_results(all_results, avg_score, total_findings, len(templates))
     elif fmt == "summary":
         # P3-16: CI UX digest — 红/绿两态 digest(top rules/耗时/退出码三要素首行)。
-        # 独立 fmt 分支: json/sarif/cli/html 面零改动; 装饰性输出过 _is_decorative_output_allowed
-        _sum_by_rule: dict[str, int] = {}
-        _sum_by_sev: dict[str, int] = {}
-        for _sum_res in all_results:
-            for _f in _sum_res.findings:
-                _sum_by_rule[_f.rule_id] = _sum_by_rule.get(_f.rule_id, 0) + 1
-                _sev_v = _f.severity.value if hasattr(_f.severity, "value") else str(_f.severity)
-                _sum_by_sev[_sev_v] = _sum_by_sev.get(_sev_v, 0) + 1
-        _top_rules = sorted(_sum_by_rule.items(), key=lambda kv: (-kv[1], kv[0]))[:5]
-        _elapsed_s = time.time() - _lint_start
-        # fail-on 配置兜底前置(与后文正式裁决段同一解析: CLI 显式优先, 否则配置级)
-        _eff_fail_on = fail_on or (lint_cfg.fail_on if lint_cfg is not None else None)
-        _md = _build_summary_markdown(
-            templates=templates,
-            total_findings=total_findings,
-            avg_score=avg_score,
-            by_rule=_top_rules,
-            by_sev=_sum_by_sev,
-            elapsed_s=_elapsed_s,
-            exit_code=_preview_exit_code(all_results, _eff_fail_on, gate, avg_score=avg_score),
-        )
+        # R382: 渲染迁 MarkdownSummaryAdapter; 这里只注入墙钟(确定性楔子契约: 墙钟在
+        # 契约外, 渲染函数本身纯)并处理 GITHUB_STEP_SUMMARY 副作用。
+        _view.elapsed_s = time.time() - _lint_start
+        _md = cast("str", get_adapter("summary").render(_view))
         click.echo(_md)
         # GITHUB_STEP_SUMMARY: GH Actions 原生 env — 存在时写文件(不进 stdout 协议面),
         # 不存在时零副作用(本地/其他 CI 完全不受影响)
@@ -829,52 +789,14 @@ def lint(
     elif fmt == "json":
         # R360-F6: json 落 stdout(此前 json 无 stdout 分支——扩展/CI 解析stdout
         # 只能拿到进度条+摘要=机器通道名存实亡, node spawn 实测复现)。
-        # 结构与 --output 报告同源(report_result_dicts 单一真源); stdout 纯净性
-        # 由 tests/test_r360_json_stdout_purity.py 钉死(进度/摘要/引导全排除)。
-        import json as _json
-
-        click.echo(
-            _json.dumps(
-                {
-                    "_report_type": "lint",
-                    "lint_target": target,
-                    "total_files": len(templates),
-                    "average_score": round(avg_score, 1),
-                    "total_findings": total_findings,
-                    "results": report_result_dicts(all_results),
-                },
-                ensure_ascii=False,
-                indent=2,
-            )
-        )
+        # R382: 结构与 --output 报告同源走 JsonAdapter(build_lint_report 单一真源);
+        # stdout 纯净性由 tests/test_r360_json_stdout_purity.py 钉死。
+        click.echo(cast("str", get_adapter("json").render(_view)))
     elif fmt == "cli":
-        from ai_prompt_toolkit.types import parse_location
-
-        for result in all_results:
-            if result.findings:
-                for f in result.findings:
-                    sev = f.severity.value if hasattr(f.severity, "value") else str(f.severity)
-                    # R348: critical 不得落回 '•'(最不起眼) — 与 summary/scan 面一致(🔴)
-                    marker = {"critical": "🔴", "high": "✗", "medium": "⚠", "low": "ℹ"}.get(sev, "•")
-                    prefix = "[MM] " if f.rule_id.startswith("MM-") else ""
-                    # R218: 统一走 location 契约（"" = 文件级 → 不显示行号）
-                    line1, col1 = parse_location(str(f.location or ""))
-                    if line1 is not None:
-                        loc = f" L{line1}" + (f":C{col1}" if col1 else "")
-                    else:
-                        loc = ""
-                    click.echo(f"  {marker} [{result.template_id}{loc}] {prefix}{f.rule_id}: {f.description}")
-                    if fix_hint:
-                        # P5-01: finding 级"下一步"内联(默认 off; ci_mode/机器面
-                        # 由 fmt=cli 分支天然排除, 与 deprecation 提示同纪律)
-                        _hint = f.remediation or ""
-                        if not _hint:
-                            from ai_prompt_toolkit.linter.rules import get_rule as _get_rule
-
-                            _hint_rule = _get_rule(f.rule_id)
-                            _hint = _hint_rule.remediation if _hint_rule else ""
-                        if _hint:
-                            click.echo(f"      修复: {_hint}")
+        # R382: finding 逐行渲染迁 CliTextAdapter(含 P5-01 fix hint); 调用方只负责
+        # echo 与下方 deprecation 提示(stderr 面编排不属格式渲染)。
+        for _line in cast("list[str]", get_adapter("cli").render(_view)):
+            click.echo(_line)
 
         # R233-P2-01: deprecation 迁移提示 — stderr 面(协议/机器通道 stdout 神圣,
         # --json/--stdio/ci_mode 一律不出现此提示); deprecate 不改裁决, 只加信号
@@ -1178,14 +1100,8 @@ def lint(
                     click.echo(dl)
 
     if output:
-        report_data = {
-            "_report_type": "lint",
-            "lint_target": target,
-            "total_files": len(templates),
-            "average_score": round(avg_score, 1),
-            "total_findings": total_findings,
-            "results": report_result_dicts(all_results),
-        }
+        # R382: 报告中性字典与 stdout(JSON) 同一真源(build_lint_report)
+        report_data = build_lint_report(_view)
         write_report(report_data, output, fmt=fmt)
         click.echo(f"报告: {output}")
 
@@ -1325,11 +1241,8 @@ def lint(
         sys.exit(verdict_to_exit_code(gate_result.verdict))
 
     if fmt == "sarif" and output:
-        # R348: SARIF uri 需目录前缀(PR 标注映射到文件) — 见 _build_sarif_path_map
-        sarif_data = _generate_sarif(all_results, target, _build_sarif_path_map(templates))
-        import json as _json
-
-        Path(output).write_text(_json.dumps(sarif_data, ensure_ascii=False, indent=2), encoding="utf-8")
+        # R348: SARIF uri 需目录前缀(PR 标注映射到文件) — path_map 已在 _view 内
+        Path(output).write_text(cast("str", get_adapter("sarif").render(_view)), encoding="utf-8")
         click.echo(f"SARIF报告: {output}")
     elif fmt == "html":
         from ai_prompt_toolkit.html_report import generate_html_report
@@ -1352,14 +1265,7 @@ def lint(
         click.echo(f"HTML报告: {html_path}")
     else:
         if output:
-            report_data = {
-                "_report_type": "lint",
-                "lint_target": target,
-                "total_files": len(templates),
-                "average_score": round(avg_score, 1),
-                "total_findings": total_findings,
-                "results": report_result_dicts(all_results),
-            }
+            report_data = build_lint_report(_view)
             write_report(report_data, output, fmt=fmt)
             click.echo(f"报告: {output}")
 
