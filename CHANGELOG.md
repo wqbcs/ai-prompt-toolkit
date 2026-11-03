@@ -2,6 +2,18 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.159] - 2026-11-03
+
+### Docs（R381：ADR 流程启动, 板行 P4-09）
+
+- `docs/decisions/` 落 **6 篇轻量 ADR**（不造重流程）：确定性零 LLM 楔子 / 增量门禁 /
+  缺口报告双口径 / 环境锁定（钉版+依赖快照+内核零依赖）/ 双基线棘轮 / 追加修复三判据。
+- 每篇固定五段：背景 · 决策 · 后果 · **被否方案**（防后人重试）· **机器护栏**（指向守它的测试/门禁步）。
+- `docs/decisions/index.md`：状态表 + "何时写 ADR" + 模板；MkDocs nav 新增「架构决策（ADR）」。
+- 素材全部来自既有事实（`CLAUDE.md`、01 §3/§4、`release_gate.py` 第 8/9/17 步、
+  `test_r224` / `test_r321_llm_boundary` / `test_r360_cli_fix_rules` / `test_r380_samples_library`），
+  零代码 diff；版本 v67.34.158 → v67.34.159。
+
 ## [v67.34.158] - 2026-11-03
 
 ### Docs（R380：缺口报告样例库, 板行 P5-06 / 19 清单 C-05）
