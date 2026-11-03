@@ -267,6 +267,16 @@ ID 或通配符）。`unknown_rule` 不立即红：规则 ID 打错=该豁免没
 - 特定模型/行业的条件编译模板：`prompt-cli compile -s tpl.md -c context.json`
 - 华为云/等保合规场景追加：`prompt-cli compliance -t ./prompts --format sarif`
 
+## 颜色与 NO_COLOR（本地人类面）
+
+- lint 人类面唯一的 ANSI 出口是 rich 进度条；`--color-theme default|monokai|solarized|nord|dracula`
+  只改变进度条配色（不影响 finding 文本）。
+- `NO_COLOR` 非空（任意值）即一律无色，**优先于 `--color-theme`**——对齐
+  [no-color.org](https://no-color.org/)：默认输出应尊重 `NO_COLOR`，主题名不是"强制上色"开关。
+- 机器面（`--format json|sarif|summary` 与 `--output` 落盘）始终零 ANSI、逐字节稳定，
+  与颜色设置完全无关。
+- `PROMPT_TOOLKIT_THEME=monokai` 等价于 `--color-theme monokai`；CLI 显式值优先于环境变量。
+
 ## 常见问答
 
 **Q: 和 promptfoo 什么关系？会冲突吗？**

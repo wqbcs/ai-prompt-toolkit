@@ -26,6 +26,57 @@ if TYPE_CHECKING:
 _SEV_MARKERS = {"critical": "🔴", "high": "✗", "medium": "⚠", "low": "ℹ"}
 _RANK = {"critical": 0, "high": 1, "medium": 2}
 
+# R378(P5-17/U-02): --color-theme 此前只 set PROMPT_TOOLKIT_THEME 环境变量、全仓无
+# 消费者=死选项(虚标能力)。rich Theme 可覆盖进度条 4 个样式键 —— 这是 lint 人类面
+# 唯一的 ANSI 出口(机器格式 json/summary 本就排除进度条, 非 TTY 无 ANSI, 行为零漂移)。
+# NO_COLOR 语义: rich 内置尊重(no_color=True 时样式整体剥离); 主题名≠"强制上色"开关,
+# 故 NO_COLOR=1 优先(no-color.org: 默认应尊重, 不为其提供覆盖开关)。
+_COLOR_THEMES: dict[str, dict[str, str]] = {
+    "monokai": {
+        "bar.complete": "#a6e22e",
+        "bar.finished": "#a6e22e",
+        "bar.back": "#49483e",
+        "progress.spinner": "#66d9ef",
+    },
+    "solarized": {
+        "bar.complete": "#859900",
+        "bar.finished": "#859900",
+        "bar.back": "#002b36",
+        "progress.spinner": "#268bd2",
+    },
+    "nord": {
+        "bar.complete": "#88c0d0",
+        "bar.finished": "#88c0d0",
+        "bar.back": "#4c566a",
+        "progress.spinner": "#81a1c1",
+    },
+    "dracula": {
+        "bar.complete": "#50fa7b",
+        "bar.finished": "#50fa7b",
+        "bar.back": "#44475a",
+        "progress.spinner": "#bd93f9",
+    },
+}
+
+
+def _resolve_theme_name(color_theme: str) -> str:
+    """CLI 显式 flag > 环境变量 PROMPT_TOOLKIT_THEME > 空(默认无主题)。"""
+    if color_theme != "default":
+        return color_theme
+    return os.environ.get("PROMPT_TOOLKIT_THEME", "").strip()
+
+
+def _build_color_theme(name: str) -> Any:
+    """主题名→rich Theme(未知/空= None=rich 默认配色); rich 缺失时 None(降级无主题)。"""
+    styles = _COLOR_THEMES.get(name)
+    if not styles:
+        return None
+    try:
+        from rich.theme import Theme
+    except ImportError:  # pragma: no cover — rich 为必装依赖, 兜底保可选性
+        return None
+    return Theme(styles)
+
 
 def _build_sarif_path_map(templates: list[Any]) -> dict[str, str]:
     """R348: SARIF uri 需目录前缀(PR 标注映射到文件) — template_id 是 basename,
@@ -264,7 +315,7 @@ def explain_cmd(rule_id: str, as_json: bool, no_metrics: bool) -> None:
     "--color-theme",
     type=click.Choice(["default", "monokai", "solarized", "nord", "dracula"]),
     default="default",
-    help="颜色主题",
+    help="颜色主题(仅进度条; NO_COLOR=1 时一律无色)",
 )
 @click.option("--html", "html_report", is_flag=True, help="生成交互式HTML报告(同--format html)")
 @click.option("--changed", "changed_only", is_flag=True, help="增量模式: 仅lint git变更/未提交文件")
@@ -581,8 +632,7 @@ def lint(
     tracer = get_tracer()  # 默认Noop零开销; PROMPT_TOOLKIT_TRACING=memory启用
     if html_report:
         fmt = "html"
-    if color_theme != "default":
-        os.environ["PROMPT_TOOLKIT_THEME"] = color_theme
+    _theme_name = _resolve_theme_name(color_theme)
     # R196: 显式标注消除dict[str, object].findings误报(all_results实为LintResult列表)
     all_results: list[LintResult] = []
     total_findings = 0
@@ -593,7 +643,7 @@ def lint(
         from rich.progress import BarColumn, Progress, SpinnerColumn, TaskProgressColumn, TextColumn
 
         _has_rich = True
-        console = Console()
+        console = Console(theme=_build_color_theme(_theme_name))
     except ImportError:
         _has_rich = False
 

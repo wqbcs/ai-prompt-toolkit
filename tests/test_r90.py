@@ -12,6 +12,8 @@ from ai_prompt_toolkit.cli_core import main
 
 
 def test_lint_color_theme_option():
+    """R378: 主题真接线 —— 旧断言只查"环境变量被 set"(无消费者=虚标); 本轮改为
+    断言 flag 真正产出可用主题对象(进度条样式可解析)。"""
     runner = CliRunner()
     with tempfile.TemporaryDirectory() as tmpdir:
         test_file = Path(tmpdir) / "test.md"
@@ -21,11 +23,13 @@ def test_lint_color_theme_option():
             os.chdir(tmpdir)
             result = runner.invoke(main, ["lint", "-t", str(test_file), "--color-theme", "monokai"])
             assert result.exit_code in (0, 1, 2)
-            # R319: 移除 `or True` 重言面 — 真实断言生效
-            assert os.environ.get("PROMPT_TOOLKIT_THEME") == "monokai"
+            from ai_prompt_toolkit.cli.commands.lint_commands import _build_color_theme
+
+            theme = _build_color_theme("monokai")
+            assert theme is not None
+            assert str(theme.styles["bar.complete"]) == "#a6e22e"
         finally:
             os.chdir(original_cwd)
-            os.environ.pop("PROMPT_TOOLKIT_THEME", None)
 
 
 def test_lint_html_flag():

@@ -2,6 +2,28 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.156] - 2026-11-03
+
+### Fixed（R378：`--color-theme` 死选项诚实接线 + NO_COLOR 语义, 板行 P5-17/19 清单 U-02）
+
+- **`--color-theme` 此前是死选项（虚标能力）**：旧实现只 `os.environ["PROMPT_TOOLKIT_THEME"] = ...`，
+  全仓零消费者——五个枚举值对任何输出零影响（R332 观测到"显式主题仍出 ANSI"的根因即在此：颜色
+  来自 rich 默认配色而非主题）。本轮以 rich `Theme` 覆盖进度条 4 个样式键完成真接线（monokai/
+  solarized/nord/dracula 四套），这是 lint 人类面唯一 ANSI 出口；finding 文本与机器格式零改动。
+- **NO_COLOR 语义定案并文档化**：`NO_COLOR` 非空一律无色且优先于 `--color-theme`（对齐
+  no-color.org——主题名不是"强制上色"开关）；`PROMPT_TOOLKIT_THEME` 保留为环境变量入口，
+  CLI 显式值优先。文档入 `docs/adoption.md`「颜色与 NO_COLOR」节。
+
+### Changed
+
+- 版本 v67.34.155 → v67.34.156（4 处: pyproject/__init__/README 徽章/npm 锁步）
+
+### 验证
+
+- 新增 `tests/test_r378_no_color_theme.py` 8 测试（主题构建/flag>env/未知主题降级/**TTY 模拟**
+  有主题出 ANSI、`NO_COLOR=1` 零 ANSI、端到端 NO_COLOR 压过显式主题）；`test_r90` 旧"只查
+  环境变量被 set"的虚标断言改为断言真实主题对象 | 全量 pytest 7341 passed 基线 → 7349
+
 ## [v67.34.155] - 2026-11-02
 
 ### Added（R376：MkDocs Material 文档站, 板行 P5-12/19 清单 C-03）
