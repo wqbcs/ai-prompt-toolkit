@@ -2,6 +2,23 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.164] - 2026-11-03
+
+### Changed（R385：P4-08 文档架构 · 迁移清单 + Batch 1）
+
+- **先立清单，不一把梭**：新增 `docs/planning/R385_P4-08_文档迁移清单.md` ——
+  Diátaxis 四象限→`guide/reference/decisions/planning` 映射（选型理由 + 被否方案），
+  全量 `docs/` 文件→目标目录/批次/入站引用风险表，B1-B4 批次与前置条件。
+- **Batch 1（零/低入站引用 5 篇，`git mv` 保历史）**：
+  `stdio-protocol.md → docs/reference/`；`pypi-trusted-publishing.md` /
+  `OSC2026-参赛示例.md` / `prompt-preflight-hook.md` / `release_checklist.md →
+  docs/guide/`。
+- **同步引用**：`mkdocs.yml` nav（修 1 条 + 新增 4 条）、`.github/workflows/release.yml`
+  注释、`distribution/homebrew/ai-prompt-toolkit.rb` 注释、`docs/rfc-score-v2.md` 链接。
+- **验证**：`mkdocs build` rc=0 且 moved 文件零警告（strict 模式既有 2 条 ADR
+  相对链接警告为存量，不在本轮范围）；planning 历史引用不改写（轮次记录属性）。
+- 版本 v67.34.163 → v67.34.164。
+
 ## [v67.34.163] - 2026-11-03
 
 ### Added（R385：P2-07 剩余子项 — SARIF baseline 增量语义）

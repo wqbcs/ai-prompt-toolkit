@@ -51,7 +51,7 @@
 | Quality Gate | linter/quality_gate.py `min_score=60` | 语义重校（通过率 60 ≈ 扣分制 ?） |
 | 等级映射 | cli_helpers.lint_grade（A≥90/B≥75/C≥60） | 与扣分分布重新对齐 |
 | Badge/Scorecard | security/badge.py、prompt_scorecard.py | 独立评分体系，需决策是否合并 |
-| 演示资产 | demo.sh、docs/OSC2026-参赛示例.md | 输出文案与数字 |
+| 演示资产 | demo.sh、docs/guide/OSC2026-参赛示例.md | 输出文案与数字 |
 | 测试断言 | lint score 精确断言 ~10 处 + 快照（test_r178 score 字段） | 数值更新 |
 
 ## 低价值陷阱警示

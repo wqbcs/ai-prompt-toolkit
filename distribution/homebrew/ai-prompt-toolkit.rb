@@ -3,7 +3,7 @@
 # 版本与 PyPI 锁步：每次发版同步 bump `version`（渠道矩阵 =
 # docs/planning/06_发布与采用.md；单一真源纪律同 npm 包装器）。
 #
-# 用户侧动作（tap 仓库, 见 docs/pypi-trusted-publishing.md §G）:
+# 用户侧动作（tap 仓库, 见 docs/guide/pypi-trusted-publishing.md §G）:
 #   brew tap wqbcs/tap https://github.com/wqbcs/homebrew-tap.git
 #   brew install ai-prompt-toolkit
 #

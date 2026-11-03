@@ -62,7 +62,11 @@ nav:
   - LSP 编辑器接入: lsp-setup.md
   - MCP 接入: mcp-setup.md
   - 与 promptfoo 互补: promptfoo-coexistence.md
-  - Prompt 预检钩子: prompt-preflight-hook.md
+  - Prompt 预检钩子: guide/prompt-preflight-hook.md
+  - 发布 SOP: guide/release_checklist.md
+  - PyPI/npm/Homebrew 发布: guide/pypi-trusted-publishing.md
+  - OSC2026 参赛示例: guide/OSC2026-参赛示例.md
+  - STDIO 机器协议: reference/stdio-protocol.md
   - Provider 矩阵: provider-matrix.md
   - MITRE ATLAS 映射: mitre-atlas-mapping.md
   - 已知漏检台账: known_misses.md
