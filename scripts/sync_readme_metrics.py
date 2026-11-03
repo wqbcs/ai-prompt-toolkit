@@ -15,6 +15,8 @@ R329: 三语 + 文档数字护栏扩展(R328 下一轮建议②):
   (README 自声明"步数以 build_steps() 为单一真源, 不硬编码计数"而正文硬编码 29)
 - 单一真源: 运行时注册表 + pytest --collect-only + baselines 双基线 +
   build_steps() + providers/_PROVIDER_TYPE_MAP(静态解析, 同 check_readme_metrics_drift 形态)
+- R386: MkDocs 站点首页 docs/index.md 的测试数/版本纳入本脚本(此前三语 README
+  覆盖而首页漏网, P3-17 R385 抽查抓到 v67.34.154/7341 漂移)
 
 用法:
     python scripts/sync_readme_metrics.py            # 报告+exit 1(漂移时)
@@ -326,6 +328,28 @@ def _main_extra_issues(text: str, facts: dict[str, object]) -> list[str]:
     return issues
 
 
+def _docs_index_issues(facts: dict[str, object]) -> list[str]:
+    """R386: 站点首页 docs/index.md 的测试数/版本必须与真值一致。
+
+    根因: sync_badges/sync_readme_metrics 只覆盖三语 README, MkDocs 首页长期
+    停留在旧版本(v67.34.154/7341 tests, P3-17 R385 抽查抓到)。纳入本脚本后,
+    gate 第 12 步会因首页漂移而红, 强制升版轮同步。
+    """
+    issues: list[str] = []
+    path = ROOT / "docs" / "index.md"
+    if not path.exists():
+        return [f"docs/index: 文件缺失 {path}"]
+    text = path.read_text(encoding="utf-8")
+    m = re.search(r"\*\*(\d+)\*\*\s*测试全绿\s*·\s*版本\s*\*\*v([\w.]+)\*\*", text)
+    if m is None:
+        return ["docs/index: 未找到 '**N** 测试全绿 · 版本 **vX**' 形态(面已变更, 需更新本脚本正则)"]
+    if m.group(1) != str(facts["tests"]):
+        issues.append(f"docs/index/测试数: 首页={m.group(1)} 真值={facts['tests']}")
+    if m.group(2) != str(facts["version"]):
+        issues.append(f"docs/index/版本: 首页=v{m.group(2)} 真值=v{facts['version']}")
+    return issues
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="README指标动态化核对(三语+文档数字护栏)")
     parser.add_argument("--json", action="store_true", help="输出JSON")
@@ -347,6 +371,7 @@ def main() -> int:
 
     # R329: 主 README 新护栏 + 三语镜像护栏
     issues: list[str] = list(_main_extra_issues(readme_text, facts))
+    issues.extend(_docs_index_issues(facts))
     for lang, path in MIRRORS.items():
         if not path.exists():
             issues.append(f"{lang}/镜像: 文件缺失 {path}")

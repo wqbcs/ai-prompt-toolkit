@@ -2,6 +2,19 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.167] - 2026-11-03
+
+### Added（R386：站点首页数字纳入 sync 护栏）
+
+- `scripts/sync_readme_metrics.py` 新增 `_docs_index_issues()`：解析
+  `docs/index.md` 的「**N** 测试全绿 · 版本 **vX**」，与 `_facts()` 同一真源
+  （pytest --collect-only + `__version__`）比对；漂移时 exit 1 → gate 第 12 步
+  直接红，堵住 P3-17 R385 抓到的首页长期漂移（7341 tests / v67.34.154 根因）。
+- 新增 `tests/test_r386_docs_index_sync.py`（2 测试）：真值一致 + 旧数字可检出
+  （测试数/版本各一条 issue）。
+- `docs/index.md` 同步为 **7381** tests / **v67.34.167**。
+- 版本 v67.34.166 → v67.34.167。
+
 ## [v67.34.166] - 2026-11-03
 
 ### Changed（R386：P4-08 Batch 2 — 分区导航 + 11 篇文档迁移）
