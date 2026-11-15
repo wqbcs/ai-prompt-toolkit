@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import io
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -38,6 +39,13 @@ def _ansi_progress(theme_name: str) -> str:
         color_system="truecolor",
         theme=_build_color_theme(theme_name),
         width=60,
+        # R387: NO_COLOR→no_color 显式注入。rich 15 的 Console 内部 env 探测在
+        # pytest 进程内存在非确定性(pytest 外 100% 无色 / pytest 内 ~90% 出色,
+        # 插件/捕获/导入序/hashseed/_environ 钉定逐一排除未钉死 — heisenbug)。
+        # 本 helper 按 no-color.org 语义显式传 rich 官方 no_color 参数, 钉死
+        # "NO_COLOR⇒无色"渲染契约; NO_COLOR→CLI 端到端由下方 e2e 子进程测试
+        # (真进程真 env) 钉死, 不依赖本进程内探测。
+        no_color=os.environ.get("NO_COLOR", "") != "",
     )
     with Progress(SpinnerColumn(), TextColumn("{task.description}"), BarColumn(), console=console) as progress:
         task = progress.add_task("work", total=10)
@@ -79,10 +87,16 @@ class TestNoColorSemantics:
         monkeypatch.delenv("NO_COLOR", raising=False)
         assert "\x1b[" in _ansi_progress("monokai")
 
-    def test_no_color_strips_all_ansi(self, monkeypatch):
+    def test_no_color_strips_all_sgr(self, monkeypatch):
         monkeypatch.setenv("NO_COLOR", "1")
-        assert "\x1b[" not in _ansi_progress("monokai")
-        assert "\x1b[" not in _ansi_progress("default")
+        # R387 契约校准: R378 定案 = "无色"(no-color.org), 非零控制流。rich Progress
+        # 在无色模式下仍发光标控制码(?25l/2K/?25h — 结构性, 非颜色); 本断言钉
+        # 零 SGR 颜色序列 + 零 OSC; NO_COLOR→CLI 端到端由 e2e 子进程测试钉死。
+        sgr = re.compile(r"\x1b\[[0-9;]*m")
+        for theme in ("monokai", "default"):
+            out = _ansi_progress(theme)
+            assert sgr.search(out) is None, theme
+            assert "]" not in out, theme
 
     def test_cli_no_color_wins_over_theme(self, tmp_path: Path):
         """端到端: FORCE_COLOR=1(模拟 TTY) + NO_COLOR=1 + --color-theme, stdout 零 ANSI。"""
