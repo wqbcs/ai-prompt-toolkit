@@ -7,7 +7,7 @@
 
 | 文档 | 用途 |
 |---|---|
-| [规则文档（271 条）](../rules.md) | 规则总索引；逐条页在 `docs/rules/`（由 `gen_rules_doc.py` 生成） |
+| [规则文档（271 条）](rules.md) | 规则总索引；逐条页在 `docs/reference/rules/`（由 `gen_rules_doc.py` 生成） |
 | [STDIO 机器协议](stdio-protocol.md) | `lint --stdio` 的行级 JSON 协议 |
 | [Templates 高优 backlog](../templates_high_backlog.md) | 内置模板质量待办（内部条目，后续迁 planning） |
 
@@ -26,9 +26,9 @@
 |---|---|
 | [规则漏检率基线](规则漏检率基线.md) | golden 探针漏检率（该报的报了吗） |
 | [规则误报率基线](规则误报率基线.md) | 干净样本误报率（不该报的别报） |
-| [已知漏检台账](../known_misses.md) | 已确认不覆盖的攻击面（诚实边界） |
-| [运营点数据页](../operating_curve.md) | 双基线时间序列与运营点 |
-| [缺口报告](../gap_report.md) | 检测缺口聚合报告 |
+| [已知漏检台账](known_misses.md) | 已确认不覆盖的攻击面（诚实边界） |
+| [运营点数据页](operating_curve.md) | 双基线时间序列与运营点 |
+| [缺口报告](gap_report.md) | 检测缺口聚合报告 |
 | [缺口报告样例库](../samples/index.md) | 报告样例 |
 
 > 生成/校验入口见 `scripts/check_miss_rate.py`、`scripts/check_false_positives.py`、

@@ -2,7 +2,7 @@
 
 - 状态：已采纳
 - 日期：2026-11-03
-- 关联：[gap_report.md](../gap_report.md) · [samples 样例库](../samples/index.md) · `gap_report.py`
+- 关联：[gap_report.md](../reference/gap_report.md) · [samples 样例库](../samples/index.md) · `gap_report.py`
 
 ## 背景
 

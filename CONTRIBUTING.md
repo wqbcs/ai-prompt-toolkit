@@ -113,7 +113,7 @@ test: 简短描述
 | agent_security | P191-P195 | AI Agent 安全规则（权限/工具约束/CoT 隔离/协调/记忆） |
 
 > P196–P271 后续规则族（如 P269 混排 / P270 中文 agent 配置注入 / P271 多模态输入门）
-> 见 [docs/rules.md](docs/rules.md) 全量清单。
+> 见 [docs/reference/rules.md](docs/reference/rules.md) 全量清单。
 
 ### 其他扩展点
 

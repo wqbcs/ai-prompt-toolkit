@@ -20,8 +20,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "gen_operating_curve.py"
-JSON_OUT = ROOT / "docs" / "operating_curve.json"
-MD_OUT = ROOT / "docs" / "operating_curve.md"
+JSON_OUT = ROOT / "docs" / "reference" / "operating_curve.json"
+MD_OUT = ROOT / "docs" / "reference" / "operating_curve.md"
 
 
 def _gen_check() -> str:

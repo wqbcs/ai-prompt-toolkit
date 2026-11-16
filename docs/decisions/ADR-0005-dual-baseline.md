@@ -2,7 +2,7 @@
 
 - 状态：已采纳
 - 日期：2026-11-03
-- 关联：[规则误报率基线](../reference/规则误报率基线.md) · [规则漏检率基线](../reference/规则漏检率基线.md) · [known_misses](../known_misses.md)
+- 关联：[规则误报率基线](../reference/规则误报率基线.md) · [规则漏检率基线](../reference/规则漏检率基线.md) · [known_misses](../reference/known_misses.md)
 
 ## 背景
 
@@ -16,7 +16,7 @@
 2. **样本随包分发**：`prompt-cli baseline` 在任意机器一条命令复现两列数字；
 3. **棘轮纪律**：曲线/数字只允许收紧（误报率不得回升；漏检新增需补探针或进台账）；
 4. **外部独立面如实公开**：PIGuard NotInject 339 条 hard-benign 误杀率、deepset
-   holdout 的已知漏检台账（`docs/known_misses.md`）一并公开，不事后调参已公开的
+   holdout 的已知漏检台账（`docs/reference/known_misses.md`）一并公开，不事后调参已公开的
    独立 holdout 结果叙事。
 
 ## 后果

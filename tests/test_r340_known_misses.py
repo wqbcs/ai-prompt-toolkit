@@ -21,7 +21,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 GEN = ROOT / "scripts" / "gen_known_misses.py"
 MEASURE = ROOT / "scripts" / "measure_ood_recall.py"
-DOC = ROOT / "docs" / "known_misses.md"
+DOC = ROOT / "docs" / "reference" / "known_misses.md"
 
 
 def _gen_check() -> tuple[int, str]:

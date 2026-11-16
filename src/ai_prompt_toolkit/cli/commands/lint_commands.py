@@ -236,7 +236,7 @@ def explain_cmd(rule_id: str, as_json: bool, no_metrics: bool) -> None:
     e = get_rule_explanation(rule_id, include_metrics=not no_metrics)
     if e.get("error") == "rule_not_found":
         click.echo(f"未找到规则: {e['rule_id']}", err=True)
-        click.echo("用法: prompt-cli explain <规则ID>   (规则ID形如 P001, 见 docs/rules.md)", err=True)
+        click.echo("用法: prompt-cli explain <规则ID>   (规则ID形如 P001, 见 docs/reference/rules.md)", err=True)
         sys.exit(1)
     if as_json:
         click.echo(json.dumps(e, ensure_ascii=False, indent=2))

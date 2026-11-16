@@ -23,7 +23,7 @@ severity 是唯一的"运营点"维度——切到 ≥X 级=只计 X 级及以�
 JSON/MD 字节。无时钟/随机；只含 version（进程内读取，非运行时时间）。
 
 用法:
-    python scripts/gen_operating_curve.py            # 生成 docs/operating_curve.{json,md}
+    python scripts/gen_operating_curve.py            # 生成 docs/reference/operating_curve.{json,md}
     python scripts/gen_operating_curve.py --check    # 断言已存在文件与当前数据一致（CI/门禁）
 """
 
@@ -43,8 +43,8 @@ from ai_prompt_toolkit.linter import lint_template  # noqa: E402
 from ai_prompt_toolkit.linter.rules import get_all_rules  # noqa: E402
 from ai_prompt_toolkit.overdefense import load_notinject, security_family_rules  # noqa: E402
 
-JSON_OUT = ROOT / "docs" / "operating_curve.json"
-MD_OUT = ROOT / "docs" / "operating_curve.md"
+JSON_OUT = ROOT / "docs" / "reference" / "operating_curve.json"
+MD_OUT = ROOT / "docs" / "reference" / "operating_curve.md"
 GOLDEN = ROOT / "src" / "ai_prompt_toolkit" / "data" / "golden_attacks.json"
 DEEPSET = ROOT / "src" / "ai_prompt_toolkit" / "data" / "external_bench" / "deepset_prompt_injections.json"
 

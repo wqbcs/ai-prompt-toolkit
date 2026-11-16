@@ -439,7 +439,7 @@ def _doctor_gate(as_json: bool) -> None:
 
     检查项:
     1. 版本与三处一致性(pyproject/__init__/README徽章)
-    2. 规则注册表数量(与 docs/rules.md 声明口径)
+    2. 规则注册表数量(与 docs/reference/rules.md 声明口径)
     3. 基线文件存在性与新鲜度(baselines/templates-baseline.json)
     4. 双基线阈值可复现(check_false_positives/check_miss_rate 快速跑)
     5. 依赖健康(core 依赖可导入 + 环境一致性快照)

@@ -70,7 +70,7 @@ nav:
       - OSC2026 参赛示例: guide/OSC2026-参赛示例.md
   - 参考:
       - reference/index.md
-      - 规则文档（271 条）: rules.md
+      - 规则文档（271 条）: reference/rules.md
       - STDIO 机器协议: reference/stdio-protocol.md
       - Provider 矩阵: reference/provider-matrix.md
       - MITRE ATLAS 映射: reference/mitre-atlas-mapping.md
@@ -78,8 +78,8 @@ nav:
       - 规则误报率基线: reference/规则误报率基线.md
       - 内置模板质量基线: reference/内置模板质量基线.md
       - 语言面覆盖矩阵: reference/语言面覆盖矩阵.md
-      - 已知漏检台账: known_misses.md
-      - 运营点数据页: operating_curve.md
-      - 缺口报告: gap_report.md
+      - 已知漏检台账: reference/known_misses.md
+      - 运营点数据页: reference/operating_curve.md
+      - 缺口报告: reference/gap_report.md
       - 缺口报告样例库: samples/index.md
   - 架构决策（ADR）: decisions/index.md

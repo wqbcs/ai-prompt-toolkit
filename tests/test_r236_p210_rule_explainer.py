@@ -5,7 +5,7 @@
    --json 可解析 / 默认面跑双基线 / 规则ID大小写不敏感
 2. rule_explainer 单一真源: 注册表全覆盖(文档面=命令面, 零硬编码) + 未知规则错误形态
    + 弃用字段 + OWASP 名解析 + 渲染确定性
-3. gen_rules_doc 扩展: 主表规则ID链接至 docs/rules/Pxxx.md, 每规则页与 explain 同源
+3. gen_rules_doc 扩展: 主表规则ID链接至 docs/reference/rules/Pxxx.md, 每规则页与 explain 同源
    (纯函数), 重生成逐字节一致(确定性楔子), 落盘面与注册表逐字节一致, --check 内核幂等绿
    (与 CI Docs drift check 同一入口)
 4. 补 R235-P3-16 digest `prompt-cli explain <规则ID>` 悬空引用断链: 命令存在
@@ -148,7 +148,7 @@ class TestGenRulesDocPerRulePages:
         # 已生成的主文档+每规则页与当前注册表逐字节一致(收口纪律: 升版后必跑 gen_rules_doc)
         mod = _load_gen_rules_doc()
         problems, _ = mod.run_check()
-        assert problems == [], f"docs/rules 面与注册表漂移: {problems}"
+        assert problems == [], f"docs/reference/rules 面与注册表漂移: {problems}"
 
     def test_check_mode_clean_tree(self):
         # --check 内核幂等绿(与 CI Docs drift check 同一入口; 树已生成时零问题)

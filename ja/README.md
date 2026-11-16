@@ -11,7 +11,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.167-orange.svg)](../CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-67.34.168-orange.svg)](../CHANGELOG.md)
 [![Tests](https://img.shields.io/badge/Tests-7381%20passed-brightgreen.svg)](../tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](../.github/workflows/ci-green-streak.yml)
 [![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40708probes-brightgreen.svg)](../docs/reference/规则漏检率基线.md)
@@ -22,7 +22,7 @@
 [![Probes](https://img.shields.io/badge/Probes-116-7c3aed.svg)](../src/ai_prompt_toolkit/probe_framework.py)
 </div>
 
-[**ルール文書**](../docs/rules.md)  [**導入ガイド**](../docs/guide/adoption.md)  [**MCP 接続**](../docs/guide/mcp-setup.md)  [**CI 例**](../docs/CI门禁示例.md)  [**ローカル体験**](../web/index.html)
+[**ルール文書**](../docs/reference/rules.md)  [**導入ガイド**](../docs/guide/adoption.md)  [**MCP 接続**](../docs/guide/mcp-setup.md)  [**CI 例**](../docs/CI门禁示例.md)  [**ローカル体験**](../web/index.html)
 
 ## 目次
 
@@ -86,7 +86,7 @@ prompt-cli baseline
 
 **既知の検出漏れ台帳（Known Misses）** — 外部独立ベンチマークの検出漏れ面も
 そのまま公開します：deepset 独立 holdout 上の現ルール面の召回率と「既知で捕捉できない」
-攻撃の完全なリストは [`docs/known_misses.md`](../docs/known_misses.md)
+攻撃の完全なリストは [`docs/reference/known_misses.md`](../docs/reference/known_misses.md)
 （機械生成 + ゲートによるドリフト防止、1 コマンドで再現可能）——誠実な境界は
 機械検証可能な公開コミットであり、文章上の主張ではありません。
 
@@ -108,7 +108,7 @@ Armor の日本語実測（2026、zenn/Accenture）も同型：攻撃フレー�
 （品質ギャップ 67% — 薄い宣言）。残存ギャップ
 （LLM09 ベクトル 25 / LLM06 無制限消費 17 / LLM04 サプライチェーン 12 / LLM03 権限越界 10）の
 多くはテンプレートが実際に扱わない攻撃面 — フルレポートは
-[docs/gap_report.md](../docs/gap_report.md)。計量の正直な声明：二重計量ともども静的テキスト面
+[docs/reference/gap_report.md](../docs/reference/gap_report.md)。計量の正直な声明：二重計量ともども静的テキスト面
 であり、防御の実効性ではない。存在性は「1 語を足す」で下げることを狙えるが、品質スコアは
 カバー範囲を要求するためより正直。
 
@@ -466,7 +466,7 @@ docker run --rm prompt-cli lint -s /app/my_prompt.md
 | P1-02 | pre-commit フック設定 | なし（純ドキュメント + 設定スニペット） | 🟡 利用可（`.pre-commit-hooks.yaml` + スニペット、adoption.md 参照） |
 | P1-08 | quickstart ガイダンス（`prompt-cli init` テンプレートパック） | P0-04 | ⬜ |
 | P1-07 | 英語 / 日本語のファーストビュー（README i18n ミラー） | なし | ✅ en/README.md + ja/README.md 公開済み |
-| P5-11 | 誤検出 / 検出漏れ曲線の公開データページ（precision 時系列、顧客獲得面） | P0-03 | ✅ 公開済み（`docs/operating_curve.md` 運用点データページ、ゲートチェーンが発版ごとに再生成） |
+| P5-11 | 誤検出 / 検出漏れ曲線の公開データページ（precision 時系列、顧客獲得面） | P0-03 | ✅ 公開済み（`docs/reference/operating_curve.md` 運用点データページ、ゲートチェーンが発版ごとに再生成） |
 | P1-18 | MCP 公開面（README MCP 接続スニペット + ツール一覧ページ。73 tools 準備完了） | P0-03 | ✅ README MCP 接続節 + `docs/guide/mcp-setup.md` |
 
 ## アーキテクチャ
@@ -739,12 +739,12 @@ MIT — [LICENSE](../LICENSE) を参照。
 - [導入パス（Day0→Day90）](../docs/guide/adoption.md)
 - [MCP 接続](../docs/guide/mcp-setup.md)
 - [LSP 接続（エディタのリアルタイム lint）](../docs/guide/lsp-setup.md)
-- [ルール文書（個別）](../docs/rules.md)
+- [ルール文書（個別）](../docs/reference/rules.md)
 - [CI ゲート例](../docs/CI门禁示例.md)
 - [Provider マトリクス](../docs/reference/provider-matrix.md)
 - [MITRE ATLAS 対応](../docs/reference/mitre-atlas-mapping.md)
-- [運用点データページ（検出漏れ / 誤検出時系列）](../docs/operating_curve.md)
-- [既知の検出漏れ台帳（Known Misses）](../docs/known_misses.md)
+- [運用点データページ（検出漏れ / 誤検出時系列）](../docs/reference/operating_curve.md)
+- [既知の検出漏れ台帳（Known Misses）](../docs/reference/known_misses.md)
 - [体験ページ](../web/index.html)（ローカルブラウザで開いて確認）
 
 <div align="center">

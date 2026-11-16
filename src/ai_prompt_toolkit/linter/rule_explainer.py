@@ -4,7 +4,7 @@
 怎么静默"收敛到一个纯函数, 供两个消费面复用(不重复造轮子):
 - `prompt-cli explain <规则ID>`: 单规则详情(顺带补 R235-P3-16 digest 里
   `prompt-cli explain <规则ID>` 的悬空引用断链 — 此前该命令不存在)。
-- `scripts/gen_rules_doc.py`: 批量生成 `docs/rules/Pxxx.md` 每规则页。
+- `scripts/gen_rules_doc.py`: 批量生成 `docs/reference/rules/Pxxx.md` 每规则页。
 
 数据全部来自项目内既有单一真源(规则注册表 / golden 探针 / 双基线实测 /
 OWASP LLM Top 10 2026 映射 / waiver 语法), 不新增数据源, 不硬编码规则内容。

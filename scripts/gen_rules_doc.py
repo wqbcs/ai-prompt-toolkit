@@ -1,10 +1,10 @@
-"""规则文档自动生成器 — 从规则注册表真实渲染 docs/rules.md 与每规则页 docs/rules/Pxxx.md (C1)
+"""规则文档自动生成器 — 从规则注册表真实渲染 docs/reference/rules.md 与每规则页 docs/reference/rules/Pxxx.md (C1)
 
 替代手工维护: 规则ID/类别/严重级/OWASP映射/中英描述/修复建议/可自动修复标记
 全部来自运行时注册表, 保证与代码一致。
 
 用法:
-    python scripts/gen_rules_doc.py            # 重新生成 docs/rules.md + docs/rules/Pxxx.md
+    python scripts/gen_rules_doc.py            # 重新生成 docs/reference/rules.md + docs/reference/rules/Pxxx.md
     python scripts/gen_rules_doc.py --check    # 校验是否漂移(不一致则exit 1, 供CI)
 
 R236-P2-10: 每规则详情页由 `linter/rule_explainer.py` 单一真源批量生成(与
@@ -22,8 +22,8 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOC_PATH = ROOT / "docs" / "rules.md"
-RULES_DIR = ROOT / "docs" / "rules"
+DOC_PATH = ROOT / "docs" / "reference" / "rules.md"
+RULES_DIR = ROOT / "docs" / "reference" / "rules"
 _PAGE_RE = re.compile(r"^P\d{3}\.md$")
 
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
@@ -60,7 +60,9 @@ def build_all() -> tuple[str, dict[str, str]]:
         f"修复引擎/LSP Quick Fix 再覆盖另{union_fixable_count - cli_fixable_count}条"
     )
     lines.append(f"- **OWASP**: 对应 {OWASP_LLM_TOP_10_2026_LABEL} 映射(如 LLM01=提示注入)")
-    lines.append("- **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)")
+    lines.append(
+        "- **每规则页**: 表内规则ID链接至 `docs/reference/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)"
+    )
     if synonym_note:
         lines.append(f"- **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): {synonym_note}")
     lines.append("")
@@ -123,7 +125,7 @@ def run_check() -> tuple[list[str], int]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="生成/校验规则文档")
     parser.add_argument(
-        "--check", action="store_true", help="校验docs/rules.md与docs/rules/是否与注册表一致(漂移则exit 1)"
+        "--check", action="store_true", help="校验docs/reference/rules.md与docs/reference/rules/是否与注册表一致(漂移则exit 1)"
     )
     args = parser.parse_args()
 
@@ -134,7 +136,7 @@ def main() -> None:
                 print(f"FAIL: {p}")
             print("请运行 python scripts/gen_rules_doc.py 重新生成")
             sys.exit(1)
-        print(f"OK: docs/rules.md + {page_count} 个每规则页与注册表一致")
+        print(f"OK: docs/reference/rules.md + {page_count} 个每规则页与注册表一致")
         return
     content, pages = build_all()
     DOC_PATH.write_text(content, encoding="utf-8")

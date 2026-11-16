@@ -2,14 +2,14 @@
 
 > 本文件由 `scripts/gen_rules_doc.py` 从规则注册表自动生成, 请勿手工编辑
 >
-> 版本: v67.34.167 | 总规则: 271 | 可自动修复: 183
+> 版本: v67.34.168 | 总规则: 271 | 可自动修复: 183
 
 ## 图例
 
 - **严重级**: critical > high > medium > low > info
 - **可自动修复**: 标记 ✂ 的规则有自动修复路径(合计183条)——`prompt-cli lint --fix` 默认自动应用116条安全子集，修复引擎/LSP Quick Fix 再覆盖另67条
 - **OWASP**: 对应 OWASP LLM Top 10 2026 映射(如 LLM01=提示注入)
-- **每规则页**: 表内规则ID链接至 `docs/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
+- **每规则页**: 表内规则ID链接至 `docs/reference/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)
 - **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): P094←P130
 
 ## 规则类别统计

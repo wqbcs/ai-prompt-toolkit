@@ -2,6 +2,28 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.168] - 2026-11-03
+
+### Changed（R386：P4-08 B3 — 生成器输出迁入 docs/reference）
+
+- 生成器硬编码路径改造（先改生成器/gate/tests 读取路径，再 `git mv` 目录）：
+  - `scripts/gen_rules_doc.py`：`docs/rules.md` + `docs/rules/P*.md`
+    → `docs/reference/rules.md` + `docs/reference/rules/P*.md`
+  - `scripts/gen_operating_curve.py`：`docs/operating_curve.{json,md}`
+    → `docs/reference/operating_curve.{json,md}`
+  - `scripts/gen_known_misses.py`：`docs/known_misses.md` → `docs/reference/known_misses.md`
+  - `docs/gap_report.md` → `docs/reference/gap_report.md`（无生成器，git mv 归位）
+- 同步消费面路径：`tests/test_r258_operating_curve.py`、`tests/test_r340_known_misses.py`、
+  `rule_explainer.py`/`cli_core.py`/`lint_commands.py` 文案、三语 README（rules/operating_curve/
+  known_misses/gap_report 链接）、`docs/index.md`、`docs/reference/index.md`、
+  `mkdocs.yml`、`CONTRIBUTING.md`、ADR-0003/0005、`project_wiki/human/PROJECT_WIKI.md`、
+  `web/index.html`。
+- 数据面豁免：`docs/baseline_history.jsonl` / `docs/overdefense_history.jsonl`
+  保留 docs 根（gate 追加路径）。
+- 验证：27 passed（r258/r340/r236）；`mkdocs build` 仅剩 2 条存量警告
+  （ADR-0001/0006 指向仓库根/源码）。
+- 版本 v67.34.167 → v67.34.168。
+
 ## [v67.34.167] - 2026-11-03
 
 ### Added（R386：站点首页数字纳入 sync 护栏）

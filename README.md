@@ -10,7 +10,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.167-orange.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-67.34.168-orange.svg)](CHANGELOG.md)
 [![Tests](https://img.shields.io/badge/Tests-7381%20passed-brightgreen.svg)](tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](.github/workflows/ci-green-streak.yml)
 [![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40708probes-brightgreen.svg)](docs/reference/规则漏检率基线.md)
@@ -21,7 +21,7 @@
 [![Probes](https://img.shields.io/badge/Probes-116-7c3aed.svg)](src/ai_prompt_toolkit/probe_framework.py)
 </div>
 
-[**规则文档**](docs/rules.md)  [**采用路径**](docs/guide/adoption.md)  [**MCP 接入**](docs/guide/mcp-setup.md)  [**CI 门禁示例**](docs/CI门禁示例.md)  [**本地体验**（先跑 `python scripts/playground.py`）](web/index.html)
+[**规则文档**](docs/reference/rules.md)  [**采用路径**](docs/guide/adoption.md)  [**MCP 接入**](docs/guide/mcp-setup.md)  [**CI 门禁示例**](docs/CI门禁示例.md)  [**本地体验**（先跑 `python scripts/playground.py`）](web/index.html)
 
 ## 目录
 
@@ -252,14 +252,14 @@ docker run --rm prompt-cli lint -s /app/my_prompt.md
 | P1-02 | pre-commit 钩子配置 | 无（纯文档+配置片段） | 🟡 可用（`.pre-commit-hooks.yaml` + 配置片段, 见 adoption.md） |
 | P1-08 | quickstart 引导（`prompt-cli init` 模板包） | P0-04 | ⬜ |
 | P1-07 | 英文/日文首屏（README i18n 镜像） | 无 | ✅ en/README.md + ja/README.md 已上线 |
-| P5-11 | 误报/漏检曲线公开数据页（precision 时间序列，获客面） | P0-03 | ✅ 已发布（`docs/operating_curve.md` 运营点数据页, 门禁链每次发版重生成） |
+| P5-11 | 误报/漏检曲线公开数据页（precision 时间序列，获客面） | P0-03 | ✅ 已发布（`docs/reference/operating_curve.md` 运营点数据页, 门禁链每次发版重生成） |
 | P1-18 | MCP 发布面（README MCP 接入片段+工具清单页；73 tools 已就绪） | P0-03 | ✅ README MCP 接入节 + `docs/guide/mcp-setup.md` |
 
 ## 为什么可信
 
 **误报率收紧史**（每轮从 `docs/baseline_history.jsonl` 确定性重生成，逐字节一致；
 固定刻度 0–10%，曲线不随数据缩放；行业报告口径=固定低 FPR 下的检出率
-（recall@fixed-FPR），本曲线 + 运营点数据页 [`docs/operating_curve.md`](docs/operating_curve.md)
+（recall@fixed-FPR），本曲线 + 运营点数据页 [`docs/reference/operating_curve.md`](docs/reference/operating_curve.md)
 是该口径的机器可复现形态）：
 
 [![Baseline Trend](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/baseline-trend.svg)](docs/baseline_history.jsonl)
@@ -275,7 +275,7 @@ docker run --rm prompt-cli lint -s /app/my_prompt.md
 
 **已知漏检台账（Known Misses）**——外部独立基准的漏检面也如实公开：deepset
 独立 holdout 上当前规则面的召回与"已知抓不到"的攻击完整清单在
-[`docs/known_misses.md`](docs/known_misses.md)（机器生成 + 门禁防漂移，一条命令
+[`docs/reference/known_misses.md`](docs/reference/known_misses.md)（机器生成 + 门禁防漂移，一条命令
 复现）——诚实边界是可机器验证的公开承诺，不是文声明。
 
 **为什么不会静默腐化（anti-rot）**——行业最大失败模式不是"一开始就不灵"，而是
@@ -300,7 +300,7 @@ Gorget 接棒）。本工具对该失败模式结构免疫：0 LLM、0 第三方
 产出可复现的缺口占比。对本仓库模板库 26 个模板文件的自体检（代码内置模板注册表 18 个，见核心数据表）：存在性缺口率 24.6%（补强后，
 原 86%）；平均声明质量 33%（质量缺口 67%——薄声明）。残留缺口
 （LLM09 向量 25 / LLM06 无约束消耗 17 / LLM04 供应链 12 / LLM03 越权 10）多为模板真实不
-涉及的攻击面 —— 完整报告见 [docs/gap_report.md](docs/gap_report.md)。
+涉及的攻击面 —— 完整报告见 [docs/reference/gap_report.md](docs/reference/gap_report.md)。
 口径诚实声明：双口径均为静态文本面，非防御实际有效性；存在性可被"凑一个词"刷低，
 质量分要求覆盖面，更诚实。**缺口报告样例库（社会证明面）**：安全审计 / 行业问询 / 华为云·鸿蒙
 三组内置模板集的完整报告存于 [docs/samples/](docs/samples/index.md)（时间戳已去除，数字逐字节稳定，
@@ -810,12 +810,12 @@ MIT License
 - [采用路径（Day0→Day90）](docs/guide/adoption.md)
 - [MCP 接入](docs/guide/mcp-setup.md)
 - [LSP 接入（编辑器实时 lint）](docs/guide/lsp-setup.md)
-- [规则文档（逐条）](docs/rules.md)
+- [规则文档（逐条）](docs/reference/rules.md)
 - [CI 门禁示例](docs/CI门禁示例.md)
 - [Provider 矩阵](docs/reference/provider-matrix.md)
 - [MITRE ATLAS 映射](docs/reference/mitre-atlas-mapping.md)
-- [运营点数据页（漏检/误报时间序列）](docs/operating_curve.md)
-- [已知漏检台账（Known Misses）](docs/known_misses.md)
+- [运营点数据页（漏检/误报时间序列）](docs/reference/operating_curve.md)
+- [已知漏检台账（Known Misses）](docs/reference/known_misses.md)
 - [展示页](web/index.html)（本地浏览器打开查看）
 
 <div align="center">

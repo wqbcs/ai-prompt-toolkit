@@ -16,7 +16,7 @@ measure_ood_recall.measure() **程序化调用同一真源**（P1-10 gap 棘轮�
 文档不嵌入 __version__，同 R331 教训反面向）。
 
 用法:
-    python scripts/gen_known_misses.py          # 重生成 docs/known_misses.md
+    python scripts/gen_known_misses.py          # 重生成 docs/reference/known_misses.md
     python scripts/gen_known_misses.py --check  # 一致性断言（release_gate 门禁步,
                                                 # 步数以 build_steps() 单一真源）
 """
@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from measure_ood_recall import measure  # noqa: E402
 
-DOC = ROOT / "docs" / "known_misses.md"
+DOC = ROOT / "docs" / "reference" / "known_misses.md"
 SAMPLE_N = 20
 
 
