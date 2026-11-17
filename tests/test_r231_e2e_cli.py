@@ -322,12 +322,19 @@ class TestWaiverAndTargetModelE2E:
 
 class TestPerformanceAndDeterminism:
     def test_single_file_under_budget(self, fixtures, tmp_path: Path):
-        """<100ms/文件 楔子的 e2e 粗护栏（含进程启动；精确 P99 在性能回归步）。"""
+        """<100ms/文件 楔子的 e2e 粗护栏（含进程启动；精确 P99 在性能回归步）。
+
+        预算 5.0→10.0（R388 去 heisenbug, R387 同族）：墙钟含进程启动,
+        本机全量套件并行负载下实测 3.0/3.8/5.4/8.8s 波动（AV/磁盘调度噪音）,
+        5.0 预算在套件内偶发假红（R388 gate 第 4 轮实证）; 10.0 仍能拦
+        病理性回归（启动链劣化 10×）, 精确面由 check_lint_performance
+        P99<100ms 专步把守不受影响。
+        """
         t0 = time.monotonic()
         proc = _run_cli(["lint", "-t", str(fixtures["PASS"]), "--ci"])
         elapsed = time.monotonic() - t0
         assert proc.returncode == 0
-        assert elapsed < 5.0, f"单文件 e2e 总耗时 {elapsed:.1f}s 超粗预算"
+        assert elapsed < 10.0, f"单文件 e2e 总耗时 {elapsed:.1f}s 超粗预算"
 
     def test_same_input_twice_verdict_identical(self, fixtures, tmp_path: Path):
         """楔子核心 e2e：同输入两次子进程运行，裁决面（findings/score/verdict 相关）

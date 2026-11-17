@@ -420,11 +420,18 @@ class EvalStore:
 
     def get_trace_stats(self, operation: str | None = None) -> dict[str, Any]:
         conn = self._connect()
-        where = f"WHERE operation='{operation}'" if operation else ""
+        # P3-25（R388）：参数化查询替代 f-string 插值（bandit B608 全仓唯一真
+        # 发现）；operation 含引号/SQL 元字符时按字面值等值匹配，行为契约不变
+        sql = (
+            "SELECT COUNT(*) as cnt, AVG(latency_ms) as avg_latency, "
+            "SUM(token_count) as total_tokens, SUM(cost) as total_cost "
+            "FROM eval_traces"
+        )
         try:
-            row = conn.execute(
-                f"SELECT COUNT(*) as cnt, AVG(latency_ms) as avg_latency, SUM(token_count) as total_tokens, SUM(cost) as total_cost FROM eval_traces {where}"
-            ).fetchone()
+            if operation:
+                row = conn.execute(sql + " WHERE operation=?", (operation,)).fetchone()
+            else:
+                row = conn.execute(sql).fetchone()
             return {
                 "count": row["cnt"],
                 "avg_latency_ms": round(row["avg_latency"] or 0, 2),

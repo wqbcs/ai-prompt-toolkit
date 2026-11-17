@@ -2,6 +2,49 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.169] - 2026-11-16
+
+### Fixed（R388：P1-02 官方 pre-commit 钩子机器验收抓出真缺陷）
+
+- **`prompt-cli lint`/`scan` 新增位置文件参数**（对齐 ruff/black 位置路径
+  惯例）：pre-commit 按 `entry f1 f2 ...` 批传暂存文件，旧 CLI 只吃
+  `-t/--target`，官方钩子实跑报 "Got unexpected extra arguments"=从未真正
+  可用（`pre-commit try-repo` 机器验收抓出；R252 清单修复未做实跑验收）。
+  语义：位置参数与 `-t`、`--stdio`、`--inline`、`--changed`、
+  `--new-from-rev` 互斥（rc2 人话报错）；多目标 resolve 去重保序；
+  no-paths 路径行为逐字节零变化。
+- `.pre-commit-hooks.yaml`：stages 用现代命名（`pre-commit`/`pre-push`，
+  旧 `commit`/`push` 已被 pre-commit 弃用告警）；**probe 钩子移除**——
+  probe 是单目标重扫（--quick 也要 30s），与钩子批传模型错配，保留于
+  CI/手动面（声明=现实，R360-F5 同纪律）。
+- adoption.md pre-commit 段同步（`-s {0}` 形态同类缺陷修复 + 官方钩子
+  说明更新）。
+
+### Added（R388：质量收尾批 P3-25 / P3-04 CI 接线）
+
+- **P3-25** `eval_store.get_trace_stats` SQL 参数化（bandit B608 全仓唯一
+  真发现，R341 深测分诊遗留）：f-string 插值 → 占位符；operation 含 SQL
+  元字符时按字面值等值匹配，行为契约（四键 dict + 异常兜底）不变；
+  4 测试（含注入 payload 字面值语义验收）。
+- **P3-04** fuzz CI 接线：`.github/workflows/fuzz.yml`（ubuntu-latest +
+  atheris + golden 探针 seed 确定性生成 + 5min 短 fuzz，crash=作业红；
+  独立 workflow=解耦纪律 R231/R237/R286 同族；周频 cron +
+  workflow_dispatch；actions 钉版 @v7 对齐仓内惯例）。72h 马拉松维持
+  发布后长时环境项留痕。CI 首跑需 GitHub 侧观测确认（诚实标注，
+  P3-07 同先例）。
+- 新增 `docs/planning/R388_互联网开源调研与改进方案.md`（进入者地图刷新：
+  PromptSonar 直接同 lane 进入者；AGENTS.md/SKILL.md 供应链威胁类 S 级
+  需求信号 ×3 → R389 主项候选=P4-11 Phase 1+2）。
+
+### Changed（R388：R386-B3 遗弃会话收口处置）
+
+- 前一并行会话 11-02 中断遗留的 B3 升版层（305 文件）由本会话补全量
+  release_gate 验证（30/30 绿）后独立收口为 9c3886f；R387 新增 4 测试致
+  en 镜像 Tests 徽章漂移（7381 vs collect 真值），`sync_badges` 重同步
+  修复 test_r329 红。
+- 测试 7381 → 7401（+4 SQL 参数化 +16 位置参数/清单钉）；版本
+  v67.34.168 → v67.34.169。
+
 ## [v67.34.168] - 2026-11-03
 
 ### Changed（R386：P4-08 B3 — 生成器输出迁入 docs/reference）

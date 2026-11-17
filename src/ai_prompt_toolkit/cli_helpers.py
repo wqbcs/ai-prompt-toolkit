@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -215,6 +216,29 @@ def should_ignore(filepath: Path, base_dir: Path, patterns: list[str]) -> bool:
             if fnmatch.fnmatch(rel_str, pat) or fnmatch.fnmatch(rel_str, pat.rstrip("/") + "/*"):
                 ignored = True
     return ignored
+
+
+def discover_templates_multi(targets: Sequence[str | Path]) -> list[Path]:
+    """多目标联合发现（P1-02/R388: 位置文件参数批传, 对齐 ruff/black 位置路径惯例）。
+
+    pre-commit 钩子按 `prompt-cli lint f1 f2 ...` 批传暂存文件 — 单 -t 形态
+    无法表达（R388 try-repo 实跑实证: 位置文件 → "Got unexpected extra
+    arguments" = 钩子坏）。语义:
+    - 逐目标 discover_templates（目标不存在 → ValidationError, 与单目标同
+      错误面 rc=2）
+    - 联合展开 + resolve 去重保序（同文件经不同路径重复给出只 lint 一次）
+    - 显式文件目标沿用 R341 扩展名无关语义（存在即 lint 目标, 不受
+      .promptignore 过滤 — 显式点名=用户意图, 目录目标沿用排除面）
+    """
+    seen: set[str] = set()
+    out: list[Path] = []
+    for t in targets:
+        for tp in discover_templates(t):
+            key = os.path.normcase(str(tp.resolve()))
+            if key not in seen:
+                seen.add(key)
+                out.append(tp)
+    return out
 
 
 def discover_templates_with_ignore(target: str | Path, ignore_file: str | None = None) -> list[Path]:

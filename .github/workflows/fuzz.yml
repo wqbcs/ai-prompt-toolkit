@@ -1,0 +1,51 @@
+# R388-P3-04: lint_template 入口 fuzz 进 CI — 安全工具被 fuzz 挂掉=致命讽刺
+# （板行 P3-04）。R304 落地 fuzz_lint.py 时平台定性: Atheris 3.1.0 无 Windows
+# wheel → 本地不可跑, CI/Linux 侧执行（R303 spike 设计定稿）; PyPI 已发布
+# （P0-04, 2026-10-28）→ 接线窗口开启。
+# 形态=raw fuzz_target.py -max_total_time=N GitHub Actions 形态（Trail of
+# Bits 2024 方法论 + btclib #530 实例参照, R388 调研 §7）; 不取
+# ClusterFuzzLite（build+run_fuzzers 双作业基建超出 5min 楔子断言所需, 奥卡姆）。
+# 与主 CI 解耦: 独立 workflow, 其可用性抖动不放大成整链红
+# （同 R231 codecov / R237 dependency-audit / R286 CodeQL 解耦纪律）。
+# 契约: 任何 crash=非零退出=作业红; seed 语料=golden 探针单一真源（确定性生成）。
+# 72h 马拉松=发布后长时环境项（Actions 6h 上限, 板行原留痕）。
+name: "Fuzz Smoke"
+
+on:
+  push:
+    branches: [ "main", "develop" ]
+    paths:
+      - 'src/**'
+      - 'scripts/fuzz_lint.py'
+      - '.github/workflows/fuzz.yml'
+  schedule:
+    - cron: '17 9 * * 1'  # 每周一短 fuzz（周频=板行 P3-03/P3-04 周期惯例）
+  workflow_dispatch:
+
+jobs:
+  fuzz:
+    name: Fuzz lint_template (5min)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install package + atheris
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+          python -m pip install atheris
+      - name: Generate seed corpus (golden probes, deterministic)
+        run: python scripts/fuzz_lint.py --seed .fuzz-corpus
+      - name: Fuzz (5min wall clock, crash = red)
+        run: python scripts/fuzz_lint.py --corpus .fuzz-corpus
+      - name: Upload crash artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: crash-artifacts
+          path: crash-*
+          if-no-files-found: ignore

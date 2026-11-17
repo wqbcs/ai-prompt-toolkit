@@ -68,15 +68,22 @@ repos:
     hooks:
       - id: prompt-lint
         name: prompt-lint
-        entry: prompt-cli lint -s {0} --gate
+        entry: prompt-cli lint --gate
         language: system
         files: '\.prompt(\.md)?$'
 ```
 
-> 发布后亦可接入官方托管钩子（`.pre-commit-hooks.yaml` 声明
-> `promptkit-lint` / `promptkit-security` / `promptkit-probe`）：
+> entry 不带 `-t/-s {0}`——pre-commit 把全部暂存文件按**位置参数**批传给
+> `entry`（`{0}` 只替换第一个文件，多文件即报
+> "Got unexpected extra arguments"）。`prompt-cli lint/scan` 自 R388 起
+> 接受位置文件参数（对齐 ruff/black 惯例），与 `-t` 互斥。
+
+> 官方托管钩子已可接入（`.pre-commit-hooks.yaml` 声明
+> `promptkit-lint` / `promptkit-security`）：
 > `repo: https://github.com/wqbcs/ai-prompt-toolkit` + `rev: <发布 tag>`，
-> 版本随 tag 钉死。
+> 版本随 tag 钉死。`promptkit-probe` 不入 pre-commit 清单——probe 是
+> 单目标重扫（--quick 也要 30s），与钩子批传模型错配，保留于 CI/手动面
+> （见 [ci-integration.md](ci-integration.md)）。
 
 ---
 

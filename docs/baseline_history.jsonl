@@ -197,3 +197,4 @@
 {"ts": "2026-11-03T00:17:02", "version": "67.34.168", "rules": 271, "probes": 708, "tn_probes": 325, "fp_rate": 0.0081, "fp_samples": 60, "miss_rate": 0.0, "miss_expected_units": 394, "template_baseline_findings": 629, "backfill": false}
 {"ts": "2026-11-15T09:14:22", "version": "67.34.168", "rules": 271, "probes": 708, "tn_probes": 325, "fp_rate": 0.0081, "fp_samples": 60, "miss_rate": 0.0, "miss_expected_units": 394, "template_baseline_findings": 629, "backfill": false}
 {"ts": "2026-11-16T08:25:23", "version": "67.34.168", "rules": 271, "probes": 708, "tn_probes": 325, "fp_rate": 0.0081, "fp_samples": 60, "miss_rate": 0.0, "miss_expected_units": 394, "template_baseline_findings": 629, "backfill": false}
+{"ts": "2026-11-16T10:03:18", "version": "67.34.169", "rules": 271, "probes": 708, "tn_probes": 325, "fp_rate": 0.0081, "fp_samples": 60, "miss_rate": 0.0, "miss_expected_units": 394, "template_baseline_findings": 629, "backfill": false}

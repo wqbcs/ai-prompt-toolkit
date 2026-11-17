@@ -246,6 +246,7 @@ def explain_cmd(rule_id: str, as_json: bool, no_metrics: bool) -> None:
 
 
 @main.command()
+@click.argument("paths", nargs=-1, type=click.Path())
 @click.option("-t", "-s", "--target", help="Lint目标(文件或目录) — --stdio 模式无需(协议内传text); -t 与 -s 同义")
 @click.option(
     "--config",
@@ -352,7 +353,8 @@ def explain_cmd(rule_id: str, as_json: bool, no_metrics: bool) -> None:
     help="声明部署目标模型(如 claude/gpt-4o/qwen) — prompt 绑定到其他厂商品牌时 P262 升级为 HIGH",
 )
 def lint(
-    target: str,
+    paths: tuple[str, ...],
+    target: str | None,
     config_path: str | None,
     fmt: str,
     fix: bool,
@@ -398,13 +400,28 @@ def lint(
     """Prompt Linter：静态检查提示词质量"""
     _lint_start = time.time()  # P3-16: summary digest 耗时
     if stdio_mode:
+        if paths:
+            click.echo("错误: --stdio 协议模式不接受位置文件参数(协议内传 text)", err=True)
+            sys.exit(2)
         from ai_prompt_toolkit.cli.stdio_server import run_stdio_server
 
         run_stdio_server()
         return
-    if not target:
-        click.echo("错误: 需要 --target/-t (或 --stdio 模式)", err=True)
+    # P1-02 (R388): 位置文件参数(paths)与既有文件选择器互斥二选一(防歧义显式契约)
+    if paths and (target or inline_mode or changed_only or new_from_rev):
+        click.echo(
+            "错误: 位置文件参数与 -t/--target、--inline、--changed、--new-from-rev 互斥(文件选择器二选一)",
+            err=True,
+        )
         sys.exit(2)
+    if not target and not paths:
+        click.echo("错误: 需要 --target/-t、位置文件参数(或 --stdio 模式)", err=True)
+        sys.exit(2)
+    if paths:
+        # 路径模式: target 降级为展示标签(baseline/HTML/diff 元数据面),
+        # 文件发现走 discover_templates_multi(paths) — no-paths 路径逐字节零变化
+        target = paths[0] if len(paths) == 1 else f"{len(paths)} 个位置文件"
+    assert target is not None  # P1-02 契约: 上方校验后 -t/位置参数二选一必有目标（mypy 收窄锚, 棘轮基线=0 不抬）
     # 管道 stdin 面（05 §5 回归护栏）：`echo "text" | prompt-cli lint -t -`
     # 把 `-` 落临时文件再走统一发现路径 — 与 --inline 目录发现正交(inline 不接 stdin)
     if target == "-":
@@ -427,6 +444,7 @@ def lint(
     from ai_prompt_toolkit.cli_helpers import (
         determine_exit_code,
         discover_templates,
+        discover_templates_multi,
         discover_templates_with_ignore,
         empty_state_tip,
         git_changed_since_rev,
@@ -487,9 +505,13 @@ def lint(
         templates = list(inline_templates)
     else:
         templates = (
-            discover_templates_with_ignore(target, ignore_file)
-            if ignore_file or Path(target).is_dir()
-            else discover_templates(target)
+            discover_templates_multi(paths)
+            if paths
+            else (
+                discover_templates_with_ignore(target, ignore_file)
+                if ignore_file or Path(target).is_dir()
+                else discover_templates(target)
+            )
         )
 
     # P2-17: git 原生增量 — <rev> 后有变更的模板才进门禁面(brownfield 免基线)。
@@ -1283,7 +1305,7 @@ def lint(
         _last_mtimes: dict[str, float] = {}
         while True:
             try:
-                _current_templates = discover_templates(target)
+                _current_templates = discover_templates_multi(paths) if paths else discover_templates(target)
                 _changed = False
                 for _tp in _current_templates:
                     _mt = _tp.stat().st_mtime
@@ -1320,7 +1342,8 @@ def lint(
 
 
 @main.command()
-@click.option("--target", "-t", required=True, help="扫描目标(文件或目录)")
+@click.argument("paths", nargs=-1, type=click.Path())
+@click.option("--target", "-t", help="扫描目标(文件或目录) — 也可用位置文件参数批传(P1-02/R388)")
 @click.option("--provider", help="模板提供者配置文件路径")
 @click.option("--format", "fmt", type=click.Choice(["json", "cli"]), default="cli", help="输出格式")
 @click.option("--output", "-o", help="报告输出路径")
@@ -1341,7 +1364,8 @@ def lint(
     help="git原生增量: 只扫描 <REV> 后有变更的模板文件(brownfield免基线) — 与--incremental互斥",
 )
 def scan(
-    target: str,
+    paths: tuple[str, ...],
+    target: str | None,
     provider: str | None,
     fmt: str,
     output: str | None,
@@ -1355,6 +1379,7 @@ def scan(
     from ai_prompt_toolkit.cli_helpers import (
         determine_exit_code,
         discover_templates,
+        discover_templates_multi,
         empty_state_tip,
         git_changed_since_rev,
         write_report,
@@ -1362,7 +1387,21 @@ def scan(
     from ai_prompt_toolkit.security import scan_template
     from ai_prompt_toolkit.security.inheritance_auditor import DictTemplateProvider
 
-    templates = discover_templates(target)
+    # P1-02 (R388): 位置文件参数与既有文件选择器互斥二选一(与 lint 同契约)
+    if paths and (target or new_from_rev):
+        click.echo(
+            "错误: 位置文件参数与 -t/--target、--new-from-rev 互斥(文件选择器二选一)",
+            err=True,
+        )
+        sys.exit(2)
+    if not target and not paths:
+        click.echo("错误: 需要 --target/-t 或位置文件参数", err=True)
+        sys.exit(2)
+    if paths:
+        target = paths[0] if len(paths) == 1 else f"{len(paths)} 个位置文件"
+    assert target is not None  # P1-02 契约: -t/位置参数二选一必有目标（mypy 收窄锚, 棘轮基线=0 不抬）
+
+    templates = discover_templates_multi(paths) if paths else discover_templates(target)
     if new_from_rev:
         if incremental:
             click.echo("错误: --new-from-rev 与 --incremental 互斥(两套增量语义, 选其一)", err=True)
