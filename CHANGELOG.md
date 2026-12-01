@@ -2,6 +2,37 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.173] - 2026-11-30
+
+### Fixed（R392：注入族 location 契约破损 — 真实跨端缺陷）
+
+- 根因：`security/injection_detector` 是 R218 location 契约（`build_location`）之后
+  **唯一**没迁过来的生产者，输出自然语言 `line N` / `full_text`；而
+  `types.parse_location` 只认 `L:N[:C:c]`。实测 712 条 golden 探针 → **49 条
+  INJ 族 finding** 的 location 不可解析，即"注入/编码"这一最高价值定位面在
+  SARIF（无 `region`）、GitHub 注解（无 `line=`）、VS Code（退化成首行 0 宽标记）
+  三端**行号 100% 失效**；行号本身一直存在 `details.line_number` 里。
+- 修复：生产者改用 `build_location(line_number)`；无行号 → `""`（R218 文件级唯一
+  表示，废弃 `full_text` 特殊字符串）。
+- 兼容：`parse_location` 显式接受历史形态 `line N`（大小写不敏感）—— 旧报告与
+  第三方 emitter 不丢定位；`full_text`/非结构化字符串仍按文件级处理（不猜行）。
+- 防再漂移护栏：`tests/test_r392_scan_location_and_formats.py` 跑全量 golden 探针，
+  断言每条 finding 的 location 只能是"可解析"或"空"两态，出现第三种即红。
+
+### Added（R392：`scan --format sarif|github|gitlab`）
+
+- `scan` 三路机器格式与 `lint`/`agent-lint` 共用 `output_adapters`（零复制 emitter）；
+  新增 `_scan_results_to_view()`（ScanResult 的 finding 在 `all_findings`）+ 复用
+  `_build_sarif_path_map`；`target` 统一传空串 → uri 一律仓库相对 posix（避免单文件
+  目标把绝对 Windows 路径写进 SARIF）。
+- 机器通道 stdout 纯净（"扫描完成"摘要只在 `--format cli`）；`--output` 落盘
+  artifact（gitlab 零 BOM → 可直接作 `artifacts:reports:codequality`；github 注解
+  留档副本，主通道仍是 stdout）。
+- 顺带修正 02 板 P3-42 行：R372-E1 已完成尾四族（19/20 合入、P251 结构性留痕），
+  状态列此前停在 R371。
+- 文档：`docs/CI门禁示例.md` §8（scan 三格式 + location 契约说明）。
+
+
 ## [v67.34.172] - 2026-11-30
 
 ### Added（R391：P4-13 frontmatter 策略检查 + agent-lint 格式面对齐）
