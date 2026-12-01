@@ -69,6 +69,11 @@
 | F2 | P4-13 frontmatter 策略检查（AGT-2xx） | 新增扫描器级 finding（0 新 lint 规则）：`AGT-201` 缺 frontmatter、`AGT-202` 缺 required 字段（name/description）、`AGT-203` subagent 未声明工具面、`AGT-204` 近似拼写 typo、`AGT-205` description 无触发语 | 每条都有**官方文档依据**；仓内良性 skill/subagent 语料 0 误报（TN 钉面） |
 | F3 | 收口 | 02 板 P4-13 行、CHANGELOG、版本/npm 锁步、CI 文档补 agent-lint 三格式 | `release_gate` 全绿 |
 
+> **AGT-205 本轮不实施（决策留痕）**：`description` 是否"可触发"需要语义判断，
+> 启发式（关键词命中）在真实语料上精度不足 —— 中文/英文/领域术语混写时，
+> "有触发语但触发不准"和"无触发语但描述具体"都会误判。做它等于引 LLM 判定
+> （违反零 LLM 确定性纪律）。留在 backlog，不以低精度启发式冒充结论。
+
 ### F2 判定口径（逐条写死，防漂移）
 
 - `AGT-201` **缺 frontmatter**（MEDIUM）：SKILL.md / subagent 文件以 `---` 开头但
@@ -110,6 +115,15 @@
 
 | 项 | 终态 | 证据 |
 |---|---|---|
-| F1 | ⬜ | — |
-| F2 | ⬜ | — |
-| F3 | ⬜ | — |
+| F1 | ✅ `agent-lint --format` = cli/json/sarif/github/gitlab 五路（与 lint 六路同注册表，差 `summary` 是因为 agent 面没有耗时/均分聚合口径）；`_agent_reports_to_sarif` 删除 → 统一走 `_agent_reports_to_view()` + 适配器（零复制 emitter） | `tests/test_r391_agentlint_formats.py`（13 测试：视图桥/注解形状/文件级无 line/severity 映射/指纹稳定/无 BOM/机器通道纯净/未知格式/钩子 files 面） |
+| F2 | ✅ `subagent` 目标类型 + `AGT-201~204`（`check_frontmatter_policy`）；`AGT-205` 明确不做（见 §2 决策留痕） | `tests/test_r391_agent_frontmatter_policy.py`（27 测试：目标识别 6 例/四种坏 frontmatter 状态/required 分表/工具面/typo 大小写敏感/Ignored fields 不报/远距未知键不报/TN 3 组真实语料 0 误报/`--fail-on high` rc0） |
+| F3 | ✅ 02 板 P4-13、CHANGELOG、版本 67.34.172（4 面锁步）、`docs/CI门禁示例.md` §7 三格式、`docs/guide/agent-config-lint.md` 策略节、`.pre-commit-hooks.yaml` files 面扩 subagent | 分块 pytest + `release_gate.py --skip 1` |
+
+### 4.1 偏差登记（与 §2 计划的差）
+
+| 偏差 | 原因 | 处置 |
+|---|---|---|
+| `AGT-205` 不实施 | 语义判定域，启发式低精度（见 §2 决策留痕） | 留 backlog；文档明写"不做"而不是含糊略过 |
+| 锚前缀仍为 `::skill:`（subagent 也用） | `::skill:` 是**家族前缀**（与 `::server:` 同族），改前缀会破坏 R389 已发布锚契约与黄金快照 | 文档注明"族前缀 ≠ 目标类型"；目标类型由 `target_type` 字段承载 |
+| `agent-lint` 不提供 `--format summary` | summary 的聚合口径（均分/耗时/退出码预告）在 agent 面没有对应语义（没有"均分"，耗时归 CI 侧） | 明确不做；需要摘要用 `--format json` + jq |
+| 发现面不排除 `.claude/worktrees/` | 那是 git worktree 的物理副本（开发机产物），默认排除表是全仓共享的 lint 单一真源，为本机开发环境加特例得不偿失 | 已知限制；CI 是干净 checkout 不存在该目录 |

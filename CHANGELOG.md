@@ -2,6 +2,41 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.172] - 2026-11-30
+
+### Added（R391：P4-13 frontmatter 策略检查 + agent-lint 格式面对齐）
+
+- **新目标类型 `subagent_file`**：`<隐藏配置目录>/agents/*.md`（`.claude/agents/reviewer.md`、
+  `.codeartsdoer/agents/*.md` 等）。判定要求父目录 `agents` + 祖父目录 `.` 开头
+  两条同时成立 —— `docs/agents/*.md`（普通文档）与 `…/skills/<name>/agents/*.md`
+  （技能内部说明文件）不算，避免对无 frontmatter 的普通 md 恒报 `AGT-201`。
+- **`AGT-201~204`（4 条扫描器级 finding，0 新 lint 规则）**，依据全部落在官方文档
+  字段表 + 真实语料实测：
+  - `AGT-201`（MEDIUM）skill/subagent 无可用 frontmatter（缺失/未闭合/YAML 语法错/
+    顶层非映射，消息按状态区分）；
+  - `AGT-202`（subagent HIGH / skill MEDIUM）缺 required 字段 —— 官方原文
+    "name and description are required"；skill 的 `description` 是触发面唯一载体
+    （`name` 缺省由目录名补齐，故不列）；
+  - `AGT-203`（MEDIUM）subagent 既无 `tools` 也无 `disallowedTools` → 继承调用方
+    全部工具（含 Bash），与最小权限相反（HN 实测 57% 中招）；
+  - `AGT-204`（LOW）键名近似拼写（stdlib `difflib`，cutoff 0.8，**大小写敏感** ——
+    `maxturns` 与 `maxTurns` 正是要抓的方言错拼；`color`/`experimental` 属官方
+    Ignored fields 不报；远距未知键不报）。
+  策略面全部 ≤ HIGH 且默认不阻断 `--fail-on high`（建议不冒充门禁）。
+- **`agent-lint --format` 扩到 `github` / `gitlab`**（与 `lint` 同一适配器注册表，
+  零复制 emitter）：删除自建 `_agent_reports_to_sarif`，统一 `_agent_reports_to_view()`
+  构造 `LintOutputView` → `get_adapter(fmt).render(view)`。agent finding 定位是切片锚
+  而非行号 → GitHub 注解省略 `line/col`、GitLab 不写 `lines.begin`、SARIF 文件级 result；
+  锚保留在描述前缀，GitLab 指纹不含行号（行移动不产生"新问题"）。
+- `.pre-commit-hooks.yaml` 的 agent 钩子 `files` 面补 `<隐藏目录>/agents/*.md`
+  （与 lint 钩子 `files` 面仍正交，不双扫）。
+- 测试 **40** 条：`tests/test_r391_agent_frontmatter_policy.py`（27）+
+  `tests/test_r391_agentlint_formats.py`（13，含 TN 语料 3 组真实 skill 目录 0 误报）。
+- 文档：`docs/guide/agent-config-lint.md` 增 frontmatter 策略节（含"不做全字段
+  白名单/不做 LLM 判定"的决策留痕）、`docs/CI门禁示例.md` §7 改三格式、
+  02 板新增 P4-13 行。
+
+
 ## [v67.34.171] - 2026-11-29
 
 ### Added（R390：P4-12 CI 生态输出格式 + P4-11 agent-lint SARIF）
