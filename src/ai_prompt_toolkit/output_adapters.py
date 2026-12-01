@@ -1,4 +1,4 @@
-"""P4-05: lint 输出适配器 — 4 路格式注册表(CLI/JSON/SARIF/Markdown digest)。
+"""P4-05: lint 输出适配器 — 6 路格式注册表(CLI/JSON/SARIF/Markdown digest/GitHub/GitLab)。
 
 开源参考与选型(R382, 先找轮子再动手):
 - ESLint `loadFormatter()` + 内置 formatter registry(stylish/json/html): `--format`
@@ -11,12 +11,19 @@
   侧 Protocol 已足够, 不引入 ABC 继承; ③ 全量重写 lint_commands 编排 —— 发布窗口期
   高风险(T6), 只迁 4 个 fmt 分支, 进度条/门禁/成本预估等编排留在命令层。
 
+R390 增补 2 路(先找轮子: ruff `--output-format github/gitlab` 同形态,
+eslint-formatter-gitlab 字段映射, actions/toolkit escapeData/escapeProperty):
+- github = GitHub Actions workflow command 行内注解(`::error/::warning/::notice`);
+- gitlab = GitLab Code Quality report(CodeClimate 子集, 单 JSON 数组, 零 BOM)。
+两者均为纯 emitter, 裁决/退出码/规则面零改动。
+
 约束: 渲染必须是纯函数(view → 文本), 不读环境/时钟/文件(耗时由 view 注入),
 保证黄金快照(tests/golden/r382_*)逐字节可复现。
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
@@ -191,6 +198,110 @@ class MarkdownSummaryAdapter:
         )
 
 
+# ---------------------------------------------------------------- R390 CI 注解
+
+# GitHub Actions 注解级别: critical/high 阻断 PR, medium 警告, low/info 提示
+_GITHUB_LEVEL = {"critical": "error", "high": "error", "medium": "warning", "low": "notice", "info": "notice"}
+
+# GitLab Code Quality severity 枚举: info/minor/major/critical/blocker
+_GITLAB_SEVERITY = {"critical": "critical", "high": "major", "medium": "minor", "low": "info", "info": "info"}
+
+
+def _github_escape_data(value: str) -> str:
+    """actions/toolkit escapeData 同律: % 先行, 再 \\r/\\n。"""
+    return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def _github_escape_property(value: str) -> str:
+    """actions/toolkit escapeProperty 同律: data 面 + `:`/`,`。"""
+    return _github_escape_data(value).replace(":", "%3A").replace(",", "%2C")
+
+
+def _finding_severity(finding: Any) -> str:
+    sev = getattr(finding, "severity", "")
+    return sev.value if hasattr(sev, "value") else str(sev)
+
+
+def _finding_path(view: LintOutputView, template_id: str) -> str:
+    """CI 报告路径: path_map(CWD 相对 posix) 优先, 回落 template_id;
+    统一 `/` 分隔且去 `./` 前缀(GitLab schema 明确要求)。"""
+    path = str(view.path_map.get(template_id, template_id)).replace("\\", "/")
+    while path.startswith("./"):
+        path = path[2:]
+    return path
+
+
+class GithubAnnotationAdapter:
+    """GitHub Actions 行内注解 — 每条 finding 一行 workflow command。
+
+    语法逐字对齐 GitHub Docs(workflow commands)::
+
+        ::error file={name},line={line},col={col},title={title}::{message}
+
+    文件级 finding(``location=""``)省略 line/col; 转义规则复用 actions/toolkit。
+    注解必须写 stdout 才被 runner 解释, 故 render 返回逐行列表(CLI 面 echo)。
+    """
+
+    format_name = "github"
+
+    def render(self, view: LintOutputView) -> list[str]:
+        from ai_prompt_toolkit.types import parse_location
+
+        lines: list[str] = []
+        for result in view.results:
+            path = _finding_path(view, result.template_id)
+            for f in result.findings:
+                level = _GITHUB_LEVEL.get(_finding_severity(f), "notice")
+                props = [f"file={_github_escape_property(path)}"]
+                line1, col1 = parse_location(str(getattr(f, "location", "") or ""))
+                if line1 is not None:
+                    props.append(f"line={line1}")
+                    if col1 is not None:
+                        props.append(f"col={col1}")
+                props.append(f"title={_github_escape_property(f'prompt-cli ({f.rule_id})')}")
+                message = _github_escape_data(str(f.description))
+                lines.append(f"::{level} {','.join(props)}::{message}")
+        return lines
+
+
+def _gitlab_fingerprint(rule_id: str, path: str, description: str) -> str:
+    """稳定指纹: 不含行号 → 行移动不产生"新问题"; 同 rule+描述同文件折叠
+    (GitLab 对相同 fingerprint 本就合并展示, 该语义在文档中声明)。"""
+    payload = f"{rule_id}\x00{path}\x00{description}".encode()
+    return hashlib.sha256(payload).hexdigest()[:32]
+
+
+class GitlabCodeQualityAdapter:
+    """GitLab Code Quality report — 单 JSON 数组, 字段对齐官方 schema。
+
+    必填: description / check_name / fingerprint / severity / location.path
+    (+ location.lines.begin 可选)。GitLab 解析器拒绝 BOM → 输出零 BOM
+    (json.dumps 不写 BOM, 落盘统一 encoding="utf-8")。
+    """
+
+    format_name = "gitlab"
+
+    def render(self, view: LintOutputView) -> str:
+        from ai_prompt_toolkit.types import parse_location
+
+        items: list[dict[str, Any]] = []
+        for result in view.results:
+            path = _finding_path(view, result.template_id)
+            for f in result.findings:
+                item: dict[str, Any] = {
+                    "description": str(f.description),
+                    "check_name": f.rule_id,
+                    "fingerprint": _gitlab_fingerprint(f.rule_id, path, str(f.description)),
+                    "severity": _GITLAB_SEVERITY.get(_finding_severity(f), "info"),
+                    "location": {"path": path},
+                }
+                line1, _col1 = parse_location(str(getattr(f, "location", "") or ""))
+                if line1 is not None:
+                    item["location"]["lines"] = {"begin": line1}
+                items.append(item)
+        return json.dumps(items, ensure_ascii=False, indent=2)
+
+
 _ADAPTERS: dict[str, OutputAdapter] = {}
 
 
@@ -209,5 +320,12 @@ def available_formats() -> tuple[str, ...]:
     return tuple(_ADAPTERS)
 
 
-for _adapter in (CliTextAdapter(), JsonAdapter(), SarifAdapter(), MarkdownSummaryAdapter()):
+for _adapter in (
+    CliTextAdapter(),
+    JsonAdapter(),
+    SarifAdapter(),
+    MarkdownSummaryAdapter(),
+    GithubAnnotationAdapter(),
+    GitlabCodeQualityAdapter(),
+):
     register_adapter(_adapter)

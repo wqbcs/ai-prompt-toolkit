@@ -254,7 +254,11 @@ def explain_cmd(rule_id: str, as_json: bool, no_metrics: bool) -> None:
     help="Lint配置YAML文件路径(新格式: severity_threshold/exclude_categories/include_categories等)",
 )
 @click.option(
-    "--format", "fmt", type=click.Choice(["json", "html", "cli", "sarif", "summary"]), default="cli", help="输出格式"
+    "--format",
+    "fmt",
+    type=click.Choice(["json", "html", "cli", "sarif", "summary", "github", "gitlab"]),
+    default="cli",
+    help="输出格式(github=Actions 行内注解, gitlab=Code Quality JSON)",
 )
 @click.option("--fix", is_flag=True, help="自动修复可修复的问题")
 @click.option("--dry-run", is_flag=True, help="干运行: 预览修复内容但不实际修改文件(需配合--fix)")
@@ -654,7 +658,7 @@ def lint(
     # R360-F6: 机器格式(json/summary)stdout 纯净性——rich 进度条终态渲染会
     # 污染 stdout(VSCode 扩展/CI 解析 JSON 直接失败, 实测复现)。832 行
     # "Lint完成"摘要已对 json/summary 豁免, 本处进度条同口径豁免。
-    if _has_rich and fmt not in ("json", "summary"):
+    if _has_rich and fmt not in ("json", "summary", "github", "gitlab"):
         from ai_prompt_toolkit.cli_helpers import friendly_progress_label
 
         with Progress(
@@ -814,6 +818,15 @@ def lint(
         # R382: 结构与 --output 报告同源走 JsonAdapter(build_lint_report 单一真源);
         # stdout 纯净性由 tests/test_r360_json_stdout_purity.py 钉死。
         click.echo(cast("str", get_adapter("json").render(_view)))
+    elif fmt == "github":
+        # R390: GitHub Actions 行内注解 — 必须逐行走 stdout, runner 才解释
+        for _line in cast("list[str]", get_adapter("github").render(_view)):
+            click.echo(_line)
+    elif fmt == "gitlab":
+        # R390: GitLab Code Quality — 有 --output 时只落盘(见下方 output 分支),
+        # 避免大 JSON 噪音; 无 output 时 stdout 即报告体(管道可直接消费)
+        if not output:
+            click.echo(cast("str", get_adapter("gitlab").render(_view)))
     elif fmt == "cli":
         # R382: finding 逐行渲染迁 CliTextAdapter(含 P5-01 fix hint); 调用方只负责
         # echo 与下方 deprecation 提示(stderr 面编排不属格式渲染)。
@@ -839,7 +852,7 @@ def lint(
                             err=True,
                         )
 
-    if fmt not in ("summary", "json"):  # R360-F6: json=机器通道, 摘要不入 stdout
+    if fmt not in ("summary", "json", "github", "gitlab"):  # R360-F6: json=机器通道, 摘要不入 stdout
         click.echo(
             f"\nLint完成 | 文件: {len(templates)} | 平均分: {avg_score:.1f}/100 | 问题: {total_findings} | 质量分: {avg_quality:.1f}"
         )
@@ -847,7 +860,7 @@ def lint(
     # R212-8: lint时成本预估(INFO级, 不产生finding不进门禁) — 成本是用户第一直觉
     # 指标。复用 token_analyzer×pricing(零新依赖), 按原始prompt文本估token×
     # 默认模型定价, 投影1k/1M调用两档; 定价数据缺失时优雅降级(仅显示token数)。
-    if not ci_mode and not tui_mode and fmt not in ("json", "summary") and templates:
+    if not ci_mode and not tui_mode and fmt not in ("json", "summary", "github", "gitlab") and templates:
         from ai_prompt_toolkit.linter.token_analyzer import analyze_prompt_tokens
         from ai_prompt_toolkit.pricing import get_catalog
 
@@ -880,7 +893,7 @@ def lint(
     has_blocking = any(
         getattr(f.severity, "value", str(f.severity)) in ("high", "critical") for r in all_results for f in r.findings
     )
-    if not has_blocking and not ci_mode and fmt not in ("summary", "json"):  # R360-F6
+    if not has_blocking and not ci_mode and fmt not in ("summary", "json", "github", "gitlab"):  # R360-F6
         from ai_prompt_toolkit.cli_helpers import clean_result_next_steps
 
         click.echo(clean_result_next_steps(avg_score, len(templates)))
@@ -1219,7 +1232,7 @@ def lint(
     # promptlint.toml 的 fail_on(默认 high), 避免 CI 命令行长参数漂移
     if not fail_on and lint_cfg is not None:
         fail_on = lint_cfg.fail_on
-        if fmt != "summary":
+        if fmt not in ("summary", "gitlab"):
             click.echo(f"Fail-on门禁: 级别来自项目配置 ({fail_on})")
     if fail_on:
         # R203: 显式级别门禁 — fail-on critical/high/medium, 该级别及以上有finding即FAIL(退出码2)
@@ -1235,10 +1248,10 @@ def lint(
                 if _level_rank.get(sev, 99) <= _threshold:
                     _failing += 1
         if _failing:
-            if fmt != "summary":
+            if fmt not in ("summary", "gitlab"):
                 click.echo(f"Fail-on门禁: ❌ FAIL | {fail_on}及以上 {_failing} 处 (阈值: >0)")
             sys.exit(2)
-        if fmt != "summary":
+        if fmt not in ("summary", "gitlab"):
             click.echo(f"Fail-on门禁: ✅ PASS | {fail_on}及以上 0 处")
         if not gate:
             _failon_pass = True
@@ -1256,7 +1269,7 @@ def lint(
             ]
         gate_result = qg.evaluate(all_findings_flat, score=avg_score)
         verdict_emoji = {"pass": "✅", "warn": "⚠️", "fail": "❌"}
-        if fmt != "summary":
+        if fmt not in ("summary", "gitlab"):
             click.echo(
                 f"Quality Gate: {verdict_emoji.get(gate_result.verdict.value, '')} {gate_result.verdict.value.upper()} | {gate_result.summary}"
             )
@@ -1270,6 +1283,15 @@ def lint(
         # R348: SARIF uri 需目录前缀(PR 标注映射到文件) — path_map 已在 _view 内
         Path(output).write_text(cast("str", get_adapter("sarif").render(_view)), encoding="utf-8")
         click.echo(f"SARIF报告: {output}")
+    elif fmt == "gitlab" and output:
+        # R390: GitLab Code Quality artifact — 零 BOM(解析器拒绝 BOM)
+        Path(output).write_text(cast("str", get_adapter("gitlab").render(_view)), encoding="utf-8")
+        click.echo(f"GitLab Code Quality报告: {output}")
+    elif fmt == "github" and output:
+        # R390: 注解主通道仍是 stdout(上方已 echo); --output 额外留档, 便于审计
+        _gh_lines = cast("list[str]", get_adapter("github").render(_view))
+        Path(output).write_text("\n".join(_gh_lines) + ("\n" if _gh_lines else ""), encoding="utf-8")
+        click.echo(f"GitHub注解: {output}")
     elif fmt == "html":
         from ai_prompt_toolkit.html_report import generate_html_report
 

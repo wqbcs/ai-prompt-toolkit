@@ -26,9 +26,10 @@ def _lint_results(tmp_path: Path) -> list:
     return [PromptLinter().lint(str(target), SECRET_MD)]
 
 
-def test_registry_covers_four_formats():
-    assert oa.available_formats() == ("cli", "json", "sarif", "summary")
-    for name in ("cli", "json", "sarif", "summary"):
+def test_registry_covers_all_formats():
+    # R390: 4 → 6(GitHub 注解 / GitLab Code Quality)
+    assert oa.available_formats() == ("cli", "json", "sarif", "summary", "github", "gitlab")
+    for name in ("cli", "json", "sarif", "summary", "github", "gitlab"):
         assert oa.get_adapter(name).format_name == name
 
 

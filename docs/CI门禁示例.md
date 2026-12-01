@@ -70,3 +70,51 @@ python scripts/check_false_positives.py --fail-above 0.10  # 棘轮门禁
 ```
 
 样本集: `tests/fixtures/clean_prompts/`（32个干净prompt，新增干净prompt应同步入库）。
+
+## 5. GitHub Actions 行内注解（`--format github`）
+
+无需 Code Scanning 权限，findings 直接出现在 PR 的 Files changed 行内：
+
+```yaml
+- name: Lint annotations
+  run: prompt-cli lint -t prompts/ --format github
+```
+
+- 输出 = 每 finding 一行 workflow command：
+  `::error file=prompts/a.md,line=12,col=3,title=prompt-cli (P270)::...`
+- 级别映射：critical/high → error，medium → warning，low/info → notice；
+- 文件级 finding（无行号）省略 `line/col`；
+- 注解只走 stdout（runner 才解释），`--output` 可额外留档；
+- 与 `--gate`/`--fail-on` 并用时退出码语义不变（注解是展示面，不改变裁决）。
+
+## 6. GitLab Code Quality（`--format gitlab`）
+
+```yaml
+prompt-lint:
+  script:
+    - pip install ai-prompt-toolkit
+    - prompt-cli lint -t prompts/ --format gitlab -o gl-code-quality-report.json || true
+  artifacts:
+    reports:
+      codequality: gl-code-quality-report.json
+```
+
+- 字段：`description` / `check_name`(=规则ID) / `fingerprint`(sha256 前32位) /
+  `severity`(critical/major/minor/info) / `location.path`(+`lines.begin`)；
+- 零 BOM（GitLab 解析器拒绝 BOM）；
+- fingerprint 不含行号 → 行移动不会产生"新问题"；同 rule+描述同文件按 GitLab
+  语义折叠为一条；
+- 想让流水线因 finding 失败：保留上面的 `|| true` 交给 Code Quality 展示，或
+  另加一步 `prompt-cli lint -t prompts/ --fail-on high` 作硬门禁（推荐两者并存）。
+
+## 7. agentic 文件扫描进 Code Scanning（`agent-lint --format sarif`）
+
+```yaml
+- run: prompt-cli agent-lint -t . --format sarif -o agent.sarif
+- uses: github/codeql-action/upload-sarif@v4
+  with:
+    sarif_file: agent.sarif
+```
+
+覆盖 SKILL.md / AGENTS.md / CLAUDE.md / GEMINI.md / MCP manifest；SARIF 复用
+`lint --format sarif` 同一生成器（rule metadata / agentPrompt / 仓库相对 uri）。
