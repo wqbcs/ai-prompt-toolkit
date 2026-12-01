@@ -43,6 +43,7 @@ def _run_cli(
         [sys.executable, "-m", "ai_prompt_toolkit", *args],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         cwd=ROOT,
         timeout=timeout,
         env=env,

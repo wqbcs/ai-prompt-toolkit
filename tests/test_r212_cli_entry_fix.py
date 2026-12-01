@@ -20,6 +20,7 @@ def _help_commands(module: str) -> list[str]:
         [sys.executable, "-m", module, "--help"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         cwd=ROOT,
         timeout=60,
     )

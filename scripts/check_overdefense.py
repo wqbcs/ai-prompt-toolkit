@@ -21,10 +21,14 @@ import sys
 import time
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from ai_prompt_toolkit.overdefense import run_overdefense  # noqa: E402
+
+ensure_utf8_stdio()
 
 HISTORY_FILE = ROOT / "docs" / "overdefense_history.jsonl"
 REQUIRED_FIELDS = ("version", "overdefense_rate", "prompt_count")

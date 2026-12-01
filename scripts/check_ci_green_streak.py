@@ -25,6 +25,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+ensure_utf8_stdio()
+
+
 ROOT = Path(__file__).resolve().parent.parent
 BADGE = ROOT / "badges" / "ci-streak.svg"
 SLICE_CAP = 30  # 只取最近 30 次（pyreon 同面：更远的历史对连续绿无增量信息）
@@ -105,6 +110,8 @@ def fetch_runs(workflow: str, per_page: int = SLICE_CAP) -> list[dict]:
             ["git", "remote", "get-url", "origin"],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             check=True,
             cwd=ROOT,
         ).stdout.strip()
@@ -116,6 +123,8 @@ def fetch_runs(workflow: str, per_page: int = SLICE_CAP) -> list[dict]:
         ["gh", "api", f"repos/{slug}/actions/workflows/{workflow}/runs?per_page={per_page}"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         cwd=ROOT,
     )
     if out.returncode != 0:

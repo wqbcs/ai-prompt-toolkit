@@ -57,11 +57,13 @@ class TestPreCommitHookManifest:
         assert isinstance(data, list), "钩子清单必须是顶层 list（pre-commit manifest 契约）"
         return data
 
-    def test_manifest_has_exactly_two_real_hooks(self, hooks):
+    def test_manifest_has_exactly_three_real_hooks(self, hooks):
         # R388 契约翻转: probe 钩子移除（单目标重扫 × pre-commit 批传文件模型
         # 错配, --quick 也要 30s）— probe 保留于 CI/手动面, 声明=现实（R360-F5）
+        # R389 契约扩展: +promptkit-agent-lint（P4-11 Phase 2 agentic 配置面,
+        # files 与 lint 钩子正交不双扫）
         ids = {h["id"] for h in hooks}
-        assert ids == {"promptkit-lint", "promptkit-security"}
+        assert ids == {"promptkit-lint", "promptkit-security", "promptkit-agent-lint"}
 
     def test_entries_use_real_cli(self, hooks):
         # 真源 = pyproject [project.scripts]（prompt-cli）；旧版 `promptkit` 命令族已不存在
@@ -70,10 +72,11 @@ class TestPreCommitHookManifest:
 
     def test_no_ghost_commands(self, hooks):
         # 幽灵命令实证：prompt-cli --help 无 sanitize/eval（eval 的真实名=evaluate，
-        # 非钩子形态）— R388 后钩子只保留已验证存在的 lint/scan（probe 已移除）
+        # 非钩子形态）— R388 后钩子只保留已验证存在的 lint/scan（probe 已移除）;
+        # R389 +agent-lint（P4-11 落地命令, e2e 实跑验收）
         for h in hooks:
             cmd = h["entry"].split()[1]
-            assert cmd in {"lint", "scan"}, f"{h['id']} 用了不存在的命令: {cmd}"
+            assert cmd in {"lint", "scan", "agent-lint"}, f"{h['id']} 用了不存在的命令: {cmd}"
 
     def test_files_pattern_only_matches_prompt_files(self, hooks):
         # pre-commit files 字段是正则。prompt 是声明文件（.prompt/.prompt.md）；

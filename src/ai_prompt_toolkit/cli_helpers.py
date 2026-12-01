@@ -129,7 +129,9 @@ def git_changed_since_rev(rev: str, cwd: Path | None = None, base_dir: str = "."
 
     cmd = ["git", "diff", "--name-only", rev, "--", "*.md", "*.prompt", "*.prompt.md"]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd or base_dir)
+        proc = subprocess.run(
+            cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=cwd or base_dir
+        )
     except (OSError, FileNotFoundError):
         return None
     if proc.returncode != 0:
@@ -161,7 +163,13 @@ def git_show_at_ref(ref: str, path: str, cwd: Path | None = None) -> str | None:
     p = p if p.is_absolute() else base / p
     try:
         root_proc = subprocess.run(
-            ["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, cwd=base, timeout=30
+            ["git", "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            cwd=base,
+            timeout=30,
         )
     except (OSError, FileNotFoundError, subprocess.SubprocessError):
         return None
@@ -179,7 +187,9 @@ def git_show_at_ref(ref: str, path: str, cwd: Path | None = None) -> str | None:
     posix_path = rel.as_posix()
     cmd = ["git", "show", f"{ref}:{posix_path}"]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, cwd=base, timeout=30)
+        proc = subprocess.run(
+            cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=base, timeout=30
+        )
     except (OSError, FileNotFoundError, subprocess.SubprocessError):
         return None
     return proc.stdout if proc.returncode == 0 else None

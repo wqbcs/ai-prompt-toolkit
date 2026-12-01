@@ -51,11 +51,15 @@ import json
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "ai_prompt_toolkit"
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from check_layer_deps import kernel_files  # noqa: E402  单一真源, 零复制
+
+ensure_utf8_stdio()
 
 # io 顶层模块(14 §1 第三行)+ cli 包 + adapters 模块(14 §1 第四行):
 # rules/kernel 层禁止 import(依赖方向铁律: 只允许上层 import 下层)

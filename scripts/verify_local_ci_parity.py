@@ -25,6 +25,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+ensure_utf8_stdio()
+
+
 try:
     import tomllib  # Python 3.11+
 except ModuleNotFoundError:  # Python 3.10(CI 矩阵含 3.10) — 走正则回退
@@ -198,7 +203,9 @@ def main(argv: list[str] | None = None) -> int:
             if "GITHUB_STEP_SUMMARY" in cmd or "codecov" in cmd.lower():
                 replay_results.append({"job": job, "step": step, "cmd": cmd, "status": "skip(ci专属)"})
                 continue
-            proc = subprocess.run(cmd, shell=True, cwd=ROOT, capture_output=True, text=True)
+            proc = subprocess.run(
+                cmd, shell=True, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace"
+            )
             ok = proc.returncode == 0
             replay_results.append(
                 {

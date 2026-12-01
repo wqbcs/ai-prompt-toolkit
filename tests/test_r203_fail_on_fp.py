@@ -87,6 +87,7 @@ class TestFalsePositiveScript:
             [sys.executable, str(ROOT / "scripts" / "check_false_positives.py"), "--json"],
             capture_output=True,
             text=True,
+            encoding="utf-8",
             timeout=180,
         )
         assert proc.returncode == 0, proc.stderr[-500:]
@@ -107,6 +108,7 @@ class TestFalsePositiveScript:
             ],
             capture_output=True,
             text=True,
+            encoding="utf-8",
             timeout=180,
         )
         assert proc.returncode == 1, "极低阈值应触发FAIL退出码1"

@@ -47,6 +47,7 @@ def _run_cli(args: list[str], timeout: int) -> subprocess.CompletedProcess:
         [sys.executable, "-m", "ai_prompt_toolkit", *args],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=timeout,
         env=env,
         cwd=_REPO_ROOT,

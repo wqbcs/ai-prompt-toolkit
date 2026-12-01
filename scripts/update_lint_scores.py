@@ -8,6 +8,9 @@ import yaml
 
 from ai_prompt_toolkit.frontmatter import parse_front_matter
 from ai_prompt_toolkit.linter.linter import PromptLinter
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+ensure_utf8_stdio()
 
 
 def update_lint_scores(target_dir: str = "_scenarios") -> dict[str, float]:

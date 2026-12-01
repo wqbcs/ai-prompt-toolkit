@@ -5,6 +5,11 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+ensure_utf8_stdio()
+
+
 _ROLE_MAP = {
     "chaos": "你是一位混沌工程专家，精通故障注入、爆炸半径控制、稳态假设验证",
     "gitops": "你是一位GitOps实践专家，精通ArgoCD/Flux持续交付和基础设施即代码",

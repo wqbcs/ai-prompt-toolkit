@@ -159,7 +159,11 @@ class TestExportRulesCLI:
         env_src = str(Path(__file__).resolve().parent.parent.parent / "src")
         env = dict(os.environ)
         env["PYTHONPATH"] = env_src + (os.pathsep + env["PYTHONPATH"] if "PYTHONPATH" in env else "")
-        a = subprocess.run(script, capture_output=True, text=True, cwd=Path(__file__).resolve().parents[2], env=env)
-        b = subprocess.run(script, capture_output=True, text=True, cwd=Path(__file__).resolve().parents[2], env=env)
+        a = subprocess.run(
+            script, capture_output=True, text=True, encoding="utf-8", cwd=Path(__file__).resolve().parents[2], env=env
+        )
+        b = subprocess.run(
+            script, capture_output=True, text=True, encoding="utf-8", cwd=Path(__file__).resolve().parents[2], env=env
+        )
         assert a.returncode == 0
         assert a.stdout == b.stdout  # 逐字节一致

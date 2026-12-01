@@ -69,6 +69,7 @@ def run_check(board: Path, changelog: Path, repo: Path | None = None) -> tuple[i
         cmd,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         cwd=ROOT,
     )
     return r.returncode, r.stdout

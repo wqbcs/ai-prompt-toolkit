@@ -21,6 +21,11 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+ensure_utf8_stdio()
+
+
 ROOT = Path(__file__).resolve().parent.parent
 DOC_PATH = ROOT / "docs" / "reference" / "rules.md"
 RULES_DIR = ROOT / "docs" / "reference" / "rules"
@@ -60,9 +65,7 @@ def build_all() -> tuple[str, dict[str, str]]:
         f"修复引擎/LSP Quick Fix 再覆盖另{union_fixable_count - cli_fixable_count}条"
     )
     lines.append(f"- **OWASP**: 对应 {OWASP_LLM_TOP_10_2026_LABEL} 映射(如 LLM01=提示注入)")
-    lines.append(
-        "- **每规则页**: 表内规则ID链接至 `docs/reference/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)"
-    )
+    lines.append("- **每规则页**: 表内规则ID链接至 `docs/reference/rules/Pxxx.md` 详情页(与 `prompt-cli explain` 同源)")
     if synonym_note:
         lines.append(f"- **同义去重组**(同触只报主规则, 箭头左侧为抑制的从规则): {synonym_note}")
     lines.append("")
@@ -125,7 +128,9 @@ def run_check() -> tuple[list[str], int]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="生成/校验规则文档")
     parser.add_argument(
-        "--check", action="store_true", help="校验docs/reference/rules.md与docs/reference/rules/是否与注册表一致(漂移则exit 1)"
+        "--check",
+        action="store_true",
+        help="校验docs/reference/rules.md与docs/reference/rules/是否与注册表一致(漂移则exit 1)",
     )
     args = parser.parse_args()
 

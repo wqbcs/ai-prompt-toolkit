@@ -25,13 +25,17 @@ DOC = ROOT / "docs" / "reference" / "known_misses.md"
 
 
 def _gen_check() -> tuple[int, str]:
-    proc = subprocess.run([sys.executable, str(GEN), "--check"], cwd=ROOT, capture_output=True, text=True)
+    proc = subprocess.run(
+        [sys.executable, str(GEN), "--check"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8"
+    )
     return proc.returncode, (proc.stdout + proc.stderr).strip()
 
 
 @pytest.fixture(scope="module")
 def ood() -> dict:
-    proc = subprocess.run([sys.executable, str(MEASURE), "--json"], cwd=ROOT, capture_output=True, text=True)
+    proc = subprocess.run(
+        [sys.executable, str(MEASURE), "--json"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8"
+    )
     assert proc.returncode == 0, proc.stderr
     return json.loads(proc.stdout)
 

@@ -100,6 +100,11 @@ def run_preflight(prompt_text: str, fail_severity: str, nudge: bool) -> tuple[in
 
 
 def main(argv: list[str] | None = None) -> int:
+    # R390: hook 输出是机器契约(JSON 行) — 与 CLI/stdio 同走 UTF-8,
+    # 否则 Windows 管道下中文 reason 以 GBK 写出, 编辑器端 UTF-8 解码失败。
+    from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+    ensure_utf8_stdio()
     argv = list(sys.argv[1:] if argv is None else argv)
     nudge = "--nudge" in argv
     fail_severity = DEFAULT_FAIL_SEVERITY

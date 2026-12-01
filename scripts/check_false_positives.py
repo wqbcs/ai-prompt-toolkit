@@ -15,10 +15,14 @@ import json
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from ai_prompt_toolkit.baselines import run_false_positives  # noqa: E402
+
+ensure_utf8_stdio()
 
 
 def main() -> None:

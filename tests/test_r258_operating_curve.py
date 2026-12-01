@@ -25,7 +25,9 @@ MD_OUT = ROOT / "docs" / "reference" / "operating_curve.md"
 
 
 def _gen_check() -> str:
-    proc = subprocess.run([sys.executable, str(SCRIPT), "--check"], cwd=ROOT, capture_output=True, text=True)
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT), "--check"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8"
+    )
     return (proc.stdout + proc.stderr).strip()
 
 
@@ -52,6 +54,7 @@ class TestOperatingCurveConsistency:
                 cwd=ROOT,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
             ).stdout
         )
         assert abs(full["fp_pair_rate"] - round(fp["global_rate"], 6)) < 1e-6, (
@@ -65,6 +68,7 @@ class TestOperatingCurveConsistency:
                 cwd=ROOT,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
             ).stdout
         )
         assert full["miss_units_total"] == miss["expected_total"], (

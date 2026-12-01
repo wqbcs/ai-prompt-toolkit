@@ -38,6 +38,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+ensure_utf8_stdio()
+
+
 ROOT = Path(__file__).resolve().parent.parent
 BOARD = ROOT / "docs" / "planning" / "02_任务总板.md"
 CHANGELOG = ROOT / "CHANGELOG.md"
@@ -118,6 +123,8 @@ def is_shallow_repo(repo: Path) -> bool:
         cwd=repo,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     return r.returncode == 0 and r.stdout.strip() == "true"
 

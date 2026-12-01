@@ -36,10 +36,14 @@ import statistics
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from ai_prompt_toolkit.baselines import CLEAN_DIR
 from ai_prompt_toolkit.linter import lint_template
+
+ensure_utf8_stdio()
 
 DEFAULT_BUDGET_MS = 100.0
 DEFAULT_ROUNDS = 3
@@ -90,9 +94,17 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="P2-16 <100ms/文件 楔子不变量门禁")
     ap.add_argument("--budget-ms", type=float, default=DEFAULT_BUDGET_MS, help="per-file 中位数预算(ms)")
     ap.add_argument("--rounds", type=int, default=DEFAULT_ROUNDS, help="正式采样遍数(warmup 后)")
+    ap.add_argument("--json", action="store_true", help="机器可读 JSON 输出(测试/CI 消费)")
     args = ap.parse_args(argv)
 
     r = check(args.budget_ms, args.rounds)
+    if args.json:
+        import json
+
+        print(json.dumps(r, ensure_ascii=False))
+        if "error" in r:
+            return 2
+        return 0 if r["ok"] else 1
     if "error" in r:
         print(f"✗ 语料面异常: {r['error']}")
         return 2

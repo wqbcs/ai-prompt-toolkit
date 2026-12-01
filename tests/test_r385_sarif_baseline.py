@@ -135,6 +135,7 @@ class TestValidatorBaselineFields:
             [sys.executable, str(ROOT / "scripts" / "check_sarif_schema.py"), str(sarif_path)],
             capture_output=True,
             text=True,
+            encoding="utf-8",
             cwd=ROOT,
         )
         return proc.returncode

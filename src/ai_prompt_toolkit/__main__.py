@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys
 
-from ai_prompt_toolkit.cli_core import main
+from ai_prompt_toolkit.cli_core import cli_entry
 
 if __name__ == "__main__":
     # R226-P1-14: preflight hook 子入口 — AI 编码助手 UserPromptSubmit hook
@@ -13,4 +13,4 @@ if __name__ == "__main__":
         from ai_prompt_toolkit.cli.preflight_hook import main as _hook_main
 
         sys.exit(_hook_main())
-    main()
+    cli_entry()

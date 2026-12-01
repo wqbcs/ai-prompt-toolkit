@@ -28,6 +28,11 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+ensure_utf8_stdio()
+
+
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MIN = 90.0  # R232-P3-09 棘轮地板(实测 92.44% 起步, 只升不降)
 LINTER_MARKER = "linter"  # 源路径含该段= linter 包

@@ -31,6 +31,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+ensure_utf8_stdio()
+
+
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE_FILE = ROOT / "mypy_baseline.txt"
 # 本地体验中心(playground)随上线纳入 mypy 棘轮面：CI 与本地都调本脚本（单真源），
@@ -48,6 +53,8 @@ def run_mypy() -> tuple[int, list[str], int]:
         [sys.executable, "-m", "mypy", *MYPY_ARGS],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         cwd=ROOT,
     )
     lines = [ln for ln in proc.stdout.splitlines() if ": error: " in ln]
@@ -100,6 +107,8 @@ def run_mypy_strict() -> dict[str, int]:
         [sys.executable, "-m", "mypy", "--strict", *MYPY_ARGS],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         cwd=ROOT,
     )
     if proc.returncode >= MYPY_TOOL_FAILURE_RC:
@@ -137,6 +146,8 @@ def head_strict_registry() -> dict[str, bool] | None:
         ["git", "show", f"HEAD:{STRICT_REGISTRY.as_posix()}"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         cwd=ROOT,
     )
     if proc.returncode != 0:

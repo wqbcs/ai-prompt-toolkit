@@ -54,7 +54,9 @@ class TestRealRepoGreen:
         assert not any(k.startswith("linter/") for k in llm)
 
     def test_json_cli_green(self):
-        proc = subprocess.run([sys.executable, str(SCRIPT), "--json"], capture_output=True, text=True, cwd=ROOT)
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), "--json"], capture_output=True, text=True, encoding="utf-8", cwd=ROOT
+        )
         assert proc.returncode == 0, proc.stdout + proc.stderr
         data = json.loads(proc.stdout)
         assert data["ok"] is True

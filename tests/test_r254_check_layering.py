@@ -57,7 +57,9 @@ class TestRealRepoGreen:
         assert result["unused_exemptions"] == []
 
     def test_json_cli_green(self):
-        proc = subprocess.run([sys.executable, str(SCRIPT), "--json"], capture_output=True, text=True, cwd=ROOT)
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), "--json"], capture_output=True, text=True, encoding="utf-8", cwd=ROOT
+        )
         assert proc.returncode == 0, proc.stdout + proc.stderr
         import json
 

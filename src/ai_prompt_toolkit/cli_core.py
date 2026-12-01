@@ -164,6 +164,17 @@ def _component_stats() -> str:
         return "组件统计: (加载中不可用)"
 
 
+def _ensure_utf8_stdio() -> None:
+    """R390: 强制 stdio 走 UTF-8 — 实现单一真源在 ``stdio_encoding``。
+
+    保留本函数名作为 CLI 入口的稳定引用(测试与第三方可能直接导入);
+    实际逻辑见 :func:`ai_prompt_toolkit.stdio_encoding.ensure_utf8_stdio`。
+    """
+    from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+    ensure_utf8_stdio()
+
+
 def _is_decorative_output_allowed() -> bool:
     """R226: 装饰性输出(首跑欢迎横幅等)仅允许出现在交互 TTY 且非协议调用。
 
@@ -191,6 +202,16 @@ def main() -> None:
 
     if is_first_run() and _is_decorative_output_allowed():
         show_welcome()
+
+
+def cli_entry() -> None:
+    """R390: console_scripts / ``python -m`` 统一入口。
+
+    UTF-8 引导必须先于 click 解析参数执行 — 否则 `--help`/`--version`/
+    协议握手的第一行就可能按 locale 编码写出, 对端解码失败。
+    """
+    _ensure_utf8_stdio()
+    main()
 
 
 @main.command()
@@ -862,4 +883,4 @@ from ai_prompt_toolkit.cli.commands import (  # noqa: E402,F401
 # R212: __main__守卫必须在命令簇import之后 — 原位于文件中段(命令注册前),
 # 导致 `python -m ai_prompt_toolkit.cli_core` 只显示3/68条命令。
 if __name__ == "__main__":
-    main()
+    cli_entry()

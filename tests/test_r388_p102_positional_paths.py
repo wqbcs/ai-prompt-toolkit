@@ -39,6 +39,7 @@ def _run_cli(args: list[str], timeout: int = 120) -> subprocess.CompletedProcess
         [sys.executable, "-m", "ai_prompt_toolkit", *args],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         cwd=ROOT,
         timeout=timeout,
     )
@@ -133,7 +134,8 @@ class TestPreCommitManifestContract:
         return hooks
 
     def test_hook_ids(self, manifest: list[dict]) -> None:
-        assert {h["id"] for h in manifest} == {"promptkit-lint", "promptkit-security"}
+        # R389 契约扩展: +promptkit-agent-lint（P4-11 Phase 2, files 与 lint 正交）
+        assert {h["id"] for h in manifest} == {"promptkit-lint", "promptkit-security", "promptkit-agent-lint"}
 
     def test_entry_positional_contract(self, manifest: list[dict]) -> None:
         """entry 不得以取值型 flag 结尾（pre-commit 追加文件位置参数）。"""
@@ -149,8 +151,20 @@ class TestPreCommitManifestContract:
             assert h["stages"], f"{h['id']}: stages 不得为空"
 
     def test_files_pattern_targets_prompt_corpus(self, manifest: list[dict]) -> None:
+        # R389: files 契约按钩子分面 — lint/security 钩子=prompt 声明文件
+        # （.prompt/.prompt.md, R252-I-1）; agent 钩子=agent 配置文件名集
+        # （SKILL/AGENTS/CLAUDE/GEMINI.md, 不通配 *.md — README/docs 不进扫描面）
+        import re as _re
+
         for h in manifest:
-            assert "\\.prompt" in h["files"], "钩子只应命中 prompt 声明文件（R252-I-1）"
+            pat = h["files"]
+            if h["id"] == "promptkit-agent-lint":
+                assert _re.search(pat, "skills/x/SKILL.md")
+                assert _re.search(pat, "AGENTS.md") and _re.search(pat, "CLAUDE.md")
+                assert not _re.search(pat, "README.md") and not _re.search(pat, "docs/guide.md")
+                assert not _re.search(pat, "a.prompt")
+            else:
+                assert "\\.prompt" in pat, "钩子只应命中 prompt 声明文件（R252-I-1）"
 
     def test_probe_hook_absent(self, manifest: list[dict]) -> None:
         """probe 移除裁定（R388）: 单目标重扫 × 批传模型错配 — 不得回流。"""

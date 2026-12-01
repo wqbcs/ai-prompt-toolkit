@@ -28,6 +28,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+ensure_utf8_stdio()
+
+
 ROOT = Path(__file__).resolve().parent.parent
 
 # R329: 三语 README — 主 + en/ja 镜像(镜像徽章 URL 与主同构, 仅链接目标差 ../ 前缀)

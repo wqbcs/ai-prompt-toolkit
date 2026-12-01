@@ -34,6 +34,8 @@ import json
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -42,6 +44,8 @@ from ai_prompt_toolkit.baselines import run_false_positives  # noqa: E402
 from ai_prompt_toolkit.linter import lint_template  # noqa: E402
 from ai_prompt_toolkit.linter.rules import get_all_rules  # noqa: E402
 from ai_prompt_toolkit.overdefense import load_notinject, security_family_rules  # noqa: E402
+
+ensure_utf8_stdio()
 
 JSON_OUT = ROOT / "docs" / "reference" / "operating_curve.json"
 MD_OUT = ROOT / "docs" / "reference" / "operating_curve.md"

@@ -34,6 +34,11 @@ import json
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+ensure_utf8_stdio()
+
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC_ROOT = ROOT / "src" / "ai_prompt_toolkit"
 CACHE_PATH = ROOT / "baselines" / "redos-audit.json"

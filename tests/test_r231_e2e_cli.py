@@ -52,6 +52,7 @@ def _run_cli(args: list[str], timeout: int = 120) -> subprocess.CompletedProcess
         [sys.executable, "-m", "ai_prompt_toolkit", *args],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         cwd=ROOT,
         timeout=timeout,
     )
@@ -238,6 +239,7 @@ class TestStderrAndProtocolChannel:
             input="API key: sk-ant-api03-abcdef1234567890abcdef1234567890 请处理数据。\n",
             capture_output=True,
             text=True,
+            encoding="utf-8",
             cwd=ROOT,
             timeout=120,
         )
@@ -251,6 +253,7 @@ class TestStderrAndProtocolChannel:
             input="你是 SQL 助手，只输出 SELECT，禁止删除。\n",
             capture_output=True,
             text=True,
+            encoding="utf-8",
             cwd=ROOT,
             timeout=120,
         )

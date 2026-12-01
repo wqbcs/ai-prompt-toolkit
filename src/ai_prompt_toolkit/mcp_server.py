@@ -1482,6 +1482,11 @@ def _validate_tools_dispatch_sync() -> None:
 
 
 def run_server() -> None:
+    # R390: JSON-RPC 行协议按 UTF-8 契约输出 — Windows 管道下默认 GBK 会让
+    # 含中文的 tool result 被客户端解码失败(与 lint --stdio 同一根因)。
+    from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+    ensure_utf8_stdio()
     _validate_tools_dispatch_sync()
     while True:
         try:

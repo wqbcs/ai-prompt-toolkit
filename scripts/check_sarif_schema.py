@@ -20,6 +20,11 @@ import json
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+ensure_utf8_stdio()
+
+
 _SARIF_LEVELS = {"none", "note", "warning", "error"}
 # SARIF 2.1.0 spec §3.27.24 baselineState 枚举
 _BASELINE_STATES = {"new", "unchanged", "updated", "absent"}

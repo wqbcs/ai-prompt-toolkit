@@ -54,7 +54,7 @@ class TestMcpCommand:
             [
                 sys.executable,
                 "-c",
-                "import sys; sys.argv = ['prompt-cli', 'mcp']; from ai_prompt_toolkit.cli_core import main; main()",
+                "import sys; sys.argv = ['prompt-cli', 'mcp']; from ai_prompt_toolkit.cli_core import cli_entry; cli_entry()",
             ],
             input='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n',
             capture_output=True,

@@ -29,11 +29,15 @@ import json
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "ai_prompt_toolkit"
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from check_dep_manifest import runtime_imports  # noqa: E402  复用扫描基建, 不新造
+
+ensure_utf8_stdio()
 
 
 def kernel_files() -> list[Path]:

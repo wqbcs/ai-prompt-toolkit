@@ -29,6 +29,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+ensure_utf8_stdio()
+
+
 if sys.version_info >= (3, 11):
     import tomllib
 else:

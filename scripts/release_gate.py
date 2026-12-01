@@ -58,6 +58,17 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+# R390: 门禁自身必须 UTF-8 — Windows 控制台/管道默认 GBK 时, 本脚本打印
+# ✓/✗/⚠ 会直接 UnicodeEncodeError, 把真实失败步伪装成脚本崩溃。
+# 本脚本是门禁入口, 不 import 包内模块(包损坏时仍要能跑出真实红步)。
+for _stream in (sys.stdout, sys.stderr):
+    _reconfigure = getattr(_stream, "reconfigure", None)
+    if _reconfigure is not None:
+        try:
+            _reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            pass
+
 ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable
 

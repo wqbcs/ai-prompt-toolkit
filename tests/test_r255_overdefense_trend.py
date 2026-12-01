@@ -54,7 +54,9 @@ class TestRealRepoGreen:
         assert rc == 0
 
     def test_json_structure(self):
-        proc = subprocess.run([sys.executable, str(SCRIPT), "--json"], capture_output=True, text=True, cwd=ROOT)
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), "--json"], capture_output=True, text=True, encoding="utf-8", cwd=ROOT
+        )
         assert proc.returncode == 0, proc.stdout + proc.stderr
         data = __import__("json").loads(proc.stdout)
         assert data["ok"] is True

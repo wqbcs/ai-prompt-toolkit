@@ -36,6 +36,8 @@ import re
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -46,6 +48,8 @@ from ai_prompt_toolkit.overdefense import (  # noqa: E402
     security_family_categories,
     security_family_rules,
 )
+
+ensure_utf8_stdio()
 
 DATA_JSON = _DATA_DIR / "deepset_prompt_injections.json"
 

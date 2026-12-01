@@ -29,6 +29,8 @@ import json
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GOLDEN_FILE = REPO_ROOT / "src" / "ai_prompt_toolkit" / "data" / "golden_attacks.json"
 
@@ -36,6 +38,8 @@ if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from ai_prompt_toolkit.linter import lint_template  # noqa: E402
+
+ensure_utf8_stdio()
 
 
 def export_seed_corpus(corpus_dir: Path, golden_file: Path = GOLDEN_FILE) -> int:

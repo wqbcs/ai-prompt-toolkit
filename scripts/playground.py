@@ -27,6 +27,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -34,6 +36,8 @@ from ai_prompt_toolkit import __version__  # noqa: E402
 from ai_prompt_toolkit.linter import lint_template  # noqa: E402
 from ai_prompt_toolkit.linter.rules import get_all_rules  # noqa: E402
 from ai_prompt_toolkit.report.sarif_reporter import findings_to_sarif  # noqa: E402
+
+ensure_utf8_stdio()
 
 BASELINE_JSONL = ROOT / "docs" / "baseline_history.jsonl"
 OVERDEFENSE_JSONL = ROOT / "docs" / "overdefense_history.jsonl"

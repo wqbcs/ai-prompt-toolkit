@@ -246,10 +246,11 @@ class TestCliFixWritebackE2E:
                 sys.executable,
                 "-c",
                 "import sys; sys.argv=['prompt-cli','lint','-t',r'" + str(f) + r"','--fix']; "
-                "from ai_prompt_toolkit.cli_core import main; main()",
+                "from ai_prompt_toolkit.cli_core import cli_entry; cli_entry()",
             ],
             capture_output=True,
             text=True,
+            encoding="utf-8",
             timeout=120,
             cwd=str(PROJ_ROOT),
         )
@@ -274,10 +275,11 @@ class TestCliFixWritebackE2E:
                 sys.executable,
                 "-c",
                 "import sys; sys.argv=['prompt-cli','lint','-t',r'" + str(d) + r"','--fix']; "
-                "from ai_prompt_toolkit.cli_core import main; main()",
+                "from ai_prompt_toolkit.cli_core import cli_entry; cli_entry()",
             ],
             capture_output=True,
             text=True,
+            encoding="utf-8",
             timeout=120,
             cwd=str(PROJ_ROOT),
         )
@@ -298,10 +300,11 @@ class TestCliFixWritebackE2E:
                 sys.executable,
                 "-c",
                 "import sys; sys.argv=['prompt-cli','lint','-t',r'" + str(f) + r"','--fix','--dry-run']; "
-                "from ai_prompt_toolkit.cli_core import main; main()",
+                "from ai_prompt_toolkit.cli_core import cli_entry; cli_entry()",
             ],
             capture_output=True,
             text=True,
+            encoding="utf-8",
             timeout=120,
             cwd=str(PROJ_ROOT),
         )
@@ -328,10 +331,11 @@ class TestCliFixWritebackE2E:
                     sys.executable,
                     "-c",
                     "import sys; sys.argv=['prompt-cli','lint','-t',r'" + str(f) + r"','--fix']; "
-                    "from ai_prompt_toolkit.cli_core import main; main()",
+                    "from ai_prompt_toolkit.cli_core import cli_entry; cli_entry()",
                 ],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
                 timeout=120,
                 cwd=str(PROJ_ROOT),
             )

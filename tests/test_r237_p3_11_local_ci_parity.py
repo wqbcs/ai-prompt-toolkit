@@ -20,7 +20,9 @@ SCRIPT = ROOT / "scripts" / "verify_local_ci_parity.py"
 
 
 def _run_script(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True, cwd=ROOT)
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *args], capture_output=True, text=True, encoding="utf-8", cwd=ROOT
+    )
 
 
 class TestPinnedPins:

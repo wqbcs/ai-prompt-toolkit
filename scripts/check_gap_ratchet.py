@@ -27,6 +27,11 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+ensure_utf8_stdio()
+
+
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES_DIR = ROOT / "src" / "ai_prompt_toolkit" / "templates"
 BASELINE = ROOT / "baselines" / "gap-baseline.json"

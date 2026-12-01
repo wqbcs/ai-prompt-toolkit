@@ -29,6 +29,11 @@ import re
 import sys
 from pathlib import Path
 
+from ai_prompt_toolkit.stdio_encoding import ensure_utf8_stdio
+
+ensure_utf8_stdio()
+
+
 ROOT = Path(__file__).resolve().parent.parent
 README = ROOT / "README.md"
 PROVIDERS_INIT = ROOT / "src" / "ai_prompt_toolkit" / "ab_test" / "providers" / "__init__.py"

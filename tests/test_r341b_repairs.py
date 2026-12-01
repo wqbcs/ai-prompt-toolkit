@@ -133,7 +133,7 @@ class TestLegacySchemaMigration:
                 p = subprocess.Popen(
                     [sys.executable, "-m", "ai_prompt_toolkit.mcp_server"],
                     stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE, text=True)
+                    stderr=subprocess.PIPE, text=True, encoding="utf-8")
                 def send(o):
                     p.stdin.write(json.dumps(o) + "\\n"); p.stdin.flush()
                 def recv():

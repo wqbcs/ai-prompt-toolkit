@@ -283,6 +283,7 @@ class TestR207MetricsSync:
             [sys.executable, str(root / "scripts" / "sync_readme_metrics.py")],
             capture_output=True,
             text=True,
+            encoding="utf-8",
             cwd=root,
         )
         # 当前README与真实值应一致(R207刚核对过); 若漂移, 脚本exit=1且报diff
