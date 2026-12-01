@@ -63,6 +63,7 @@ nav:
       - CI 门禁示例: CI门禁示例.md
       - LSP 编辑器接入: guide/lsp-setup.md
       - MCP 接入: guide/mcp-setup.md
+      - Agentic 面扫描: guide/agent-config-lint.md
       - 与 promptfoo 互补: guide/promptfoo-coexistence.md
       - Prompt 预检钩子: guide/prompt-preflight-hook.md
       - 发布 SOP: guide/release_checklist.md

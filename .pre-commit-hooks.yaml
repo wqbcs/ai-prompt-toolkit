@@ -29,3 +29,17 @@
   additional_dependencies: [ai-prompt-toolkit]
   files: '\.prompt(\.md)?$'
   stages: [pre-push]
+# R389 (P4-11 Phase 2): agent-lint 钩子 — agentic 配置文件面（SKILL.md/指令文件
+# IPI, P270/P271 所在 security 族）。files 面与 promptkit-lint 正交（.prompt 模板
+# 走 lint 钩子, agent 配置文件走本钩子, 不双扫）。位置文件参数=P1-02 同款契约
+# （pre-commit 批传暂存文件; 名字面匹配保证批传非空 → rc3"未发现目标"不可达）。
+# .json manifest 不进本钩子（随机 .json 变更会 rc3 噪音; manifest 面走 CI 里的
+# mcp-lint/agent-lint -t 目录模式, docs/guide/agent-config-lint.md）。
+- id: promptkit-agent-lint
+  name: Agent Config Lint
+  description: Agentic 配置文件扫描（SKILL.md/AGENTS.md/CLAUDE.md/GEMINI.md 的 IPI 面, 确定性 security 族）
+  entry: prompt-cli agent-lint --fail-on high
+  language: python
+  additional_dependencies: [ai-prompt-toolkit]
+  files: '(^|/)(SKILL|AGENTS|CLAUDE|GEMINI)\.md$'
+  stages: [pre-commit]

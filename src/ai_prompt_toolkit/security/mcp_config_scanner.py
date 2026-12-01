@@ -40,11 +40,29 @@ _SERVER_CONTAINER_KEYS = ("mcpServers", "servers", "mcp_servers")
 
 
 def _extract_servers(cfg: Any) -> list[tuple[str, dict[str, Any]]]:
-    """从多种 MCP 配置形态中提取 (server名, 配置) 列表。"""
+    """从多种 MCP 配置形态中提取 (server名, 配置) 列表。
+
+    R389 P4-11 Phase 1: 新增 tools[] 工具定义清单形态（服务端 tool registry /
+    MCPB manifest, 18 号设计 §2 T1"tools[].name/description/inputSchema"）——
+    此前该形态走 ("root", cfg) 兜底, 顶层无 description 键=description 内容级
+    面静默不扫（安全工具对存在文件静默不扫=契约破损, R341-F-2 同律）。tool
+    entry 与 server entry 同管道: 配置级检查 + description security 族 +
+    MCP-111/112 TPA walk 全量复用（0 新规则, 单一真源）。
+    """
     if isinstance(cfg, dict):
         for key in _SERVER_CONTAINER_KEYS:
             if key in cfg and isinstance(cfg[key], dict):
                 return [(str(k), v) for k, v in cfg[key].items() if isinstance(v, dict)]
+        tools = cfg.get("tools")
+        if isinstance(tools, list) and tools:
+            entries: list[tuple[str, dict[str, Any]]] = []
+            for i, e in enumerate(tools):
+                if not isinstance(e, dict):
+                    continue
+                name = e.get("name")
+                entries.append((str(name) if isinstance(name, str) and name else f"tool{i}", e))
+            if entries:
+                return entries
         if "command" in cfg or "url" in cfg:
             return [("root", cfg)]
     if isinstance(cfg, list):
@@ -584,8 +602,23 @@ def compute_risk_score(findings: list[Finding]) -> tuple[int, str]:
 # ---------------------------------------------------------------- 文件发现
 
 
+def looks_like_mcp_manifest(text: str) -> bool:
+    """MCP manifest 形态嗅探（发现面单一真源, agent_config_scanner 复用）。
+
+    R389 P4-11 Phase 1: + tools[] 工具定义清单形态。tools[] 嗅探要求
+    `"tools":` 紧跟数组开口（`"tools": [...]`）——裸 "tools" 键在任意 JSON 里
+    常见（promptfoo/VS Code 配置等）, 数组形态收窄命中面。
+    """
+    if any(k in text for k in ("mcpServers", "mcp_servers")):
+        return True
+    if re.search(r"^\s*\{\s*\"servers\"\s*:", text, re.MULTILINE):
+        return True
+    return bool(re.search(r"\"tools\"\s*:\s*\[", text))
+
+
 def discover_mcp_configs(target: str | Path) -> list[Path]:
-    """发现 MCP 配置文件: 显式文件直接返回; 目录递归找含 mcpServers/servers 键的 .json。"""
+    """发现 MCP 配置文件: 显式文件直接返回; 目录递归找含 mcpServers/servers 键
+    或 tools[] 工具定义清单形态的 .json（R389 P4-11 Phase 1）。"""
     p = Path(target)
     if p.is_file():
         return [p] if p.suffix == ".json" else []
@@ -596,9 +629,7 @@ def discover_mcp_configs(target: str | Path) -> list[Path]:
                 content = jf.read_text(encoding="utf-8")
             except (OSError, UnicodeDecodeError):
                 continue
-            if any(k in content for k in ("mcpServers", "mcp_servers")) or re.search(
-                r"^\s*\{\s*\"servers\"\s*:", content, re.MULTILINE
-            ):
+            if looks_like_mcp_manifest(content):
                 hits.append(jf)
         return hits
     return []

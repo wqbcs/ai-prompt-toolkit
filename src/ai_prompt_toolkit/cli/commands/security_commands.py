@@ -453,3 +453,161 @@ def mcp_lint_cmd(
         else ("low" if sevs else None)
     )
     sys.exit(determine_exit_code(has_errors=parse_errors > 0, has_findings=total > 0, error_severity=error_severity))
+
+
+def _rel_posix(path: str) -> str:
+    """CI 报告路径: 仓库相对 posix(Code Scanning 要求); 仓库外回落绝对 posix。"""
+    try:
+        return Path(path).resolve().relative_to(Path.cwd().resolve()).as_posix()
+    except ValueError:
+        return Path(path).as_posix()
+
+
+def _agent_reports_to_sarif(reports: list[dict[str, Any]]) -> dict[str, Any]:
+    """agent-lint → SARIF 2.1.0: 复用 lint 的 ``_generate_sarif``(同一 schema/
+    rule metadata/agentPrompt/uri 契约), 不复制结构逻辑。agent finding 的
+    location 是切片锚(``::skill:...``)而非行号 → 文件级 result(无 region)。"""
+    from types import SimpleNamespace
+
+    from ai_prompt_toolkit.cli_core import _generate_sarif
+    from ai_prompt_toolkit.types import Finding
+
+    results = []
+    for r in reports:
+        findings = [Finding.from_dict(x) for x in r["findings"]]
+        results.append(SimpleNamespace(template_id=_rel_posix(str(r["path"])), findings=findings))
+    # target="" → 走 per-result template_id 分支(uri=仓库相对路径), 不把单文件
+    # target 的绝对路径写进 SARIF(Code Scanning 无法解析绝对 Windows 路径)
+    return _generate_sarif(results, "")
+
+
+@main.command(name="agent-lint")
+@click.option(
+    "--target",
+    "-t",
+    help="agentic 配置文件或目录(SKILL.md/AGENTS.md/CLAUDE.md/GEMINI.md/MCP manifest .json)",
+)
+@click.argument("paths", nargs=-1, type=click.Path(exists=True))
+@click.option("--format", "fmt", type=click.Choice(["cli", "json", "sarif"]), default="cli", help="输出格式")
+@click.option("--output", "-o", help="报告输出路径(JSON/SARIF)")
+@click.option(
+    "--fail-on",
+    "fail_on",
+    type=click.Choice(["critical", "high"]),
+    default=None,
+    help="CI门禁: 该级别及以上finding>0时退出码2",
+)
+@click.option(
+    "--full",
+    is_flag=True,
+    help="SKILL.md/指令文件启用全规则面(默认 security 族 — R213/R269 收窄纪律, IPI 命令的默认裁决面与其命名一致)",
+)
+def agent_lint_cmd(
+    target: str | None,
+    paths: tuple[str, ...],
+    fmt: str,
+    output: str | None,
+    fail_on: str | None,
+    full: bool,
+) -> None:
+    """Agentic 面内容级扫描(P4-11)：SKILL.md/指令文件 × security 族规则 + MCP manifest(tools[]/mcpServers) 委托 mcp-lint 引擎。
+
+    与 mcp-lint 关系(18 号设计 DoD ①)：mcp-lint = MCP 配置深面(配置级 MCP-101~112
+    + rug pull 基线)；agent-lint = agentic 文件统一面(.json 清单同引擎同裁决 +
+    SKILL.md/指令文件切片扫描)。CI 协同: 两命令都可扫 .json 清单(互为校验),
+    SKILL.md/指令文件只走本命令。
+    """
+    import json as _json
+
+    from ai_prompt_toolkit.cli_helpers import determine_exit_code
+    from ai_prompt_toolkit.security.agent_config_scanner import discover_agent_files, scan_agent_targets
+
+    # P1-02 (R388) 同款契约: 位置文件参数与 -t 互斥二选一(防歧义显式契约)
+    if paths and target:
+        click.echo("错误: 位置文件参数与 -t/--target 互斥(文件选择器二选一)", err=True)
+        sys.exit(2)
+    if not target and not paths:
+        click.echo("错误: 需要 -t/--target 或位置文件参数(SKILL.md/AGENTS.md/CLAUDE.md/MCP manifest)", err=True)
+        sys.exit(2)
+
+    if paths:
+        discovered: list[tuple[Path, str]] = []
+        for raw in paths:
+            discovered.extend(discover_agent_files(raw))
+        files = sorted(dict(discovered).items())  # dict 去重(同路径后者覆盖)
+        label = paths[0] if len(paths) == 1 else f"{len(paths)} 个位置文件"
+    else:
+        assert target is not None  # 上方校验后 -t/位置参数二选一必有目标（mypy 收窄锚, 棘轮基线=0 不抬）
+        label = target
+        files = discover_agent_files(target)
+
+    if not files:
+        click.echo(
+            f"错误: 未发现 agentic 配置文件 — {label}"
+            "（识别面: SKILL.md / AGENTS.md / CLAUDE.md / GEMINI.md / MCP manifest 形态 .json）",
+            err=True,
+        )
+        sys.exit(3)
+
+    reports = scan_agent_targets(files, full=full)
+    all_findings = [x for r in reports for x in r["findings"]]
+    total = len(all_findings)
+
+    _payload_json = _json.dumps(
+        {
+            "target": label,
+            "total_files": len(reports),
+            "total_findings": total,
+            "files": reports,
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
+    _sarif_text: str | None = None
+    if fmt == "json":
+        click.echo(_payload_json)
+    elif fmt == "sarif":
+        _sarif_text = _json.dumps(_agent_reports_to_sarif(reports), ensure_ascii=False, indent=2)
+        if not output:
+            click.echo(_sarif_text)
+    else:
+        for r in reports:
+            icon = {"LOW": "🟢", "MEDIUM": "🟡", "HIGH": "🟠", "CRITICAL": "🔴"}.get(r["risk_band"], "⚪")
+            click.echo(
+                f"{icon} {r['path']} ({r['target_type']}) | Risk {r['risk_score']}/100 ({r['risk_band']}) | {r['finding_count']} 处"
+            )
+            for x in r["findings"]:
+                marker = "✗" if x["severity"] in ("critical", "high") else "⚠"
+                click.echo(f"  {marker} [{x['rule_id']}] {x['description']}")
+                if x.get("remediation"):
+                    click.echo(f"    ↳ {x['remediation']}")
+        click.echo(f"\n共 {len(reports)} 个 agentic 文件, {total} 处发现 (规则面: {'全量' if full else 'security 族'})")
+
+    if output:
+        if _sarif_text is not None:
+            Path(output).write_text(_sarif_text, encoding="utf-8")
+        else:
+            Path(output).write_text(_payload_json, encoding="utf-8")
+        click.echo(f"报告: {output}")
+
+    if fail_on:
+        rank = {"critical": 0, "high": 1}
+        # 低于门禁阈值的级别(medium/low/info)不构成breach — 用99兜底防KeyError
+        breach = [x for x in all_findings if rank.get(x["severity"], 99) <= rank[fail_on]]
+        if breach:
+            click.echo(f"Agent门禁: ❌ FAIL | {fail_on}及以上 {len(breach)} 处")
+            sys.exit(2)
+        click.echo(f"Agent门禁: ✅ PASS | {fail_on}及以上 0 处")
+        sys.exit(0)
+
+    sevs = {x["severity"] for x in all_findings}
+    error_severity = (
+        "critical"
+        if "critical" in sevs
+        else "high"
+        if "high" in sevs
+        else "medium"
+        if "medium" in sevs
+        else ("low" if sevs else None)
+    )
+    sys.exit(determine_exit_code(has_errors=False, has_findings=total > 0, error_severity=error_severity))
