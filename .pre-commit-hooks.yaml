@@ -35,11 +35,12 @@
 # （pre-commit 批传暂存文件; 名字面匹配保证批传非空 → rc3"未发现目标"不可达）。
 # .json manifest 不进本钩子（随机 .json 变更会 rc3 噪音; manifest 面走 CI 里的
 # mcp-lint/agent-lint -t 目录模式, docs/guide/agent-config-lint.md）。
+# R391: files 面补 `<隐藏配置目录>/agents/*.md`（subagent 目标, 如 .claude/agents/x.md）
 - id: promptkit-agent-lint
   name: Agent Config Lint
-  description: Agentic 配置文件扫描（SKILL.md/AGENTS.md/CLAUDE.md/GEMINI.md 的 IPI 面, 确定性 security 族）
+  description: Agentic 配置文件扫描（SKILL.md/AGENTS.md/CLAUDE.md/GEMINI.md/.claude/agents/*.md 的 IPI 与 frontmatter 策略面, 确定性）
   entry: prompt-cli agent-lint --fail-on high
   language: python
   additional_dependencies: [ai-prompt-toolkit]
-  files: '(^|/)(SKILL|AGENTS|CLAUDE|GEMINI)\.md$'
+  files: '(^|/)((SKILL|AGENTS|CLAUDE|GEMINI)\.md$|\.[^/]+/agents/[^/]+\.md$)'
   stages: [pre-commit]

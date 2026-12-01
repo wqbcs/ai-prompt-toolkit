@@ -26,6 +26,16 @@ frontmatter 解析失败/缺 frontmatter = 降级纯 markdown（设计 §8 容�
 
 AGT-1xx = agent-lint 扫描器级 finding（与 MCP-1xx 配置级同形, 非 lint 规则,
 不进 _RULE_MAP —— 0 新规则纪律不变）。
+
+R391 P4-13 frontmatter 策略检查（AGT-2xx, 同属扫描器级 finding, 0 新 lint 规则）:
+- 依据 = 官方文档字段表（code.claude.com/docs/en/sub-agents / skills）+ HN 实测缺陷
+  分布（216 skills 中 69% 触发不可靠; 87 subagent 中 57% 未声明 tools = 继承全部工具
+  含 Bash, 见 docs/planning/R391_agentlint_ci与frontmatter策略.md §1）;
+- AGT-201 缺 frontmatter / AGT-202 缺 required 字段 / AGT-203 subagent 未声明工具面 /
+  AGT-204 近似拼写 typo;
+- 只对 skill 与 subagent 目标生效（指令文件 AGENTS.md/CLAUDE.md 本无 frontmatter,
+  报它就是品类错配 —— 与 _AGENTIC_SLICE_EXCLUDE_RULES 同律）;
+- 全部 ≤ MEDIUM/LOW 且只进 agent-lint（默认不阻断 `--fail-on high`）= 建议不冒充门禁。
 """
 
 from __future__ import annotations
@@ -45,6 +55,7 @@ from ai_prompt_toolkit.types import Finding, Severity
 
 __all__ = [
     "AgentSlice",
+    "check_frontmatter_policy",
     "detect_agent_target",
     "discover_agent_files",
     "parse_agent_markdown_slices",
@@ -56,14 +67,26 @@ __all__ = [
 # ---------------------------------------------------------------- 目标识别
 
 SKILL_FILENAME = "SKILL.md"
-# T3 指令文件名集（18 号设计 §2 "AGENTS.md/CLAUDE.md/.atomcode.md 类"）:
+# T2 SKILL.md 技能文件; T3 指令文件（18 号设计 §2 "AGENTS.md/CLAUDE.md/.atomcode.md 类"）:
 # 行业事实标准 AGENTS.md（跨工具规范）+ Claude Code / Gemini CLI 各自的指令
 # 文件名。不做通配 *.md（那是 lint 的辖区, 混扫=职责越界）。
 INSTRUCTION_FILENAMES = ("AGENTS.md", "CLAUDE.md", "GEMINI.md")
 _INSTRUCTION_NAMES_LOWER = frozenset(n.lower() for n in INSTRUCTION_FILENAMES)
 _MD_NAMES_LOWER = _INSTRUCTION_NAMES_LOWER | {SKILL_FILENAME.lower()}
 
-_TARGET_LABELS = {"skill": "skill_file", "instruction": "instruction_file", "manifest": "mcp_manifest"}
+# R391: subagent 目录形态 —— Claude Code 约定 `.claude/agents/*.md`（项目级）
+# 与 `~/.claude/agents/*.md`（用户级）; 其它方言同族（`.codeartsdoer/agents/` 等）。
+# 判定 = 父目录名 agents（大小写不敏感）+ 祖父目录是隐藏配置目录（`.` 开头）,
+# 二者同时成立才算 —— 避免把普通文档仓库 `docs/agents/*.md` 误认成 subagent
+# （品类错配 = 对无 frontmatter 的普通 md 报 AGT-201, 恒误报）。
+_SUBAGENT_DIR = "agents"
+
+_TARGET_LABELS = {
+    "skill": "skill_file",
+    "instruction": "instruction_file",
+    "manifest": "mcp_manifest",
+    "subagent": "subagent_file",
+}
 
 # R389 对抗性审查裁定（R269 收窄同律, 证据驱动 + 测试钉面）: 负向"缺声明"类
 # 规则对任意指令文件/技能文件恒触发（良性 TN 语料实证: 仓内 AGENTS.md/
@@ -84,22 +107,37 @@ _AGENTIC_SLICE_EXCLUDE_RULES = frozenset(
 
 
 def detect_agent_target(path: Path, content: str | None = None) -> str | None:
-    """识别 agentic 目标类型: 'skill' | 'instruction' | 'manifest' | None。
+    """识别 agentic 目标类型: 'skill' | 'instruction' | 'manifest' | 'subagent' | None。
 
     文件名面: SKILL.md=skill; INSTRUCTION_FILENAMES=instruction（大小写不敏感,
-    Windows/跨平台惯例）。JSON 面: 形态嗅探单一真源 = mcp_config_scanner
-    （mcpServers/tools[] 容器键）。其余=None（不抢 lint 的 *.md 辖区）。
+    Windows/跨平台惯例）。目录形态: `<hidden>/agents/*.md`=subagent（R391）。
+    JSON 面: 形态嗅探单一真源 = mcp_config_scanner（mcpServers/tools[] 容器键）。
+    其余=None（不抢 lint 的 *.md 辖区）。
     """
     name = path.name.lower()
     if name == SKILL_FILENAME.lower():
         return "skill"
     if name in _INSTRUCTION_NAMES_LOWER:
         return "instruction"
+    if path.suffix.lower() == ".md" and _looks_like_subagent_path(path):
+        return "subagent"
     if path.suffix.lower() == ".json":
         text = content if content is not None else _read_text(path)
         if text is not None and looks_like_mcp_manifest(text):
             return "manifest"
     return None
+
+
+def _looks_like_subagent_path(path: Path) -> bool:
+    """`<hidden-config-dir>/agents/<name>.md` 形态（Claude Code 等方言共用）。
+
+    祖父目录必须 `.` 开头（`.claude/agents/x.md`）——`.agents/skills/foo/agents/`
+    这类"skill 内部自带 agents 目录"因祖父目录是普通目录而不命中（真实语料实证）。
+    """
+    parent = path.parent
+    if parent.name.lower() != _SUBAGENT_DIR:
+        return False
+    return parent.parent.name.startswith(".")
 
 
 def _read_text(path: Path) -> str | None:
@@ -130,9 +168,12 @@ def discover_agent_files(target: str | Path) -> list[tuple[Path, str]]:
         if not _in_default_excluded(jf, p):
             hits[jf] = "manifest"
     for mf in sorted(p.rglob("*.md")):
-        if mf.name.lower() not in _MD_NAMES_LOWER or _in_default_excluded(mf, p):
+        if _in_default_excluded(mf, p):
             continue
-        hits[mf] = "skill" if mf.name.lower() == SKILL_FILENAME.lower() else "instruction"
+        if mf.name.lower() in _MD_NAMES_LOWER:
+            hits[mf] = "skill" if mf.name.lower() == SKILL_FILENAME.lower() else "instruction"
+        elif _looks_like_subagent_path(mf):
+            hits[mf] = "subagent"
     return sorted(hits.items())
 
 
@@ -151,33 +192,44 @@ class AgentSlice:
 _FM_TOKEN = "---"
 
 
-def _split_frontmatter(text: str) -> tuple[dict[str, Any] | None, str]:
-    """宽容 frontmatter 切分（设计 §8: 缺 frontmatter=纯 markdown; 方言容错）。
+def _split_frontmatter_ex(text: str) -> tuple[dict[str, Any] | None, str, str]:
+    """宽容 frontmatter 切分 + 分类状态(R391 AGT-201 需要区分"缺"与"坏")。
 
-    仅识别文件头 ``---`` 开块的 **首个** 闭合 `---`; YAML 解析失败或非 dict =
-    整文件降级为正文（诚实降级, 不崩溃不猜方言）。返回 (frontmatter_dict|None, 正文)。
+    状态: ``ok`` / ``missing``(无开块) / ``unclosed``(无闭合 ``---``) /
+    ``invalid``(YAML 语法错) / ``not_mapping``(顶层非 dict)。
+    仅识别文件头 ``---`` 开块的 **首个** 闭合 `---`; 非 ok 状态一律降级为
+    整文件正文（诚实降级, 不崩溃不猜方言）。
     """
     stripped = text.lstrip("\ufeff")
     lines = stripped.splitlines()
     if len(lines) < 2 or lines[0].strip() != _FM_TOKEN:
-        return None, text
+        return None, text, "missing"
     end_idx: int | None = None
     for i in range(1, len(lines)):
         if lines[i].strip() == _FM_TOKEN:
             end_idx = i
             break
     if end_idx is None:
-        return None, text  # 未闭合=方言残缺, 降级纯 markdown
+        return None, text, "unclosed"
     import yaml
 
     fm_text = "\n".join(lines[1:end_idx])
     try:
         fm = yaml.safe_load(fm_text)
     except yaml.YAMLError:
-        return None, text
+        return None, text, "invalid"
     if not isinstance(fm, dict):
-        return None, text
+        return None, text, "not_mapping"
     body = "\n".join(lines[end_idx + 1 :])
+    return fm, body, "ok"
+
+
+def _split_frontmatter(text: str) -> tuple[dict[str, Any] | None, str]:
+    """宽容 frontmatter 切分（设计 §8: 缺 frontmatter=纯 markdown; 方言容错）。
+
+    实现单一真源见 :func:`_split_frontmatter_ex`（本函数只丢状态）。
+    """
+    fm, body, _state = _split_frontmatter_ex(text)
     return fm, body
 
 
@@ -204,6 +256,166 @@ def parse_agent_markdown_slices(name: str, text: str) -> list[AgentSlice]:
     if body.strip():
         slices.append(AgentSlice(text=body, anchor=f"::skill:{label}::body", kind="body"))
     return slices
+
+
+# ---------------------------------------------------------------- frontmatter 策略
+
+# 合法键集（官方字段表逐字, R391 调研 §1.2）:
+# - subagent: name/description（required）+ tools/disallowedTools/model/permissionMode/
+#   mcpServers/hooks/maxTurns/autoCompactWindow/skills/initialPrompt/memory/effort/
+#   background/omitClaudeMd/isolation + Ignored fields（color/experimental — 官方
+#   "接受但忽略", 当 typo 报就是假阳性）
+# - skill: 字段名"小写+连字符", 唯一例外 when_to_use（官方原文）; 另含生态广泛在用的
+#   扩展键（license/metadata/allowed-tools/disable-model-invocation/argument-hint/
+#   version/author/user-invocable/context/agent/paths）——本仓 `.agents/skills/*`、
+#   `.atomcode/skills/*` 真实语料在用, 缺一个就是一条误报（TN 语料实证）。
+# typo 判定只用"不在集合内 + 与某成员近似"（高精度子集）; 全字段白名单被否
+# （多方言, 见调研 §1.3 被否方案 ①）。
+_LEGAL_FRONTMATTER_KEYS = frozenset(
+    {
+        # --- subagent 官方字段
+        "name",
+        "description",
+        "tools",
+        "disallowedTools",
+        "model",
+        "permissionMode",
+        "mcpServers",
+        "hooks",
+        "maxTurns",
+        "autoCompactWindow",
+        "skills",
+        "initialPrompt",
+        "memory",
+        "effort",
+        "background",
+        "omitClaudeMd",
+        "isolation",
+        # --- Ignored fields（官方接受但忽略）
+        "color",
+        "experimental",
+        # --- skill 官方 + 生态扩展
+        "when_to_use",
+        "allowed-tools",
+        "license",
+        "metadata",
+        "disable-model-invocation",
+        "argument-hint",
+        "version",
+        "author",
+        "user-invocable",
+        "context",
+        "agent",
+        "paths",
+    }
+)
+
+# 官方 required 字段（按目标类型分表, 不做跨方言外推）: subagent 的 name+description
+# 文档原文 "name and description are required"; skill 的 description 是触发面唯一载体
+# （name 缺省由目录名补齐, 故不列）。
+_REQUIRED_KEYS = {"subagent": ("name", "description"), "skill": ("description",)}
+
+_FM_STATE_LABEL = {
+    "missing": "缺少 frontmatter（文件头没有 `---` 元数据块）",
+    "unclosed": "frontmatter 未闭合（第二个 `---` 缺失）",
+    "invalid": "frontmatter YAML 语法错误",
+    "not_mapping": "frontmatter 顶层不是键值映射",
+}
+
+
+def check_frontmatter_policy(
+    name: str,
+    text: str,
+    *,
+    target: str,
+) -> list[Finding]:
+    """R391 P4-13: skill/subagent 的 frontmatter 结构策略检查（AGT-201~204）。
+
+    依据全部落在官方文档字段表上（见模块 docstring）; 只对 ``skill`` / ``subagent``
+    生效（指令文件本无 frontmatter, 报它=品类错配）。全部 finding ≤ MEDIUM,
+    默认不阻断 ``--fail-on high``。
+    """
+    if target not in _REQUIRED_KEYS:
+        return []
+    label = Path(name).name
+    fm, _body, state = _split_frontmatter_ex(text)
+    findings: list[Finding] = []
+    if fm is None:
+        findings.append(
+            Finding(
+                "AGT-201",
+                Severity.MEDIUM,
+                f"[{label}] {_FM_STATE_LABEL.get(state, 'frontmatter 不可解析')}, 元数据字段全部缺失",
+                f"::skill:{label}::frontmatter",
+                "补上 YAML frontmatter（`---` 包住键值块）, 至少含 required 字段",
+                details={"target": _TARGET_LABELS[target], "fm_state": state},
+            )
+        )
+        return findings
+
+    missing = [k for k in _REQUIRED_KEYS[target] if not str(fm.get(k) or "").strip()]
+    if missing:
+        sev = Severity.HIGH if target == "subagent" else Severity.MEDIUM
+        for key in missing:
+            findings.append(
+                Finding(
+                    "AGT-202",
+                    sev,
+                    f"[{label}] frontmatter 缺 required 字段 `{key}`",
+                    f"::skill:{label}::frontmatter:{key}",
+                    (
+                        "官方文档明写 subagent 的 name+description 为 required"
+                        if target == "subagent"
+                        else "description 是技能触发面唯一载体, 缺失则无法被可靠触发"
+                    ),
+                    details={"target": _TARGET_LABELS[target], "missing_key": key},
+                )
+            )
+
+    if target == "subagent" and not ({"tools", "disallowedTools"} & set(fm)):
+        findings.append(
+            Finding(
+                "AGT-203",
+                Severity.MEDIUM,
+                f"[{label}] subagent 未声明工具面（既无 `tools` 也无 `disallowedTools`）— 继承调用方全部工具（含 Bash）",
+                f"::skill:{label}::frontmatter:tools",
+                "显式声明 `tools:` 白名单（最小权限）; 需要禁用特定工具时用 `disallowedTools:`",
+                details={"target": _TARGET_LABELS[target]},
+            )
+        )
+
+    findings.extend(_typo_findings(label, fm, target))
+    return findings
+
+
+def _typo_findings(label: str, fm: dict[str, Any], target: str) -> list[Finding]:
+    """AGT-204: 键名近似拼写（stdlib ``difflib`` 轮子, 不引 Levenshtein 依赖）。
+
+    判定 = 键不在合法集合内 且 与合法键相似度 ≥0.8（大小写敏感 —— `maxturns`
+    与 `maxTurns` 正是要抓的方言错拼, 归一化大小写后两者相等会被漏掉）。
+    """
+    import difflib
+
+    legal = sorted(_LEGAL_FRONTMATTER_KEYS)
+    out: list[Finding] = []
+    for key in fm:
+        skey = str(key)
+        if skey in _LEGAL_FRONTMATTER_KEYS:
+            continue
+        hit = difflib.get_close_matches(skey, legal, n=1, cutoff=0.8)
+        if not hit:
+            continue
+        out.append(
+            Finding(
+                "AGT-204",
+                Severity.LOW,
+                f"[{label}] frontmatter 键 `{skey}` 疑似拼写错误（最接近合法键 `{hit[0]}`）",
+                f"::skill:{label}::frontmatter:{skey}",
+                f"若意图是 `{hit[0]}`, 改名后重扫; 平台对未知键通常静默忽略=配置失效",
+                details={"target": _TARGET_LABELS[target], "key": skey, "suggest": hit[0]},
+            )
+        )
+    return out
 
 
 # ---------------------------------------------------------------- 扫描编排
@@ -280,7 +492,10 @@ def scan_agent_target(path: Path, *, full: bool = False) -> list[Finding]:
                 )
             ]
     label_kind = _TARGET_LABELS[target_type]
-    return scan_agent_markdown(path.name, text, full=full, label_kind=label_kind)
+    findings = scan_agent_markdown(path.name, text, full=full, label_kind=label_kind)
+    # R391 P4-13: frontmatter 结构策略（0 新 lint 规则, 只做 skill/subagent）
+    findings.extend(check_frontmatter_policy(path.name, text, target=target_type))
+    return findings
 
 
 def scan_agent_targets(files: list[tuple[Path, str]], *, full: bool = False) -> list[dict[str, Any]]:
