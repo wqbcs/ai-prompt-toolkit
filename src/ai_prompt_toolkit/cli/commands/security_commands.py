@@ -463,33 +463,50 @@ def _rel_posix(path: str) -> str:
         return Path(path).as_posix()
 
 
-def _agent_reports_to_sarif(reports: list[dict[str, Any]]) -> dict[str, Any]:
-    """agent-lint → SARIF 2.1.0: 复用 lint 的 ``_generate_sarif``(同一 schema/
-    rule metadata/agentPrompt/uri 契约), 不复制结构逻辑。agent finding 的
-    location 是切片锚(``::skill:...``)而非行号 → 文件级 result(无 region)。"""
+def _agent_reports_to_view(reports: list[dict[str, Any]]) -> Any:
+    """R391 F1: agent-lint 报告 → 中性 ``LintOutputView``（6 路适配器共用单一视图）。
+
+    与 ``lint`` 的差别只有一处: agent finding 的 ``location`` 是切片锚
+    （``::skill:<file>::frontmatter:<key>``）而非行号 → ``parse_location`` 返回
+    None → GitHub 注解省略 line/col、GitLab 不写 ``lines.begin``、SARIF 为文件级
+    result。CSV/注解失去行号的补偿: 描述文本已内嵌 ``[anchor]`` 前缀（R389 契约）,
+    不伪造行号。
+    """
     from types import SimpleNamespace
 
-    from ai_prompt_toolkit.cli_core import _generate_sarif
+    from ai_prompt_toolkit.output_adapters import LintOutputView
     from ai_prompt_toolkit.types import Finding
 
     results = []
+    total = 0
     for r in reports:
         findings = [Finding.from_dict(x) for x in r["findings"]]
+        total += len(findings)
+        # template_id 直接用仓库相对 posix 路径 → path_map 无需再映射(_finding_path 回落)
         results.append(SimpleNamespace(template_id=_rel_posix(str(r["path"])), findings=findings))
-    # target="" → 走 per-result template_id 分支(uri=仓库相对路径), 不把单文件
-    # target 的绝对路径写进 SARIF(Code Scanning 无法解析绝对 Windows 路径)
-    return _generate_sarif(results, "")
+    return LintOutputView(
+        results=results,
+        target="",
+        total_files=len(reports),
+        total_findings=total,
+    )
 
 
 @main.command(name="agent-lint")
 @click.option(
     "--target",
     "-t",
-    help="agentic 配置文件或目录(SKILL.md/AGENTS.md/CLAUDE.md/GEMINI.md/MCP manifest .json)",
+    help="agentic 配置文件或目录(SKILL.md/AGENTS.md/CLAUDE.md/GEMINI.md/.claude/agents/*.md/MCP manifest .json)",
 )
 @click.argument("paths", nargs=-1, type=click.Path(exists=True))
-@click.option("--format", "fmt", type=click.Choice(["cli", "json", "sarif"]), default="cli", help="输出格式")
-@click.option("--output", "-o", help="报告输出路径(JSON/SARIF)")
+@click.option(
+    "--format",
+    "fmt",
+    type=click.Choice(["cli", "json", "sarif", "github", "gitlab"]),
+    default="cli",
+    help="输出格式(cli/json/sarif/github 注解/gitlab Code Quality — 与 lint 对齐)",
+)
+@click.option("--output", "-o", help="报告输出路径(JSON/SARIF/GitLab Code Quality/GitHub 注解留档)")
 @click.option(
     "--fail-on",
     "fail_on",
@@ -544,7 +561,7 @@ def agent_lint_cmd(
     if not files:
         click.echo(
             f"错误: 未发现 agentic 配置文件 — {label}"
-            "（识别面: SKILL.md / AGENTS.md / CLAUDE.md / GEMINI.md / MCP manifest 形态 .json）",
+            "（识别面: SKILL.md / AGENTS.md / CLAUDE.md / GEMINI.md / .claude/agents/*.md / MCP manifest 形态 .json）",
             err=True,
         )
         sys.exit(3)
@@ -563,13 +580,30 @@ def agent_lint_cmd(
         ensure_ascii=False,
         indent=2,
     )
-    _sarif_text: str | None = None
+    # R391 F1: 机器格式统一走 output_adapters 六路（与 lint 同一真源, 零复制 emitter）
+    from ai_prompt_toolkit.output_adapters import get_adapter
+
+    _view = _agent_reports_to_view(reports)
+    _machine_text: str | None = None
     if fmt == "json":
-        click.echo(_payload_json)
+        _machine_text = _payload_json
+        click.echo(_machine_text)
     elif fmt == "sarif":
-        _sarif_text = _json.dumps(_agent_reports_to_sarif(reports), ensure_ascii=False, indent=2)
+        _machine_text = cast("str", get_adapter("sarif").render(_view))
         if not output:
-            click.echo(_sarif_text)
+            click.echo(_machine_text)
+    elif fmt == "gitlab":
+        # 与 lint 同口径: 有 --output 时只落盘（大 JSON 不进 stdout 噪音面）
+        _machine_text = cast("str", get_adapter("gitlab").render(_view))
+        if not output:
+            click.echo(_machine_text)
+    elif fmt == "github":
+        # 注解必须逐行走 stdout 才被 runner 解释; --output 额外留档（审计副本）
+        _gh_lines = cast("list[str]", get_adapter("github").render(_view))
+        for _line in _gh_lines:
+            click.echo(_line)
+        if output:
+            _machine_text = "\n".join(_gh_lines) + ("\n" if _gh_lines else "")
     else:
         for r in reports:
             icon = {"LOW": "🟢", "MEDIUM": "🟡", "HIGH": "🟠", "CRITICAL": "🔴"}.get(r["risk_band"], "⚪")
@@ -584,10 +618,8 @@ def agent_lint_cmd(
         click.echo(f"\n共 {len(reports)} 个 agentic 文件, {total} 处发现 (规则面: {'全量' if full else 'security 族'})")
 
     if output:
-        if _sarif_text is not None:
-            Path(output).write_text(_sarif_text, encoding="utf-8")
-        else:
-            Path(output).write_text(_payload_json, encoding="utf-8")
+        assert _machine_text is not None  # 仅机器格式会带产物（cli 格式无落盘语义）
+        Path(output).write_text(_machine_text, encoding="utf-8")
         click.echo(f"报告: {output}")
 
     if fail_on:

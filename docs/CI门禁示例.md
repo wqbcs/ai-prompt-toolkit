@@ -107,14 +107,34 @@ prompt-lint:
 - 想让流水线因 finding 失败：保留上面的 `|| true` 交给 Code Quality 展示，或
   另加一步 `prompt-cli lint -t prompts/ --fail-on high` 作硬门禁（推荐两者并存）。
 
-## 7. agentic 文件扫描进 Code Scanning（`agent-lint --format sarif`）
+## 7. agentic 文件扫描进 Code Scanning / PR 注解 / GitLab（`agent-lint --format`）
+
+`agent-lint` 的格式面与 `lint` **同一适配器注册表**（R391），三路都能直接用：
 
 ```yaml
+# ① Code Scanning（SARIF）
 - run: prompt-cli agent-lint -t . --format sarif -o agent.sarif
 - uses: github/codeql-action/upload-sarif@v4
   with:
     sarif_file: agent.sarif
+
+# ② PR 行内注解（无需 Code Scanning 权限, 注解走 stdout）
+- run: prompt-cli agent-lint -t . --format github
+
+# ③ GitLab Code Quality artifact
+- run: prompt-cli agent-lint -t . --format gitlab -o gl-code-quality-report.json
 ```
 
-覆盖 SKILL.md / AGENTS.md / CLAUDE.md / GEMINI.md / MCP manifest；SARIF 复用
-`lint --format sarif` 同一生成器（rule metadata / agentPrompt / 仓库相对 uri）。
+覆盖 SKILL.md / AGENTS.md / CLAUDE.md / GEMINI.md / `.claude/agents/*.md`（subagent）/
+MCP manifest；SARIF 复用 `lint --format sarif` 同一生成器（rule metadata /
+agentPrompt / 仓库相对 uri）。
+
+**agent finding 是文件级**（无 `line/col`）：定位是切片锚
+`::skill:<file>::frontmatter:<key>`，锚内嵌在消息文本前缀里。frontmatter 字段
+没有稳定行号（加一行就整体位移），行号化会把"行移动"变成"新问题"，因此：
+GitHub 注解省略 `line/col`、GitLab 不写 `lines.begin`、SARIF 不写 `region`；
+GitLab 指纹刻意不含行号 —— 同一缺陷在文件里移动不会刷成新问题。
+
+策略类检查（`AGT-201~204`：缺 frontmatter / 缺 required 字段 / subagent 未声明
+工具面 / 近似拼写）默认**不阻断** `--fail-on high`，详见
+[agentic 面扫描指南](guide/agent-config-lint.md#frontmatter-策略检查agt-201204--p4-13)。
