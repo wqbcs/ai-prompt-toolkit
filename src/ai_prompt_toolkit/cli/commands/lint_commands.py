@@ -103,6 +103,26 @@ def _build_sarif_path_map(templates: list[Any]) -> dict[str, str]:
     return {k: v[0] for k, v in name_to_paths.items() if len(set(v)) == 1}
 
 
+def _scan_results_to_view(all_results: list[Any], templates: list[Any], target: str) -> LintOutputView:
+    """R392: scan 结果 → 中性 ``LintOutputView``(机器格式共用适配器, 零复制 emitter)。
+
+    与 lint 的差别: ScanResult 的 finding 在 ``all_findings``(不是 ``findings``)。
+    ``target`` 刻意传空串 —— SARIF/注解的 uri 一律走 ``path_map``(CWD 相对 posix),
+    避免单文件目标把绝对 Windows 路径写进报告(Code Scanning 解析不了)。
+    """
+    from types import SimpleNamespace
+
+    results = [SimpleNamespace(template_id=r.template_id, findings=r.all_findings) for r in all_results]
+    return LintOutputView(
+        results=results,
+        target="",
+        templates=templates,
+        total_files=len(templates),
+        total_findings=sum(len(r.all_findings) for r in all_results),
+        path_map=_build_sarif_path_map(templates),
+    )
+
+
 def _preview_exit_code(all_results: list[LintResult], fail_on: str | None, gate: bool, avg_score: float = 0.0) -> int:
     """P3-16: summary 首行预告退出码 — 与后续 sys.exit 路径同一裁决真源(不另造
     逻辑): gate 面走 QualityGate(3/2/0), 非 gate 面走 determine_exit_code +
@@ -1367,7 +1387,13 @@ def lint(
 @click.argument("paths", nargs=-1, type=click.Path())
 @click.option("--target", "-t", help="扫描目标(文件或目录) — 也可用位置文件参数批传(P1-02/R388)")
 @click.option("--provider", help="模板提供者配置文件路径")
-@click.option("--format", "fmt", type=click.Choice(["json", "cli"]), default="cli", help="输出格式")
+@click.option(
+    "--format",
+    "fmt",
+    type=click.Choice(["json", "cli", "sarif", "github", "gitlab"]),
+    default="cli",
+    help="输出格式(cli/json/sarif/github 注解/gitlab Code Quality — 与 lint/agent-lint 对齐)",
+)
 @click.option("--output", "-o", help="报告输出路径")
 @click.option("--incremental", is_flag=True, help="增量扫描模式")
 @click.option("--explain", is_flag=True, help="交互式解释: 每个安全发现的详细说明+修复建议")
@@ -1516,6 +1542,7 @@ def scan(
                     if hasattr(f, "remediation") and f.remediation:
                         click.echo(f"      修复: {f.remediation}")
 
+    _scan_machine_text: str | None = None
     if fmt == "json":
         # R360-F6: scan json 落 stdout(同 lint F6——此前仅 cli 分支+摘要,
         # 扩展 runScan 的 JSON.parse 永远拿不到数据)。results 与 --output
@@ -1538,19 +1565,39 @@ def scan(
                 indent=2,
             )
         )
+    elif fmt in ("sarif", "github", "gitlab"):
+        # R392: scan 机器通道与 lint/agent-lint 同一适配器注册表（零复制 emitter）。
+        # 退出码/裁决/finding 面零改动 —— 只多一条输出通道。
+        _scan_view = _scan_results_to_view(all_results, templates, target)
+        _adapter = get_adapter(fmt)
+        if fmt == "github":
+            # 注解必须逐行走 stdout, runner 才解释; --output 额外留档
+            _gh_lines = cast("list[str]", _adapter.render(_scan_view))
+            for _gh_line in _gh_lines:
+                click.echo(_gh_line)
+            _scan_machine_text = "\n".join(_gh_lines) + ("\n" if _gh_lines else "") if output else None
+        else:
+            _scan_machine_text = cast("str", _adapter.render(_scan_view))
+            if not output:  # 有 --output 时只落盘（大 JSON 不进 stdout 噪音面, lint 同口径）
+                click.echo(_scan_machine_text)
     else:
         click.echo(f"\n扫描完成 | 文件: {len(templates)} | 安全发现: {total_findings}")
 
     if output:
-        report_data = {
-            "_report_type": "security_scan",
-            "scan_target": target,
-            "total_files": len(templates),
-            "total_findings": total_findings,
-            "results": report_result_dicts(all_results),
-        }
-        write_report(report_data, output, fmt=fmt)
-        click.echo(f"报告: {output}")
+        if fmt in ("sarif", "github", "gitlab"):
+            assert _scan_machine_text is not None  # 机器格式必有产物（cli/json 走 write_report）
+            Path(output).write_text(_scan_machine_text, encoding="utf-8")
+            click.echo(f"报告: {output}")
+        else:
+            report_data = {
+                "_report_type": "security_scan",
+                "scan_target": target,
+                "total_files": len(templates),
+                "total_findings": total_findings,
+                "results": report_result_dicts(all_results),
+            }
+            write_report(report_data, output, fmt=fmt)
+            click.echo(f"报告: {output}")
 
     has_critical = any(any(f.severity.value in ("critical", "high") for f in r.all_findings) for r in all_results)
     sys.exit(determine_exit_code(has_findings=total_findings > 0, error_severity="high" if has_critical else None))

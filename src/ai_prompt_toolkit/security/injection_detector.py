@@ -7,7 +7,7 @@ import time
 
 from ai_prompt_toolkit.security.normalization import normalize_for_detection
 from ai_prompt_toolkit.security.types import InjectionRule
-from ai_prompt_toolkit.types import Finding, Severity
+from ai_prompt_toolkit.types import Finding, Severity, build_location
 
 _SCAN_TIME_WARN_MS = 10
 
@@ -228,7 +228,12 @@ class InjectionDetector:
                     rule_id=rule.rule_id,
                     severity=rule.severity,
                     description=rule.description,
-                    location=f"line {line_number}" if line_number > 0 else "full_text",
+                    # R392: location 契约收敛 —— 此前写自然语言 `line N`, 而
+                    # `parse_location` 只认 `L:N[:C:c]`: 注入族(最高价值定位面)
+                    # 行号在 SARIF/注解/编辑器三端 100% 读不出来(实测 49/157
+                    # 条 scan finding 受影响)。行号真源仍是 details.line_number;
+                    # 无行号 = ""(R218 文件级契约, 不猜行)。
+                    location=build_location(line_number) if line_number > 0 else "",
                     remediation=rule.remediation,
                     details={
                         "matched_text": matched_text,

@@ -138,3 +138,28 @@ GitLab 指纹刻意不含行号 —— 同一缺陷在文件里移动不会刷�
 策略类检查（`AGT-201~204`：缺 frontmatter / 缺 required 字段 / subagent 未声明
 工具面 / 近似拼写）默认**不阻断** `--fail-on high`，详见
 [agentic 面扫描指南](guide/agent-config-lint.md#frontmatter-策略检查agt-201204--p4-13)。
+
+## 8. 安全扫描进 CI（`scan --format sarif|github|gitlab`）
+
+`scan` 与 `lint`/`agent-lint` 共用同一输出适配器（R392），三路机器格式都可用；
+扫描裁决（退出码 / finding 面 / Risk Score）不变，只多一条输出通道。
+
+```yaml
+# ① Code Scanning（含注入族的真实行号 region）
+- run: prompt-cli scan -t . --format sarif -o scan.sarif
+- uses: github/codeql-action/upload-sarif@v4
+  with:
+    sarif_file: scan.sarif
+
+# ② PR 行内注解（brownfield: 只看本次变更文件, 免基线）
+- run: prompt-cli scan --new-from-rev origin/main --format github
+
+# ③ GitLab Code Quality artifact
+- run: prompt-cli scan -t . --format gitlab -o gl-code-quality-report.json
+```
+
+**location 契约（R392 修复）**：注入族（`INJ-*`）finding 现在带标准
+`L:<line>` 定位 —— 此前写的是自然语言 `line N`，解析端读不出来，导致 SARIF 无
+`region`、注解无 `line=`、编辑器按文件级处理（实测 49 条 golden 探针 finding 受影响）。
+`parse_location` 仍**兼容**旧的 `line N` 形态（旧报告/第三方 emitter 不丢定位），
+但 `full_text` 之类的非结构化字符串一律按文件级处理，不猜行。

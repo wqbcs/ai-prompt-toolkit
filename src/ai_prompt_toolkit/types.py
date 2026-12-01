@@ -77,7 +77,10 @@ def parse_location(location: str) -> tuple[int | None, int | None]:
     """解析 location → (1-based line, 1-based col); 文件级/无法解析 → (None, None)。
 
     兼容形式: "L:5" / "L:5:C:12" / 旧 "5:12"（均 1-based）。
-    非法/空 → (None, None)（调用方据此按文件级处理, 不猜行）。
+    R392: 另接受历史形态 "line 5"（大小写不敏感）—— 这是 R392 之前
+    `security/injection_detector` 的输出形态, 保留兼容使旧报告/第三方 emitter
+    不丢定位。注意**只接受显式声明的行号**; "full_text"/任意自然语言仍按
+    文件级处理（不猜行）。
     """
     loc = (location or "").strip()
     if not loc:
@@ -92,6 +95,13 @@ def parse_location(location: str) -> tuple[int | None, int | None]:
         if line < 1:
             return (None, None)
         return (line, col)
+    # R392 兼容: "line N"（旧 security 扫描器形态; 明确声明, 非猜测）
+    if loc[:5].lower() == "line ":
+        try:
+            line = int(loc[5:].strip())
+        except ValueError:
+            return (None, None)
+        return (line, None) if line >= 1 else (None, None)
     # 兼容旧 "line:col" 纯数字形式
     parts = loc.split(":")
     try:
