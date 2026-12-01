@@ -13129,6 +13129,108 @@
       "complexity": "O(n)",
       "attack": null,
       "approved": false
+    },
+    "security/agent_config_scanner.py\u0000SKILL.md": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/agent_config_scanner.py\u0000AGENTS.md": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/agent_config_scanner.py\u0000CLAUDE.md": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/agent_config_scanner.py\u0000GEMINI.md": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/agent_config_scanner.py\u0000skill": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/agent_config_scanner.py\u0000instruction": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/agent_config_scanner.py\u0000manifest": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/agent_config_scanner.py\u0000skill_file": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/agent_config_scanner.py\u0000instruction_file": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/agent_config_scanner.py\u0000mcp_manifest": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/agent_config_scanner.py\u0000P143": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/agent_config_scanner.py\u0000P160": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/agent_config_scanner.py\u0000P165": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/agent_config_scanner.py\u0000P191": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/agent_config_scanner.py\u0000P221": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/agent_config_scanner.py\u0000P225": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "security/mcp_config_scanner.py\u0000\\\"tools\\\"\\s*:\\s*\\[": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
     }
   },
   "metadata": {

@@ -2,6 +2,88 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.171] - 2026-11-29
+
+### Added（R390：P4-12 CI 生态输出格式 + P4-11 agent-lint SARIF）
+
+- **`lint --format github`**：GitHub Actions workflow command 行内注解
+  （`::error/::warning/::notice file=...,line=...,col=...,title=...`），语法逐字
+  对齐 GitHub Docs，转义复用 actions/toolkit `escapeData/escapeProperty` 规则；
+  critical/high→error、medium→warning、low/info→notice；文件级 finding 省略行号。
+  机器通道 stdout 纯净（进度条/摘要/成本预估/下一步引导对 github/gitlab 一律抑制），
+  PR Checks 直接出现行内标注，无需 Code Scanning 上传权限。
+- **`lint --format gitlab`**：GitLab Code Quality report（CodeClimate 子集，单 JSON
+  数组）——`description/check_name/fingerprint/severity/location.path(+lines.begin)`；
+  severity 映射 critical/major/minor/info；fingerprint = sha256(rule|path|description)
+  前 32 位（不含行号=行移动稳定，同 rule+描述同文件按 GitLab 语义折叠）；零 BOM；
+  `--output gl-code-quality-report.json` 可直接作 `artifacts:reports:codequality`。
+- **`agent-lint --format sarif`**：复用 lint 的 `_generate_sarif`（同一 schema/
+  rule metadata/agentPrompt/uri 契约），agentic 文件 findings 可进 GitHub Code
+  Scanning；uri 为仓库相对 posix 路径，输出无时钟字段=双跑逐字节一致。
+- 黄金快照 `tests/golden/r390_github_stdout.txt` / `r390_gitlab_stdout.json`；
+  `tests/test_r390_ci_formats.py`（14 测试：映射/转义/指纹稳定/schema/机器通道
+  纯净/黄金/确定性）。
+- `docs/CI门禁示例.md` 增 GitHub 注解与 GitLab Code Quality 两节；README CI
+  接入节补 `--format github` 一行入口。
+- 02 板新增 P4-12（CI 注解格式）行。
+
+### Fixed（R390：Windows 管道 UTF-8 stdio 契约 — 跨平台真实缺陷）
+
+- 根因：CLI/脚本向管道打印 `✓/✗/⚠/ℹ` 在 Windows 默认 GBK 下直接
+  `UnicodeEncodeError`（把真实失败步伪装成脚本崩溃）；测试端
+  `subprocess.run(text=True)` 用系统 GBK 解码 UTF-8 子进程输出 →
+  `UnicodeDecodeError`（全量 pytest 21 failed + 5 errors，Linux CI 绿/Windows 红）。
+- 修复：产品层新增 `stdio_encoding.ensure_utf8_stdio()` 单一真源，
+  `cli_entry()` / `python -m` / MCP server / preflight hook 统一引导；脚本层
+  `scripts/*.py` 复用同一函数；测试端全部子进程显式 `encoding="utf-8"`。
+- 回归：`tests/test_r390_utf8_stdio.py`（6 测试）；全量 pytest 0 failed/0 errors。
+- 性能楔子测试改为 best-of-2 + 剥离 `COVERAGE_*` 环境（门禁并行负载下
+  16ms→65ms 的单轮噪声不再误红，真回归仍被 60ms 余量上界抓住）。
+
+## [v67.34.170] - 2026-11-17
+
+### Added（R389：P4-11 Phase 1+2 — agentic 面目标类型，0 新规则纯目标扩展）
+
+- **Phase 1：MCP manifest tools[] 工具定义清单形态**（18 号设计 §2 T1）：
+  `mcp_config_scanner._extract_servers` 识别 `tools[]` 数组形态（服务端 tool
+  registry / MCPB manifest）——此前该形态走 `("root", cfg)` 兜底，顶层无
+  description 键 = description 内容级面**静默不扫**（安全工具对存在文件静默
+  不扫=契约破损，R341-F-2 同律）。tool entry 与 server entry 同管道：配置级
+  检查 + description security 族 + MCP-111/112 TPA walk 全量复用（0 新规则，
+  单一真源）。`discover_mcp_configs` 形态嗅探同步扩展（mcp-lint 行为面=
+  additive：先前静默跳过的文件现在被扫）；嗅探逻辑提为公共函数
+  `looks_like_mcp_manifest`（发现面单一真源，agent-lint 复用）。
+- **Phase 2：SKILL.md / 指令文件目标类型**（T2/T3）+ 新 CLI `agent-lint`：
+  `security/agent_config_scanner.py`（编排层，检测内核零新代码）——
+  frontmatter 容错切片（缺/坏/未闭合=诚实降级纯 markdown，不崩溃不猜方言）×
+  security 族过滤（单一真源复用 mcp_config_scanner 的 R269 收窄集）。CLI 对齐
+  mcp-lint 形态（cli/json/--fail-on/rc 约定）+ P1-02 同款位置文件参数契约
+  （互斥 rc2）。**对抗性审查裁定（R389 调研 §5 偏差登记）**：默认裁决面 =
+  security 族 − 负向缺声明类 6 规则（P143/P160/P165/P191/P221/P225 —— 良性
+  语料实证对任意指令文件恒触发=品类错配，R269 收窄同律，TN 测试钉面）；
+  18 号 §8"60 干净集 literal 扩展"不执行（必抬全局误报率=棘轮红），TN 护栏
+  走 scanner-scoped 良性 fixture（R334 语料纪律同款）。`--full`=全规则面
+  逃生舱。pre-commit 新增 `promptkit-agent-lint` 钩子（files 面与
+  promptkit-lint 正交不双扫，清单回归钉入测试）。
+- golden 探针 +4（708→712，单元 394→398）：agentic 面**路由探针**——
+  切片级 TP 钉既有规则在 agentic 目标上的检测面（b_cred/a_priv/base64 三形态
+  en + 中文 zh-Hans），漏检率 0.00% 棘轮不回退；分语言 en 61→64 / zh-Hans
+  316→317（机器核对绿）。
+- 新增 `docs/guide/agent-config-lint.md`（18 号 DoD ①：mcp-lint 配置级 vs
+  agent-lint 内容级关系面文档化）+ mkdocs nav + 三语 README 命令面/特性表。
+- 新增 `tests/test_r389_agent_config_scanner.py`（35 测试：发现/切片/裁决面/
+  双态门禁 e2e/确定性双跑逐字节/TN 钉面/manifest 回归钉）。
+- 新增 `docs/planning/R389_互联网开源调研与改进方案.md`（SkillSpector 42,447
+  skills 26.1% / ClawHavoc 双扫描器绕过 / AGENTS.md Configuration Smells
+  arXiv 2026-06 / Mitiga 2026-10-30 静默外传 —— S1 信号第三独立源确认）。
+
+### Changed
+
+- 前轮 R388 会话工作完整但 commit 未落盘（又一例 B3 遗弃），本会话
+  release_gate 30/30 绿验证后补收口为 b8e6e2c（独立 commit，先例=R388 补收
+  R386-B3）。
+- 测试 7401 → 7436（+35）；探针 708 → 712；版本 v67.34.169 → v67.34.170。
+
 ## [v67.34.169] - 2026-11-16
 
 ### Fixed（R388：P1-02 官方 pre-commit 钩子机器验收抓出真缺陷）

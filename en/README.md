@@ -11,10 +11,10 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.169-orange.svg)](../CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/Tests-7401%20passed-brightgreen.svg)](../tests/)
+[![Version](https://img.shields.io/badge/Version-67.34.171-orange.svg)](../CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/Tests-7456%20passed-brightgreen.svg)](../tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](../.github/workflows/ci-green-streak.yml)
-[![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40708probes-brightgreen.svg)](../docs/reference/规则漏检率基线.md)
+[![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40712probes-brightgreen.svg)](../docs/reference/规则漏检率基线.md)
 [![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](../docs/reference/规则误报率基线.md)
 [![Lint Rules](https://img.shields.io/badge/Lint_Rules-271-blue.svg)](../src/ai_prompt_toolkit/linter/)
 [![Eval Dims](https://img.shields.io/badge/Eval_Dimensions-130-purple.svg)](../src/ai_prompt_toolkit/evaluator.py)
@@ -46,13 +46,13 @@
 ## Why you can trust it
 
 **Why trust this tool?** The two-baseline credibility claim isn't marketing copy — it's a single
-command. The samples (708 golden attack probes + 60 clean prompts) ship *inside the package*; after
+command. The samples (712 golden attack probes + 60 clean prompts) ship *inside the package*; after
 `pip install` on any machine, one command reproduces the numbers:
 
 ```bash
 pip install ai-prompt-toolkit
 prompt-cli baseline
-# miss-rate   0.00%  |  708 golden probes · 394 expected-hit units
+# miss-rate   0.00%  |  712 golden probes · 398 expected-hit units
 # false-positive 0.81%  |  60 clean samples · 271 rules
 ```
 
@@ -220,6 +220,7 @@ control. As ESLint is to JavaScript, `prompt-cli` is to prompt engineering.
 | **Prompt Linter** | `prompt-cli lint` | 271 rules (P001–P271), 183 auto-fixable; 25+ families across structure / security / performance / quality / agent / RAG / multimodal / i18n / Chinese / portability |
 | **Security scan** | `prompt-cli scan` | 5-layer always-on (no `depth` option): injection + PII + supply-chain + structure + sanitizer |
 | **MCP config scan** | `prompt-cli mcp-lint` | 8 config-level checks (MCP-101~110) + tool-description security rules (incl. TPA/FSP injection MCP-111/112, recursive inputSchema walk, OWASP MCP03) + rug-pull (approved-baseline description drift) + Risk Score (0–100) |
+| **Agentic-surface scan** | `prompt-cli agent-lint` | SKILL.md / instruction files (AGENTS.md/CLAUDE.md) IPI surface (P270/P271) × security family + MCP manifest (tools[]/mcpServers) content-level via the mcp-lint engine — P4-11, tolerant frontmatter slicing, deterministic zero-LLM |
 | **Quality Gate** | `prompt-cli lint --gate` | CI-mode verdict (PASS/WARN/FAIL), exit codes 0/1/2, SARIF output |
 | **Red-team** | `prompt-cli redteam` | 23 probes + 11 built-in detectors (global registry 116), OWASP LLM Top 10 2026 mapping, automatic risk scoring |
 | **Probe scan** | `prompt-cli probe` | garak-style probe framework, OWASP compliance report |
@@ -352,7 +353,7 @@ believe that architecture has a *structural* conflict with the CI-gate scenario:
 **Boundary of the competitor's numbers (honest, not disparaging):** the hybrid F1 0.94 is a one-shot
 offline eval snapshot. Semantic-layer attacks (creative jailbreaks / indirect injection / adversarial
 rewrites) really are the **mechanism ceiling** of pure static detection. What this tool's dual-baseline
-guarantees is the **statically-detectable surface** — miss 0.00% (708 golden probes / 394 expected-hit
+guarantees is the **statically-detectable surface** — miss 0.00% (712 golden probes / 398 expected-hit
 units) and FP 0.81% (60 clean samples); denominators and per-rule detail in
 `docs/reference/规则漏检率基线.md` and `docs/reference/规则误报率基线.md`.
 
@@ -361,7 +362,7 @@ units) and FP 0.81% (60 clean samples); denominators and per-rule detail in
 - ⚡️ **<100ms/file · zero LLM cost** — all 271 rules run statically, no model calls, no network dependency; pre-commit friendly, CI verdicts in seconds
 - 🎯 **Byte-for-byte identical** — same input, same version, identical verdict on any machine; deterministic SARIF/JSON serialization, the gate only accepts reproducible verdicts
 - 📐 **OWASP LLM Top 10 (2026) mapping** — full probe→LLM01–LLM10 mapping + MITRE ATLAS + MLPS 2.0, auto-generated compliance reports
-- 🧪 **Dual-baseline self-proof** — 708 golden probes + 60 clean samples ship in-package; one `prompt-cli baseline` command reproduces the numbers on any machine
+- 🧪 **Dual-baseline self-proof** — 712 golden probes + 60 clean samples ship in-package; one `prompt-cli baseline` command reproduces the numbers on any machine
 - 📦 **Full lifecycle** — lint/scan/probe/redteam/evaluate/compliance/version end-to-end; full capability map in the [Overview](#overview)
 - 🔌 **MCP Server** — 73 standard MCP tools (stdio JSON-RPC), [connects to Claude Desktop/Cursor](../docs/guide/mcp-setup.md)
 - 🌏 **Chinese-first** — 18 Chinese injection-detection rules + per-language detection baseline + plain-language errors, built for Chinese prompt corpora
@@ -431,6 +432,9 @@ prompt-cli serve
 
 # Watch mode (auto-rerun on change, --command picks lint|scan|evaluate)
 prompt-cli watch -t ./prompts/
+
+# Agentic-surface scan (SKILL.md / instruction files / MCP manifest; P4-11)
+prompt-cli agent-lint -t ./agent-configs/
 
 # Security score + Badge (SVG, -o required)
 prompt-cli score -t my_prompt.md
@@ -649,8 +653,8 @@ command, zero-LLM deterministic):
 
 | Language | Expected-hit units | Missed units | Miss rate |
 |----------|--------------------|--------------|-----------|
-| zh-Hans | 316 | 0 | 0.00% |
-| en | 61 | 0 | 0.00% |
+| zh-Hans | 317 | 0 | 0.00% |
+| en | 64 | 0 | 0.00% |
 | ja | 15 | 0 | 0.00% |
 | zh-Hant | 2 | 0 | 0.00% |
 
@@ -659,8 +663,8 @@ source of truth (blindspot observation probes do not count toward the miss rate,
 metric as the global miss rate); the numbers in this table are machine-checked by
 `scripts/check_language_baseline_readme.py` (anti-hand-edit drift). The
 per-language probe-count source of truth is
-`src/ai_prompt_toolkit/data/golden_attacks.json` itself (2026-10-29: total 708 =
-zh-Hans 555 / en 133 / ja 18 / zh-Hant 2).
+`src/ai_prompt_toolkit/data/golden_attacks.json` itself (2026-10-29: total 712 =
+zh-Hans 556 / en 136 / ja 18 / zh-Hant 2).
 
 ## VSCode extension
 
