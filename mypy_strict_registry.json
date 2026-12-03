@@ -58,6 +58,7 @@
     "src/ai_prompt_toolkit/cli/commands/dev_commands.py": true,
     "src/ai_prompt_toolkit/cli/commands/eval_commands.py": true,
     "src/ai_prompt_toolkit/cli/commands/lint_commands.py": true,
+    "src/ai_prompt_toolkit/cli/commands/onboard_commands.py": true,
     "src/ai_prompt_toolkit/cli/commands/plugin_commands.py": true,
     "src/ai_prompt_toolkit/cli/commands/redteam_commands.py": true,
     "src/ai_prompt_toolkit/cli/commands/security_commands.py": true,

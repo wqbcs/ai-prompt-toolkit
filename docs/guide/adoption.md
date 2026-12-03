@@ -22,6 +22,8 @@
 
 ```bash
 pip install ai-prompt-toolkit
+# 完全没有项目? 先跑一次 3 步引导(结构→编译→Lint+扫描, 幂等, 可反复跑)
+prompt-cli quickstart -t ./my-prompts
 prompt-cli lint -t ./prompts --format cli
 prompt-cli baseline   # 顺带自证工具自身双基线（漏检率/误报率现值由命令实时输出）
 ```

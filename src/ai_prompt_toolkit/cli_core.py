@@ -874,6 +874,7 @@ from ai_prompt_toolkit.cli.commands import (  # noqa: E402,F401
     dev_commands,
     eval_commands,
     lint_commands,
+    onboard_commands,
     plugin_commands,
     redteam_commands,
     security_commands,
