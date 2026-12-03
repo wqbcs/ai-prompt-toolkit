@@ -2,6 +2,40 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.174] - 2026-12-02
+
+### Fixed（R393：机器通道 stdio 契约 — 六处实测破损）
+
+- `lint --format sarif`（不带 `-o`）**零产物**：fmt 链没有 sarif 分支，装饰抑制集
+  是 `("json","summary","github","gitlab")` —— sarif 不在里面，stdout 被进度条、
+  `Lint完成` 摘要与成本预估占满。现在 sarif 与 json/gitlab 同口径：无 `-o` 时
+  stdout 即报告体。
+- `--fail-on` / `--gate` 裁决行追加在机器产物之后，导致整体不可 parse
+  （实测：`lint --format json --fail-on high`、`agent-lint --format gitlab --fail-on`、
+  `mcp-lint --format json --fail-on` 三处 `json.loads` 全部失败）。现在机器格式的
+  裁决/提示行一律走 **stderr**，stdout 只承载产物本体。
+- `--gate -o r.json` 的 artifact **永不含** `quality_gate`：`report_data[...] = ...`
+  发生在落盘之后（死代码）。现在 gate 裁决会重写 artifact（json/yaml/markdown/csv/cli）。
+- `--format cli -o r.json` 提示"报告: r.json"但 `write_report` 无 cli 分支 →
+  零字节虚标。现在 cli 面落盘写结构化 JSON 报告，提示与产物一致。
+- 有 `-o` 时 json 既落盘又 echo（同一报告两处出现）+ 重复落盘提示；现在
+  `-o` 语义收敛为"只落盘，stdout 空"。
+
+### Added
+
+- `cli_helpers.MACHINE_STDOUT_FORMATS` / `NO_DECORATION_FORMATS` 单一真源 +
+  `echo_status(msg, fmt)` 通道路由（此前 6 处字面量元组，R390 加格式时漏掉 sarif）。
+- 21 测试（`tests/test_r393_machine_stdout_purity.py`）：四命令三格式的
+  stdout 纯净性、`-o` 空 stdout、gate artifact、cli golden 不变、格式集合真源。
+- CI 文档 §9「机器通道 stdio 契约」表 + 管道用法。
+
+### Changed
+
+- 机器格式带 `-o` 时不再回显产物到 stdout（意图更明确：落盘=文件，管道=stdout）；
+  cli/summary 人读面逐字节不变。
+- R392 §4.1 的"lint 单文件目标会把绝对路径写进 SARIF"经实测为**误判**（`path_map`
+  已按 basename 命中，uri 是 CWD 相对 posix），已在原文勘误留痕。
+
 ## [v67.34.173] - 2026-11-30
 
 ### Fixed（R392：注入族 location 契约破损 — 真实跨端缺陷）
