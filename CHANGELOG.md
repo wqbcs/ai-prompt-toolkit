@@ -2,6 +2,42 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.181] - 2026-12-03
+
+### Added（R401：隐藏字符解码回显 + selfcheck）
+
+R395 清单 IMP-15/IMP-16 落地（展示面扩展 + 用户触发诊断，0 LLM / 0 新依赖 /
+0 新裁决 / 0 网络 / 0 写入）：
+
+- **隐藏字符解码回显（IMP-15）**：MCP-108 Unicode Tags 命中附解码回显 —
+  在野 ASCII smuggling 载体约定 T5 四源核实（arXiv 2607.05744 T7 tag_encode /
+  ASCII Smuggler / crashoz mcp-exploit-tools / Microsoft 2026-09 博客 = 裸 1:1
+  偏移 chr(0xE0000+ord(c))；标准 language-tag 语法形态是裸 1:1 特例，单式覆盖
+  两形态）—— 回显 = 前 ≤8 可打印 ASCII（确定性纯函数），用户直接读到"它藏了
+  什么"，无需手工解码；P258 命中 details 增 decoded_tag（剥离零宽后明文）。
+  展示面扩展 = 0 新裁决；无隐藏字符文本的 finding 面逐字节不变（TN 护栏）。
+- **`selfcheck` 命令（IMP-16）**：CSA 5 步自查工具化（CSA 研究笔记 +
+  penglei.dev《AGENTS.md 投毒自查》双源）—— S1 工作区位置（downloads/
+  desktop）/ S2 指令文件来源（7 天 mtime 变更列举）/ S3 MCP 配置审计
+  （~/.codex/config.toml [mcp_servers.*] + ~/.claude/settings.json
+  ANTHROPIC_BASE_URL + 项目 .mcp.json；非官方端点=保守白名单外 host）/
+  S4 审批权限面（bypassPermissions/dangerouslySkipPermissions/never/
+  danger-full-access）/ S5 凭据轮换提示（非官方端点 + 密钥形明文 sk-/AKIA；
+  只报位置不回显密钥本体）。用户触发静态诊断：0 运行时拦截/监控（反清单 T1
+  边界）、0 LLM/0 网络/0 写入、不进 release_gate 链；形态先例 = doctor --gate
+  （checks 列表 + 退出码 0=全绿/1=warn + --json 纯 stdout 机器通道）。
+- 测试 7653→7670（本轮新增 16 + 收集面动态扩展 1, collect-only 实测真值：MCP-108 回显 ×6（在野/标准形态/确定性/C0 无回显/
+  控制码点无回显/clean 不命中）/ P258 decoded_tag ×3（含 5+ zw 辖区不变）/
+  selfcheck 单元 ×6（clean 全绿/高风险位置/7 天指令文件/旧文件 ok/非官方
+  端点+密钥不回显/五项全 warn）/ CLI --json 机器通道 ×2（退出码 + stderr 空 +
+  json.loads））；mypy strict 注册表 +selfcheck.py（S1b 新模块 strict=true
+  纪律）。
+
+### Changed
+
+- 版本 180→181（4 面锁步含 npm）；00 交接 R401 节 / 02 总板 P4-22 / 轮次文档
+  R401（裁定/证据/验证/边界/博客题 2 题）/ docs/index 7669·v181。
+
 ## [v67.34.180] - 2026-12-03
 
 ### Added（R400：裁决指纹外置 + 防御覆盖画像叙事）

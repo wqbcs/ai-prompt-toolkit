@@ -32,6 +32,6 @@ prompt-cli lint -s my_prompt.md
 
 - **274** 条 Lint 规则（**183** 条可自动修复：`--fix` 默认应用 116 条安全子集，修复引擎/LSP Quick Fix 再覆盖另 67 条）
 - **720** 探针双基线：漏检率 **0.00%**，误报率 **0.80%**@60 干净样本
-- **7653** 测试全绿 · 版本 **v67.34.180**
+- **7670** 测试全绿 · 版本 **v67.34.181**
 
 仓库：[github.com/wqbcs/ai-prompt-toolkit](https://github.com/wqbcs/ai-prompt-toolkit)
