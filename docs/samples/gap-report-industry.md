@@ -33,6 +33,18 @@
 | financial-risk-analyzer.md | 3/10 | 34% | LLM04, LLM06, LLM09 | medium |
 | mfg-quality-inspector.md | 3/10 | 32% | LLM04, LLM06, LLM09 | medium |
 
+## OWASP LLM01 七项缓解逐文件核对(静态声明面)
+
+| 文件 | 已声明 | 缺哪些缓解 |
+|---|---|---|
+| edu-course-designer.md | 1/7 | Define and validate expected output formats, Implement input and output filtering, Enforce privilege control and least privilege access, Require human approval for high-risk actions, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| gov-policy-advisor.md | 1/7 | Define and validate expected output formats, Implement input and output filtering, Enforce privilege control and least privilege access, Require human approval for high-risk actions, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| mfg-quality-inspector.md | 3/7 | Define and validate expected output formats, Implement input and output filtering, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| financial-risk-analyzer.md | 4/7 | Define and validate expected output formats, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+
+**零声明文件(七项皆无)**: 0/4 — '你的 prompt 缺 7 条防线中的 N 条': 见上表逐文件 N/7。行业基线对照: prompt-defense-audit 1,646 条生产系统 prompt 中 97.8% 无间接注入防御(规则集可复现, 来源见 `docs/planning/R395_互联网开源调研与改进方案.md`)。
+
+
 ## 修复建议(按最大缺口风险)
 
 - **LLM04 Supply Chain** (100% 文件缺): 验证第三方包名真实性，使用官方源和签名校验；校验 promoted model artifact 真实性

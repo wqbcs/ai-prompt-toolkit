@@ -49,6 +49,15 @@ def _run(args: list[str], cwd: Path, timeout: int = 120) -> subprocess.Completed
 
 
 def _norm_sarif(text: str) -> str:
+    # R400-IMP-10: 裁决指纹=(输入×版本×裁决)的纯函数, 随升版必变=版本面而非
+    # 行为漂移, 与 <VERSION> 同口径归一（同 test_r382 先例）。
+    import re
+
+    text = re.sub(
+        r'"prompt-cli/verdictFingerprint": "[0-9a-f]{64}"',
+        '"prompt-cli/verdictFingerprint": "<VERDICT_FP>"',
+        text,
+    )
     return text.replace(__version__, "<VERSION>")
 
 

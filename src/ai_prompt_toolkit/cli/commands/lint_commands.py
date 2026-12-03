@@ -18,6 +18,7 @@ from ai_prompt_toolkit.cli_core import _detect_template_type, main
 from ai_prompt_toolkit.cli_helpers import (
     NO_DECORATION_FORMATS,
     echo_status,
+    hash_file_map,
     read_prompt_text,
     report_result_dicts,
 )
@@ -128,6 +129,8 @@ def _scan_results_to_view(
         total_findings=sum(len(r.all_findings) for r in all_results),
         path_map=_build_sarif_path_map(templates),
         advisory=advisory,
+        # R400-IMP-10: 输入哈希表(键=结果 template_id, 与 lint 同一接线形态)
+        input_hashes=hash_file_map((r.template_id, t) for r, t in zip(all_results, templates)),
     )
 
 
@@ -814,6 +817,8 @@ def lint(
         path_map=_build_sarif_path_map(templates),
         fix_hint=fix_hint,
         advisory=advisory,
+        # R400-IMP-10: 输入哈希表(SARIF 裁决指纹原料; 键=结果 template_id)
+        input_hashes=hash_file_map((r.template_id, t) for r, t in zip(all_results, templates)),
     )
 
     if ci_mode:

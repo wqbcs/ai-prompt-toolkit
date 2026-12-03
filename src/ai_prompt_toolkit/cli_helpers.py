@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -13,14 +14,33 @@ import yaml
 from ai_prompt_toolkit.errors import ConfigError, ValidationError
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterable, Sequence
 
 
 def resolve_path(path_str: str, must_exist: bool = True) -> Path:
     p = Path(path_str).resolve()
     if must_exist and not p.exists():
-        raise ValidationError(f"路径不存在 — {p}", field="path")
+        raise ValidationError(f"路径不存在 — {path_str}", field="path")
     return p
+
+
+def hash_file_map(entries: Iterable[tuple[str, Any]]) -> dict[str, str]:
+    """R400-IMP-10: 输入内容 sha256 表(key → 哈希) — 裁决指纹的输入侧原料。
+
+    纯文件/文本读(不读环境/时钟); 文件缺失跳过(该 result 无指纹字段 = 零变化)。
+    内联 prompt 面(InlinePrompt, 鸭子类型=模板 ``.read_text()``)直接哈希抽出的
+    prompt 文本 —— 输入身份是文本本体, 不是源文件。
+    """
+    out: dict[str, str] = {}
+    for key, p in entries:
+        if isinstance(p, Path):
+            if p.is_file():
+                out[key] = hashlib.sha256(p.read_bytes()).hexdigest()
+        else:
+            reader = getattr(p, "read_text", None)
+            if callable(reader):
+                out[key] = hashlib.sha256(str(reader()).encode()).hexdigest()
+    return out
 
 
 def load_context(path: str | Path) -> dict[str, Any]:

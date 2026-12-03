@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import sys
 from pathlib import Path
 from typing import Any
@@ -36,6 +37,17 @@ def _detect_template_type(text: str) -> str:
     return "prompt"
 
 
+def compute_verdict_fingerprint(input_sha256: str, rule_id: str, description: str) -> str:
+    """R400-IMP-10: 确定性裁决指纹 — sha256(输入 sha256 × 规则集版本 × 裁决摘要 sha256)。
+
+    纯函数(0 运行时状态): CI 消费者可机器自证"同一输入两次裁决哈希一致"
+    —— 逐字节确定性楔子的外置面(R348-① 确定性序列化同口径)。规则集版本=
+    __version__(升版 4 面锁步纪律下, 版本即规则集身份)。
+    """
+    verdict = hashlib.sha256(f"{rule_id}\x00{description}".encode()).hexdigest()
+    return hashlib.sha256(f"{input_sha256}\x00{__version__}\x00{verdict}".encode()).hexdigest()
+
+
 def _generate_sarif(
     results: list[Any],
     target: str,
@@ -43,8 +55,16 @@ def _generate_sarif(
     *,
     baseline_new_keys: set[str] | None = None,
     baseline_id: str = "",
+    input_hashes: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """生成 SARIF 2.1.0。
+
+    R400-IMP-10 确定性裁决指纹外置(最小面):
+    - ``driver.properties["prompt-cli/ruleset"] = "版本+规则数"``(规则集版本面,
+      单一真源 __version__ + get_all_rules(), 不另造版本号)。
+    - ``input_hashes``(template_id → 文件内容 sha256)非 None → 每条 result 的
+      properties 写 ``prompt-cli/verdictFingerprint``(纯函数指纹)。未提供时
+      字段不出现 = 未接线的调用方零变化。
 
     R385-P2-07 baseline 增量语义(最小面):
     - ``baseline_new_keys`` 非 None → 每条 result 写 SARIF 标准 ``baselineState``
@@ -56,7 +76,7 @@ def _generate_sarif(
     - 未启用基线时两字段都不出现(默认输出与 R382 黄金快照逐字节一致)。
     """
     from ai_prompt_toolkit.linter.baseline import finding_key
-    from ai_prompt_toolkit.linter.rules import get_rule
+    from ai_prompt_toolkit.linter.rules import get_all_rules, get_rule
     from ai_prompt_toolkit.sarif_report import REPO_URL, _build_agent_prompt
     from ai_prompt_toolkit.types import parse_location
 
@@ -71,6 +91,8 @@ def _generate_sarif(
                         "name": "ai-prompt-toolkit",
                         "version": __version__,
                         "informationUri": REPO_URL,
+                        # R400-IMP-10: 规则集版本面(单一真源=版本+规则数, 升版4面锁步)
+                        "properties": {"prompt-cli/ruleset": f"{__version__}+{len(get_all_rules())}"},
                         "rules": [],
                     }
                 },
@@ -134,6 +156,13 @@ def _generate_sarif(
                     if finding_key({"rule_id": f.rule_id, "description": f.description}) in baseline_new_keys
                     else "unchanged"
                 )
+            # R400-IMP-10: 裁决指纹(纯函数; input_hashes 未接线/缺键时零变化)
+            if input_hashes:
+                _in_sha = input_hashes.get(_tid)
+                if _in_sha:
+                    _result_entry.setdefault("properties", {})["prompt-cli/verdictFingerprint"] = (
+                        compute_verdict_fingerprint(_in_sha, f.rule_id, f.description)
+                    )
             sarif["runs"][0]["results"].append(_result_entry)
     if baseline_id:
         sarif["runs"][0]["automationDetails"] = {"id": baseline_id}

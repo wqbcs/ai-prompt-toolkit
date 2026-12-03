@@ -53,6 +53,9 @@ class LintOutputView:
     # R399: advisory 观察模式 — GitHub 注解全降 ::notice(不阻断 PR); 退出码 0
     # 由命令层强制。默认 False = 默认行为逐字节零变化(不变式⑤)。
     advisory: bool = False
+    # R400-IMP-10: 输入文件哈希(template_id → 内容 sha256) — SARIF 面据此为每条
+    # result 写 verdictFingerprint。默认空 = 未接线调用方零变化(不变式⑤)。
+    input_hashes: dict[str, str] = field(default_factory=dict)
 
 
 class OutputAdapter(Protocol):
@@ -172,6 +175,8 @@ class SarifAdapter:
             view.path_map,
             baseline_new_keys=view.baseline_new_keys,
             baseline_id=view.baseline_id,
+            # R400-IMP-10: 输入哈希表 → 每 result verdictFingerprint(空表=None=零变化)
+            input_hashes=view.input_hashes or None,
         )
         return json.dumps(data, ensure_ascii=False, indent=2)
 

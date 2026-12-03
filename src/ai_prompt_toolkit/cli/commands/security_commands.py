@@ -12,7 +12,7 @@ from typing import Any, cast
 import click
 
 from ai_prompt_toolkit.cli_core import main
-from ai_prompt_toolkit.cli_helpers import echo_status, read_prompt_text
+from ai_prompt_toolkit.cli_helpers import echo_status, hash_file_map, read_prompt_text
 
 
 @main.command(name="canary")
@@ -525,6 +525,8 @@ def _agent_reports_to_view(reports: list[dict[str, Any]], advisory: bool = False
         total_files=len(reports),
         total_findings=total,
         advisory=advisory,
+        # R400-IMP-10: 输入哈希表(键=rel posix 路径=结果 template_id)
+        input_hashes=hash_file_map((_rel_posix(str(r["path"])), Path(r["path"])) for r in reports),
     )
 
 

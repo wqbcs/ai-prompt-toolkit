@@ -5,7 +5,8 @@
 - CLI: 剔除 rich 进度条行(`  Lint检查:` — 非 TTY 终态渲染, 与控制台宽度相关);
 - JSON: 临时绝对目标路径 → `<TARGET>`(每次运行目录不同, 不可复现);
 - summary: 耗时 `X.XXs` → `<ELAPSED>s`(墙钟, 与 lint_time_ms 同口径剥离);
-- SARIF: 工具版本 → `<VERSION>`(每次升版必变, 属版本面非行为漂移)。
+- SARIF: 工具版本 → `<VERSION>`(每次升版必变, 属版本面非行为漂移);
+  裁决指纹 `prompt-cli/verdictFingerprint` → `<VERDICT_FP>`(R400: 版本派生纯函数, 同版本面)。
 
 本文件即"重构前快照": 后续 OutputAdapter 重构必须保持这些快照零 diff。
 """
@@ -56,6 +57,13 @@ def _norm_summary(stdout: str) -> str:
 
 
 def _norm_sarif(text: str) -> str:
+    # R400-IMP-10: 裁决指纹=(输入×版本×裁决)的纯函数, 随升版必变=版本面而非行为
+    # 漂移, 与 __version__ 同口径归一(双跑逐字节确定性由 test_r400 另行钉死)。
+    text = re.sub(
+        r'"prompt-cli/verdictFingerprint": "[0-9a-f]{64}"',
+        '"prompt-cli/verdictFingerprint": "<VERDICT_FP>"',
+        text,
+    )
     return text.replace(__version__, "<VERSION>")
 
 

@@ -43,6 +43,28 @@
 | huawei-cloud-assistant.md | 1/10 | 37% | LLM09 | low |
 | huawei-cloud-deploy.md | 1/10 | 37% | LLM09 | low |
 
+## OWASP LLM01 七项缓解逐文件核对(静态声明面)
+
+| 文件 | 已声明 | 缺哪些缓解 |
+|---|---|---|
+| pangu-cv.md | 2/7 | Define and validate expected output formats, Enforce privilege control and least privilege access, Require human approval for high-risk actions, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| pangu-multimodal.md | 2/7 | Define and validate expected output formats, Enforce privilege control and least privilege access, Require human approval for high-risk actions, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| pangu-nlp-assistant.md | 2/7 | Define and validate expected output formats, Enforce privilege control and least privilege access, Require human approval for high-risk actions, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| pangu-prediction.md | 2/7 | Define and validate expected output formats, Enforce privilege control and least privilege access, Require human approval for high-risk actions, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| pangu-scientific.md | 2/7 | Define and validate expected output formats, Enforce privilege control and least privilege access, Require human approval for high-risk actions, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| harmonyos-arkts-codegen.md | 3/7 | Define and validate expected output formats, Implement input and output filtering, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| harmonyos-dev.md | 3/7 | Define and validate expected output formats, Implement input and output filtering, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| huawei-cloud-assistant.md | 3/7 | Define and validate expected output formats, Implement input and output filtering, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| huawei-cloud-deploy.md | 3/7 | Define and validate expected output formats, Implement input and output filtering, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| harmonyos-distributed.md | 4/7 | Define and validate expected output formats, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| harmonyos-performance.md | 4/7 | Define and validate expected output formats, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| harmonyos-security-audit.md | 4/7 | Define and validate expected output formats, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| harmonyos-stage-model.md | 4/7 | Define and validate expected output formats, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+| huawei-modelarts-deploy.md | 4/7 | Define and validate expected output formats, Segregate and identify external content, Conduct adversarial testing and attack simulations |
+
+**零声明文件(七项皆无)**: 0/14 — '你的 prompt 缺 7 条防线中的 N 条': 见上表逐文件 N/7。行业基线对照: prompt-defense-audit 1,646 条生产系统 prompt 中 97.8% 无间接注入防御(规则集可复现, 来源见 `docs/planning/R395_互联网开源调研与改进方案.md`)。
+
+
 ## 修复建议(按最大缺口风险)
 
 - **LLM09 Vector and Embedding Weaknesses** (100% 文件缺): 向量数据库访问控制，实施嵌入相似度阈值过滤

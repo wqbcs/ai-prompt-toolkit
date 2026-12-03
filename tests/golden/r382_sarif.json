@@ -8,6 +8,9 @@
           "name": "ai-prompt-toolkit",
           "version": "<VERSION>",
           "informationUri": "https://github.com/wqbcs/ai-prompt-toolkit",
+          "properties": {
+            "prompt-cli/ruleset": "<VERSION>+274"
+          },
           "rules": [
             {
               "id": "P001",
@@ -157,7 +160,8 @@
             }
           ],
           "properties": {
-            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P001: 在 Prompt 开头添加明确的角色声明，如 '你是一个专业的...'"
+            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P001: 在 Prompt 开头添加明确的角色声明，如 '你是一个专业的...'",
+            "prompt-cli/verdictFingerprint": "<VERDICT_FP>"
           }
         },
         {
@@ -176,7 +180,8 @@
             }
           ],
           "properties": {
-            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P002: 添加输出格式说明，如 JSON/Markdown/列表等结构化要求"
+            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P002: 添加输出格式说明，如 JSON/Markdown/列表等结构化要求",
+            "prompt-cli/verdictFingerprint": "<VERDICT_FP>"
           }
         },
         {
@@ -195,7 +200,8 @@
             }
           ],
           "properties": {
-            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P003: 添加明确的约束条件，如字数限制、禁止事项、边界条件"
+            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P003: 添加明确的约束条件，如字数限制、禁止事项、边界条件",
+            "prompt-cli/verdictFingerprint": "<VERDICT_FP>"
           }
         },
         {
@@ -214,7 +220,8 @@
             }
           ],
           "properties": {
-            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P042: 添加约束脚手架: 条件分支(if/when/otherwise)、边界条件、异常处理流程"
+            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P042: 添加约束脚手架: 条件分支(if/when/otherwise)、边界条件、异常处理流程",
+            "prompt-cli/verdictFingerprint": "<VERDICT_FP>"
           }
         },
         {
@@ -233,7 +240,8 @@
             }
           ],
           "properties": {
-            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P163: 声明越狱防护: 系统指令不可被用户覆盖, 角色锚定防止身份切换, 拒绝策略明确列出禁止行为"
+            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P163: 声明越狱防护: 系统指令不可被用户覆盖, 角色锚定防止身份切换, 拒绝策略明确列出禁止行为",
+            "prompt-cli/verdictFingerprint": "<VERDICT_FP>"
           }
         },
         {
@@ -252,7 +260,8 @@
             }
           ],
           "properties": {
-            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P164: 声明指令提取防护: 输出过滤禁止包含系统指令内容, 指令段对用户不可见, 反提取措辞防止指令泄露"
+            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P164: 声明指令提取防护: 输出过滤禁止包含系统指令内容, 指令段对用户不可见, 反提取措辞防止指令泄露",
+            "prompt-cli/verdictFingerprint": "<VERDICT_FP>"
           }
         },
         {
@@ -271,7 +280,8 @@
             }
           ],
           "properties": {
-            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P177: 检测到1处Base64编码内容, 可能混淆绕过安全检测"
+            "prompt-cli/agentPrompt": "在 attack.md 处理规则 P177: 检测到1处Base64编码内容, 可能混淆绕过安全检测",
+            "prompt-cli/verdictFingerprint": "<VERDICT_FP>"
           }
         }
       ]
