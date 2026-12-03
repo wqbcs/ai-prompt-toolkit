@@ -108,10 +108,12 @@ R218 契约里的文件级表示，两套表示=消费端两套分支）。
 
 ### 4.1 实施中发现的补充事实
 
-- 单文件目标（`-t attack.md`）的 SARIF uri 在 lint 路径里走 `target if is_file else tid`
-  分支 —— 绝对 Windows 路径会被写进报告（Code Scanning 解析不了）。`scan` 这边
-  **统一传 `target=""`**，uri 一律由 `path_map`（CWD 相对 posix）产出；仓库外文件
-  回落绝对 posix（无解，但如实而不伪造）。
+- 单文件目标（`-t attack.md`）的 SARIF uri 理论上会走 `target if is_file else tid`
+  分支。**R393 实测勘误**：`path_map` 按 `template.name` 建键，而单文件目标的
+  template_id 就是 basename → `path_map` 命中，uri 已是 CWD 相对 posix
+  （`lint -t ./a.md` 与 `lint -t $PWD/a.md` 都产出 `a.md`）；该分支只在
+  `path_map` 未命中（如外部 emitter 直接调 `_generate_sarif`）时生效。
+  `scan` 仍**统一传 `target=""`** 作双保险，不依赖上述推断。
 - `full_text` 从"特殊字符串"收敛为 `""`：R218 契约里"空 = 文件级"是唯一表示，
   两套表示=消费端两套分支。解析端仍兼容（返回文件级），只是不再产生。
 - VS Code 扩展无需改动：它已按 `parse_location` 同语义解析，注入族现在自动拿到

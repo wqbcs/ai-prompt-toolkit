@@ -15,7 +15,12 @@ from typing import TYPE_CHECKING, Any, cast
 import click
 
 from ai_prompt_toolkit.cli_core import _detect_template_type, main
-from ai_prompt_toolkit.cli_helpers import read_prompt_text, report_result_dicts
+from ai_prompt_toolkit.cli_helpers import (
+    NO_DECORATION_FORMATS,
+    echo_status,
+    read_prompt_text,
+    report_result_dicts,
+)
 from ai_prompt_toolkit.output_adapters import LintOutputView, build_lint_report, get_adapter
 
 if TYPE_CHECKING:
@@ -678,7 +683,7 @@ def lint(
     # R360-F6: 机器格式(json/summary)stdout 纯净性——rich 进度条终态渲染会
     # 污染 stdout(VSCode 扩展/CI 解析 JSON 直接失败, 实测复现)。832 行
     # "Lint完成"摘要已对 json/summary 豁免, 本处进度条同口径豁免。
-    if _has_rich and fmt not in ("json", "summary", "github", "gitlab"):
+    if _has_rich and fmt not in NO_DECORATION_FORMATS:
         from ai_prompt_toolkit.cli_helpers import friendly_progress_label
 
         with Progress(
@@ -837,7 +842,16 @@ def lint(
         # 只能拿到进度条+摘要=机器通道名存实亡, node spawn 实测复现)。
         # R382: 结构与 --output 报告同源走 JsonAdapter(build_lint_report 单一真源);
         # stdout 纯净性由 tests/test_r360_json_stdout_purity.py 钉死。
-        click.echo(cast("str", get_adapter("json").render(_view)))
+        # R393: 有 --output 时产物只落盘（stdout 空）—— 契约: stdout = 产物本体唯一载体
+        # (此前 json 不管有无 -o 都 echo, 同一报告在两处出现, 管道/落盘语义二义)。
+        if not output:
+            click.echo(cast("str", get_adapter("json").render(_view)))
+    elif fmt == "sarif":
+        # R393: SARIF 与 json/gitlab 同口径 —— 无 --output 时 stdout 即报告体。
+        # 此前 fmt 链没有 sarif 分支: `lint --format sarif`(不带 -o) 什么都不产出,
+        # stdout 只剩进度条+摘要(机器通道名存实亡, 与 agent-lint/scan 不一致)。
+        if not output:
+            click.echo(cast("str", get_adapter("sarif").render(_view)))
     elif fmt == "github":
         # R390: GitHub Actions 行内注解 — 必须逐行走 stdout, runner 才解释
         for _line in cast("list[str]", get_adapter("github").render(_view)):
@@ -872,7 +886,7 @@ def lint(
                             err=True,
                         )
 
-    if fmt not in ("summary", "json", "github", "gitlab"):  # R360-F6: json=机器通道, 摘要不入 stdout
+    if fmt not in NO_DECORATION_FORMATS:  # R360-F6/R393: 机器通道与 summary 摘要不入 stdout
         click.echo(
             f"\nLint完成 | 文件: {len(templates)} | 平均分: {avg_score:.1f}/100 | 问题: {total_findings} | 质量分: {avg_quality:.1f}"
         )
@@ -880,7 +894,7 @@ def lint(
     # R212-8: lint时成本预估(INFO级, 不产生finding不进门禁) — 成本是用户第一直觉
     # 指标。复用 token_analyzer×pricing(零新依赖), 按原始prompt文本估token×
     # 默认模型定价, 投影1k/1M调用两档; 定价数据缺失时优雅降级(仅显示token数)。
-    if not ci_mode and not tui_mode and fmt not in ("json", "summary", "github", "gitlab") and templates:
+    if not ci_mode and not tui_mode and fmt not in NO_DECORATION_FORMATS and templates:
         from ai_prompt_toolkit.linter.token_analyzer import analyze_prompt_tokens
         from ai_prompt_toolkit.pricing import get_catalog
 
@@ -913,7 +927,7 @@ def lint(
     has_blocking = any(
         getattr(f.severity, "value", str(f.severity)) in ("high", "critical") for r in all_results for f in r.findings
     )
-    if not has_blocking and not ci_mode and fmt not in ("summary", "json", "github", "gitlab"):  # R360-F6
+    if not has_blocking and not ci_mode and fmt not in NO_DECORATION_FORMATS:  # R360-F6/R393
         from ai_prompt_toolkit.cli_helpers import clean_result_next_steps
 
         click.echo(clean_result_next_steps(avg_score, len(templates)))
@@ -1161,8 +1175,10 @@ def lint(
     if output:
         # R382: 报告中性字典与 stdout(JSON) 同一真源(build_lint_report)
         report_data = build_lint_report(_view)
-        write_report(report_data, output, fmt=fmt)
-        click.echo(f"报告: {output}")
+        # R393: `--format cli -o r.json` 此前 write_report 无 cli 分支 → 零字节,
+        # 却仍提示"报告: ..."(虚标)。cli 是人读面, 落盘一律写结构化 JSON 报告。
+        write_report(report_data, output, fmt="json" if fmt == "cli" else fmt)
+        echo_status(f"报告: {output}", fmt)
 
     has_errors = any(r.has_errors for r in all_results)
 
@@ -1252,8 +1268,8 @@ def lint(
     # promptlint.toml 的 fail_on(默认 high), 避免 CI 命令行长参数漂移
     if not fail_on and lint_cfg is not None:
         fail_on = lint_cfg.fail_on
-        if fmt not in ("summary", "gitlab"):
-            click.echo(f"Fail-on门禁: 级别来自项目配置 ({fail_on})")
+        # R393: 裁决/提示行按 stdio 契约分流（机器格式→stderr, summary→抑制）
+        echo_status(f"Fail-on门禁: 级别来自项目配置 ({fail_on})", fmt)
     if fail_on:
         # R203: 显式级别门禁 — fail-on critical/high/medium, 该级别及以上有finding即FAIL(退出码2)
         _level_rank = {"critical": 0, "high": 1, "medium": 2}
@@ -1268,11 +1284,9 @@ def lint(
                 if _level_rank.get(sev, 99) <= _threshold:
                     _failing += 1
         if _failing:
-            if fmt not in ("summary", "gitlab"):
-                click.echo(f"Fail-on门禁: ❌ FAIL | {fail_on}及以上 {_failing} 处 (阈值: >0)")
+            echo_status(f"Fail-on门禁: ❌ FAIL | {fail_on}及以上 {_failing} 处 (阈值: >0)", fmt)
             sys.exit(2)
-        if fmt not in ("summary", "gitlab"):
-            click.echo(f"Fail-on门禁: ✅ PASS | {fail_on}及以上 0 处")
+        echo_status(f"Fail-on门禁: ✅ PASS | {fail_on}及以上 0 处", fmt)
         if not gate:
             _failon_pass = True
 
@@ -1289,29 +1303,36 @@ def lint(
             ]
         gate_result = qg.evaluate(all_findings_flat, score=avg_score)
         verdict_emoji = {"pass": "✅", "warn": "⚠️", "fail": "❌"}
-        if fmt not in ("summary", "gitlab"):
-            click.echo(
-                f"Quality Gate: {verdict_emoji.get(gate_result.verdict.value, '')} {gate_result.verdict.value.upper()} | {gate_result.summary}"
-            )
+        echo_status(
+            f"Quality Gate: {verdict_emoji.get(gate_result.verdict.value, '')} {gate_result.verdict.value.upper()} | {gate_result.summary}",
+            fmt,
+        )
         if output:
             report_data["quality_gate"] = gate_result.to_dict()
+            # R393: 裁决必须进 artifact —— 该 mutate 此前发生在落盘之后(死代码),
+            # CI 读 JSON 永远看不到 gate 裁决。重写一次(仅 write_report 支持的格式;
+            # sarif/gitlab 的裁决由退出码 + severity 承载, 属标准语义)。
+            if fmt in ("cli", "json", "yaml", "markdown", "csv"):
+                write_report(report_data, output, fmt="json" if fmt == "cli" else fmt)
         from ai_prompt_toolkit.linter.quality_gate import verdict_to_exit_code
 
         sys.exit(verdict_to_exit_code(gate_result.verdict))
 
+    # R393: 与上方 `if gate:` 解耦 —— gate 面下方已 sys.exit, 这里必须独立 if
+    # （此前误写成 elif: 一旦 gate 分支改成不 exit, 所有 artifact 分支会被静默跳过）
     if fmt == "sarif" and output:
         # R348: SARIF uri 需目录前缀(PR 标注映射到文件) — path_map 已在 _view 内
         Path(output).write_text(cast("str", get_adapter("sarif").render(_view)), encoding="utf-8")
-        click.echo(f"SARIF报告: {output}")
+        echo_status(f"SARIF报告: {output}", fmt)
     elif fmt == "gitlab" and output:
         # R390: GitLab Code Quality artifact — 零 BOM(解析器拒绝 BOM)
         Path(output).write_text(cast("str", get_adapter("gitlab").render(_view)), encoding="utf-8")
-        click.echo(f"GitLab Code Quality报告: {output}")
+        echo_status(f"GitLab Code Quality报告: {output}", fmt)
     elif fmt == "github" and output:
         # R390: 注解主通道仍是 stdout(上方已 echo); --output 额外留档, 便于审计
         _gh_lines = cast("list[str]", get_adapter("github").render(_view))
         Path(output).write_text("\n".join(_gh_lines) + ("\n" if _gh_lines else ""), encoding="utf-8")
-        click.echo(f"GitHub注解: {output}")
+        echo_status(f"GitHub注解: {output}", fmt)
     elif fmt == "html":
         from ai_prompt_toolkit.html_report import generate_html_report
 
@@ -1331,11 +1352,6 @@ def lint(
         html_path = output or "lint-report.html"
         generate_html_report(findings_list, target, output_path=html_path)
         click.echo(f"HTML报告: {html_path}")
-    else:
-        if output:
-            report_data = build_lint_report(_view)
-            write_report(report_data, output, fmt=fmt)
-            click.echo(f"报告: {output}")
 
     if watch:
         import time as _time
@@ -1551,20 +1567,22 @@ def scan(
         import json as _json
 
         _flat_findings = [f.to_dict() for r in all_results for f in r.all_findings]
-        click.echo(
-            _json.dumps(
-                {
-                    "_report_type": "security_scan",
-                    "scan_target": target,
-                    "total_files": len(templates),
-                    "total_findings": total_findings,
-                    "findings": _flat_findings,
-                    "results": report_result_dicts(all_results),
-                },
-                ensure_ascii=False,
-                indent=2,
-            )
+        _scan_json_text = _json.dumps(
+            {
+                "_report_type": "security_scan",
+                "scan_target": target,
+                "total_files": len(templates),
+                "total_findings": total_findings,
+                "findings": _flat_findings,
+                "results": report_result_dicts(all_results),
+            },
+            ensure_ascii=False,
+            indent=2,
         )
+        # R393: 有 --output 时只落盘（json 与 sarif/gitlab 同口径）
+        _scan_machine_text = _scan_json_text
+        if not output:
+            click.echo(_scan_json_text)
     elif fmt in ("sarif", "github", "gitlab"):
         # R392: scan 机器通道与 lint/agent-lint 同一适配器注册表（零复制 emitter）。
         # 退出码/裁决/finding 面零改动 —— 只多一条输出通道。
@@ -1584,10 +1602,10 @@ def scan(
         click.echo(f"\n扫描完成 | 文件: {len(templates)} | 安全发现: {total_findings}")
 
     if output:
-        if fmt in ("sarif", "github", "gitlab"):
-            assert _scan_machine_text is not None  # 机器格式必有产物（cli/json 走 write_report）
+        if fmt in ("json", "sarif", "github", "gitlab"):
+            assert _scan_machine_text is not None  # 机器格式必有产物（仅 cli 走 write_report）
             Path(output).write_text(_scan_machine_text, encoding="utf-8")
-            click.echo(f"报告: {output}")
+            echo_status(f"报告: {output}", fmt)
         else:
             report_data = {
                 "_report_type": "security_scan",
@@ -1597,7 +1615,7 @@ def scan(
                 "results": report_result_dicts(all_results),
             }
             write_report(report_data, output, fmt=fmt)
-            click.echo(f"报告: {output}")
+            echo_status(f"报告: {output}", fmt)
 
     has_critical = any(any(f.severity.value in ("critical", "high") for f in r.all_findings) for r in all_results)
     sys.exit(determine_exit_code(has_findings=total_findings > 0, error_severity="high" if has_critical else None))

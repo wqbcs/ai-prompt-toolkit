@@ -163,3 +163,35 @@ GitLab 指纹刻意不含行号 —— 同一缺陷在文件里移动不会刷�
 `region`、注解无 `line=`、编辑器按文件级处理（实测 49 条 golden 探针 finding 受影响）。
 `parse_location` 仍**兼容**旧的 `line N` 形态（旧报告/第三方 emitter 不丢定位），
 但 `full_text` 之类的非结构化字符串一律按文件级处理，不猜行。
+
+## 9. 机器通道 stdio 契约（`lint` / `agent-lint` / `mcp-lint` / `scan`）
+
+四个命令同一条契约（R393，源头是 6 处实测破损：`lint --format sarif` 零产物、
+`--fail-on`/`--gate` 裁决行追加在 JSON 后面导致整体不可 parse、`--gate -o` 的
+artifact 里没有 `quality_gate`、`--format cli -o` 提示成功却零字节）：
+
+| 场景 | stdout | stderr |
+|---|---|---|
+| `--format json\|sarif\|gitlab`（无 `-o`） | **产物本体**（整段可 parse） | 裁决/提示行 |
+| `--format json\|sarif\|gitlab`（有 `-o`） | **空** | 落盘提示 + 裁决行 |
+| `--format github` | 注解逐行（`::error ...`） | 落盘提示 + 裁决行 |
+| `--format github -o f` | 注解逐行（主通道不变） | 落盘提示 |
+| `--format summary` | digest（首行含退出码） | 无（裁决已内嵌） |
+| `--format cli`（默认） | 人读输出 + `报告:` 提示 | 错误/警告 |
+
+要点：
+
+- **裁决信息不消失，只换通道**：`Fail-on门禁` / `Quality Gate` / `Agent门禁` /
+  `MCP门禁` 全部进 stderr，CI 日志仍可见；JSON 侧以退出码 + artifact 表达。
+- **`--gate -o r.json` 的 artifact 含 `quality_gate`**（`verdict`/`summary`），
+  机器消费者不必再解析 stderr。
+- **`--format cli -o r.json` 真写文件**（结构化 JSON），不再"提示成功 + 零字节"。
+- 管道用法因此可以放心：`prompt-cli lint -t . --format sarif | jq '.runs[0].results'`。
+
+三个 `-o` 产物的 CI 用法不变：
+
+```yaml
+- run: prompt-cli lint -t . --format sarif -o lint.sarif          # Code Scanning
+- run: prompt-cli lint -t . --format json  -o lint.json --gate     # artifact + 退出码门禁
+- run: prompt-cli scan -t .  --format gitlab -o gl-code-quality-report.json
+```

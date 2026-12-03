@@ -12,7 +12,7 @@ from typing import Any, cast
 import click
 
 from ai_prompt_toolkit.cli_core import main
-from ai_prompt_toolkit.cli_helpers import read_prompt_text
+from ai_prompt_toolkit.cli_helpers import echo_status, read_prompt_text
 
 
 @main.command(name="canary")
@@ -392,19 +392,20 @@ def mcp_lint_cmd(
     all_findings = [x for r in file_reports for x in r["findings"]]
     total = len(all_findings)
 
+    _mcp_payload = _json.dumps(
+        {
+            "total_files": len(file_reports),
+            "parse_errors": parse_errors,
+            "total_findings": total,
+            "files": file_reports,
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
     if fmt == "json":
-        click.echo(
-            _json.dumps(
-                {
-                    "total_files": len(file_reports),
-                    "parse_errors": parse_errors,
-                    "total_findings": total,
-                    "files": file_reports,
-                },
-                ensure_ascii=False,
-                indent=2,
-            )
-        )
+        # R393: 有 --output 时只落盘（stdout = 产物本体唯一载体）
+        if not output:
+            click.echo(_mcp_payload)
     else:
         for r in file_reports:
             icon = {"LOW": "🟢", "MEDIUM": "🟡", "HIGH": "🟠", "CRITICAL": "🔴"}.get(r["risk_band"], "⚪")
@@ -415,29 +416,18 @@ def mcp_lint_cmd(
         click.echo(f"\n共 {len(file_reports)} 个配置文件, {total} 处发现, {parse_errors} 个解析失败")
 
     if output:
-        Path(output).write_text(
-            _json.dumps(
-                {
-                    "total_files": len(file_reports),
-                    "parse_errors": parse_errors,
-                    "total_findings": total,
-                    "files": file_reports,
-                },
-                ensure_ascii=False,
-                indent=2,
-            ),
-            encoding="utf-8",
-        )
-        click.echo(f"报告: {output}")
+        Path(output).write_text(_mcp_payload, encoding="utf-8")
+        # R393: 落盘提示按 stdio 契约分流（json 格式→stderr, stdout 只放产物）
+        echo_status(f"报告: {output}", fmt)
 
     if fail_on:
         rank = {"critical": 0, "high": 1}
         # 低于门禁阈值的级别(medium/low/info)不构成breach — 用99兜底防KeyError
         breach = [x for x in all_findings if rank.get(x["severity"], 99) <= rank[fail_on]]
         if breach:
-            click.echo(f"MCP门禁: ❌ FAIL | {fail_on}及以上 {len(breach)} 处")
+            echo_status(f"MCP门禁: ❌ FAIL | {fail_on}及以上 {len(breach)} 处", fmt)
             sys.exit(2)
-        click.echo(f"MCP门禁: ✅ PASS | {fail_on}及以上 0 处")
+        echo_status(f"MCP门禁: ✅ PASS | {fail_on}及以上 0 处", fmt)
         sys.exit(3 if parse_errors else 0)
 
     from ai_prompt_toolkit.cli_helpers import determine_exit_code
@@ -587,7 +577,9 @@ def agent_lint_cmd(
     _machine_text: str | None = None
     if fmt == "json":
         _machine_text = _payload_json
-        click.echo(_machine_text)
+        # R393: 有 --output 时只落盘（stdout = 产物本体唯一载体, 同 lint/scan 口径）
+        if not output:
+            click.echo(_machine_text)
     elif fmt == "sarif":
         _machine_text = cast("str", get_adapter("sarif").render(_view))
         if not output:
@@ -620,16 +612,16 @@ def agent_lint_cmd(
     if output:
         assert _machine_text is not None  # 仅机器格式会带产物（cli 格式无落盘语义）
         Path(output).write_text(_machine_text, encoding="utf-8")
-        click.echo(f"报告: {output}")
+        echo_status(f"报告: {output}", fmt)
 
     if fail_on:
         rank = {"critical": 0, "high": 1}
         # 低于门禁阈值的级别(medium/low/info)不构成breach — 用99兜底防KeyError
         breach = [x for x in all_findings if rank.get(x["severity"], 99) <= rank[fail_on]]
         if breach:
-            click.echo(f"Agent门禁: ❌ FAIL | {fail_on}及以上 {len(breach)} 处")
+            echo_status(f"Agent门禁: ❌ FAIL | {fail_on}及以上 {len(breach)} 处", fmt)
             sys.exit(2)
-        click.echo(f"Agent门禁: ✅ PASS | {fail_on}及以上 0 处")
+        echo_status(f"Agent门禁: ✅ PASS | {fail_on}及以上 0 处", fmt)
         sys.exit(0)
 
     sevs = {x["severity"] for x in all_findings}

@@ -179,7 +179,9 @@ class TestLintCliMachineChannels:
         out = tmp_path / "gl-code-quality-report.json"
         proc = _run(["lint", "-t", "attack.md", "--format", "gitlab", "-o", str(out)], cwd=tmp_path)
         assert proc.returncode == 2, proc.stderr
-        assert "GitLab Code Quality报告" in proc.stdout
+        # R393: 机器格式的落盘提示走 stderr（stdout 只放产物本体; 带 -o 时为空）
+        assert "GitLab Code Quality报告" in proc.stderr
+        assert proc.stdout == ""
         raw = out.read_bytes()
         assert not raw.startswith(b"\xef\xbb\xbf")
         assert json.loads(raw.decode("utf-8"))
@@ -218,6 +220,8 @@ class TestAgentLintSarif:
         out = tmp_path / "agent.sarif"
         proc = _run(["agent-lint", "-t", str(EVIL_SKILL), "--format", "sarif", "-o", str(out)], cwd=ROOT)
         assert proc.returncode == 2, proc.stderr
-        assert "报告:" in proc.stdout
+        # R393: sarif 落盘提示走 stderr（stdout 空）
+        assert "报告:" in proc.stderr
+        assert proc.stdout == ""
         doc = json.loads(out.read_text(encoding="utf-8"))
         assert doc["runs"][0]["results"]
