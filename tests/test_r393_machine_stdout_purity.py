@@ -64,7 +64,8 @@ class TestFormatSetsSingleSource:
     def test_machine_stdout_formats(self) -> None:
         from ai_prompt_toolkit.cli_helpers import MACHINE_STDOUT_FORMATS
 
-        assert frozenset({"json", "sarif", "github", "gitlab"}) == MACHINE_STDOUT_FORMATS
+        # R399 +gitlab-sast（新格式接入必须同步此契约锚）
+        assert frozenset({"json", "sarif", "github", "gitlab", "gitlab-sast"}) == MACHINE_STDOUT_FORMATS
 
     def test_no_decoration_is_machine_plus_summary(self) -> None:
         from ai_prompt_toolkit.cli_helpers import MACHINE_STDOUT_FORMATS, NO_DECORATION_FORMATS

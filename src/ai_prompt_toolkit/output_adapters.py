@@ -50,6 +50,9 @@ class LintOutputView:
     # set = 该次对比的新增 finding 键(与增量门禁同一 finding_key 尺子)。
     baseline_new_keys: set[str] | None = None
     baseline_id: str = ""
+    # R399: advisory 观察模式 — GitHub 注解全降 ::notice(不阻断 PR); 退出码 0
+    # 由命令层强制。默认 False = 默认行为逐字节零变化(不变式⑤)。
+    advisory: bool = False
 
 
 class OutputAdapter(Protocol):
@@ -251,7 +254,8 @@ class GithubAnnotationAdapter:
         for result in view.results:
             path = _finding_path(view, result.template_id)
             for f in result.findings:
-                level = _GITHUB_LEVEL.get(_finding_severity(f), "notice")
+                # R399: advisory 观察模式 — 全降 ::notice（不阻断），SARIF/JSON 面不受影响
+                level = "notice" if view.advisory else _GITHUB_LEVEL.get(_finding_severity(f), "notice")
                 props = [f"file={_github_escape_property(path)}"]
                 line1, col1 = parse_location(str(getattr(f, "location", "") or ""))
                 if line1 is not None:
@@ -302,6 +306,47 @@ class GitlabCodeQualityAdapter:
         return json.dumps(items, ensure_ascii=False, indent=2)
 
 
+# GitLab SAST report severity 词表: info/low/medium/high/critical/blocker
+# (与 Code Quality 的 info/minor/major/critical/blocker 不同 — SAST 管线用 SAST 词表)
+_GITLAB_SAST_SEVERITY = {"critical": "critical", "high": "high", "medium": "medium", "low": "low", "info": "info"}
+
+
+class GitlabSastAdapter:
+    """GitLab SAST report — 单 JSON 数组, 字段对齐官方 compliance schema。
+
+    R399: SAST 管线(gl-sast-report.json)消费面 — 与 Code Quality 三处不同:
+    severity 用 SAST 词表(high/medium/low, 无 major/minor); ``id`` 报告内唯一
+    (rule_id:文件内序); ``category`` 透传 finding 类别(缺省 Security)。
+    fingerprint 与 code-quality 面同一把尺(稳定去重键, 行移动不产生"新问题")。
+    """
+
+    format_name = "gitlab-sast"
+
+    def render(self, view: LintOutputView) -> str:
+        from ai_prompt_toolkit.types import parse_location
+
+        items: list[dict[str, Any]] = []
+        for result in view.results:
+            path = _finding_path(view, result.template_id)
+            for seq, f in enumerate(result.findings, start=1):
+                location: dict[str, Any] = {"path": path}
+                line1, _col1 = parse_location(str(getattr(f, "location", "") or ""))
+                if line1 is not None:
+                    location["lines"] = {"begin": line1}
+                items.append(
+                    {
+                        "id": f"{f.rule_id}:{seq}",
+                        "check_name": f.rule_id,
+                        "fingerprint": _gitlab_fingerprint(f.rule_id, path, str(f.description)),
+                        "description": str(f.description),
+                        "category": str(getattr(f, "category", "") or "Security"),
+                        "severity": _GITLAB_SAST_SEVERITY.get(_finding_severity(f), "info"),
+                        "location": location,
+                    }
+                )
+        return json.dumps(items, ensure_ascii=False, indent=2)
+
+
 _ADAPTERS: dict[str, OutputAdapter] = {}
 
 
@@ -327,5 +372,6 @@ for _adapter in (
     MarkdownSummaryAdapter(),
     GithubAnnotationAdapter(),
     GitlabCodeQualityAdapter(),
+    GitlabSastAdapter(),
 ):
     register_adapter(_adapter)

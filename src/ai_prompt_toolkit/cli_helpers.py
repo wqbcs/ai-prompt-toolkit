@@ -327,7 +327,7 @@ def report_result_dicts(results: list[Any]) -> list[dict[str, Any]]:
 #: 6+ 处重复且已经漂移: `lint --format sarif` 因"只有 -o 才产出"一直漏在集合外,
 #: 结果 stdout 既无 SARIF、又被进度条/摘要/成本行占满; `--fail-on` 的裁决行还直接
 #: 追加在 JSON 之后（`lint --format json --fail-on high` 整体不可 parse）。
-MACHINE_STDOUT_FORMATS: frozenset[str] = frozenset({"json", "sarif", "github", "gitlab"})
+MACHINE_STDOUT_FORMATS: frozenset[str] = frozenset({"json", "sarif", "github", "gitlab", "gitlab-sast"})
 
 #: 装饰面（进度条/摘要/成本/next-steps）一律不进的格式: 机器产物 + summary
 #: （summary 是自成一体的人读 digest，装饰会破坏"首行三要素"的可 grep 性）。

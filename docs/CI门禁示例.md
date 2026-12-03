@@ -205,3 +205,52 @@ prompt-cli token -t prompts/ --compare --format json -o token-compare.json
 - run: prompt-cli lint -t . --format json  -o lint.json --gate     # artifact + 退出码门禁
 - run: prompt-cli scan -t .  --format gitlab -o gl-code-quality-report.json
 ```
+
+## 10. GitLab SAST 与观察模式（`gitlab-sast` / `--advisory`，R399）
+
+### GitLab SAST 管线（`--format gitlab-sast`）
+
+GitLab 的 SAST 安全报告（`gl-sast-report.json`）与 Code Quality
+（`gl-code-quality-report.json`）是两个不同 artifact 面。四命令
+（lint/scan/agent-lint/mcp-lint）都支持：
+
+```yaml
+prompt-sast:
+  stage: test
+  script:
+    - pip install ai-prompt-toolkit
+    - prompt-cli scan -t prompts/ --format gitlab-sast -o gl-sast-report.json || true
+  artifacts:
+    reports:
+      sast: gl-sast-report.json
+```
+
+与 `gitlab`（Code Quality）格式的差异（按 GitLab 官方 schema）：
+
+| 字段 | gitlab（Code Quality） | gitlab-sast（SAST） |
+|---|---|---|
+| severity 词表 | info/minor/major/critical/blocker | info/low/medium/high/critical/blocker |
+| id | 无 | 报告内唯一（`rule_id:文件内序`） |
+| category | 无 | 有（缺省 `Security`） |
+| fingerprint | 稳定去重键 | 同一把尺（稳定去重键） |
+
+### 观察模式（`--advisory`）
+
+首次接入 CI 门禁时，存量 finding 会立即打红。`--advisory` 是
+OWASP 推荐接入路径的"先观察"档：
+
+```bash
+# 第 1 周: 观察 —— 注解全降 ::notice（不阻断 PR）+ 退出码恒 0
+prompt-cli lint -t prompts/ --format github --advisory
+# 第 2 周起: 确认 FP 率可接受后去掉旗标, 升为硬门禁
+prompt-cli lint -t prompts/ --fail-on high
+```
+
+语义边界：
+
+- **只改"怎么阻断"，不改"报告什么"**：SARIF/JSON/findings 面与默认
+  模式逐字节相同（测试钉死）—— 观察与阻断的对比基准不破。
+- 裁决行（`Fail-on门禁` / `Quality Gate` 等）照常进 stderr —— 观察期
+  日志仍能看到"哪些会红"。
+- **mcp-lint 解析错误（exit 3）不被掩盖** —— 命令级错误不是 finding
+  裁决，观察模式不吞它。

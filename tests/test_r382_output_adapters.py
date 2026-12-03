@@ -27,9 +27,9 @@ def _lint_results(tmp_path: Path) -> list:
 
 
 def test_registry_covers_all_formats():
-    # R390: 4 → 6(GitHub 注解 / GitLab Code Quality)
-    assert oa.available_formats() == ("cli", "json", "sarif", "summary", "github", "gitlab")
-    for name in ("cli", "json", "sarif", "summary", "github", "gitlab"):
+    # R390: 4 → 6(GitHub 注解 / GitLab Code Quality); R399: 6 → 7(GitLab SAST)
+    assert oa.available_formats() == ("cli", "json", "sarif", "summary", "github", "gitlab", "gitlab-sast")
+    for name in ("cli", "json", "sarif", "summary", "github", "gitlab", "gitlab-sast"):
         assert oa.get_adapter(name).format_name == name
 
 

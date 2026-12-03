@@ -288,14 +288,19 @@ def badge_cmd(target: str, output: str, compact: bool, theme: str) -> None:
 
 @main.command(name="mcp-lint")
 @click.option("--target", "-t", required=True, help="MCP配置文件或目录(目录自动发现含mcpServers/servers的.json)")
-@click.option("--format", "fmt", type=click.Choice(["cli", "json"]), default="cli", help="输出格式")
-@click.option("--output", "-o", help="JSON报告输出路径")
+@click.option("--format", "fmt", type=click.Choice(["cli", "json", "gitlab-sast"]), default="cli", help="输出格式")
+@click.option("--output", "-o", help="报告输出路径(JSON / gitlab-sast)")
 @click.option(
     "--fail-on",
     "fail_on",
     type=click.Choice(["critical", "high"]),
     default=None,
     help="CI门禁: 该级别及以上finding>0时退出码2",
+)
+@click.option(
+    "--advisory",
+    is_flag=True,
+    help="观察模式(R399): 退出码恒 0 — 首次接入/CI 试跑用, 默认行为零变化",
 )
 @click.option(
     "--baseline",
@@ -318,6 +323,7 @@ def mcp_lint_cmd(
     fail_on: str | None,
     baseline_path: str | None,
     baseline_out: str | None,
+    advisory: bool = False,
 ) -> None:
     """MCP配置安全扫描：配置级8项检查 + tool描述security族Lint规则 + rug pull检测(R227) + Risk Score"""
     import json as _json
@@ -402,10 +408,18 @@ def mcp_lint_cmd(
         ensure_ascii=False,
         indent=2,
     )
+    _mcp_sast_text: str | None = None
     if fmt == "json":
         # R393: 有 --output 时只落盘（stdout = 产物本体唯一载体）
         if not output:
             click.echo(_mcp_payload)
+    elif fmt == "gitlab-sast":
+        # R399: SAST 报告 — 与 lint/scan/agent-lint 同一适配器注册表（零复制 emitter）
+        from ai_prompt_toolkit.output_adapters import get_adapter
+
+        _mcp_sast_text = cast("str", get_adapter("gitlab-sast").render(_mcp_reports_to_view(file_reports)))
+        if not output:
+            click.echo(_mcp_sast_text)
     else:
         for r in file_reports:
             icon = {"LOW": "🟢", "MEDIUM": "🟡", "HIGH": "🟠", "CRITICAL": "🔴"}.get(r["risk_band"], "⚪")
@@ -416,7 +430,11 @@ def mcp_lint_cmd(
         click.echo(f"\n共 {len(file_reports)} 个配置文件, {total} 处发现, {parse_errors} 个解析失败")
 
     if output:
-        Path(output).write_text(_mcp_payload, encoding="utf-8")
+        if fmt == "gitlab-sast":
+            assert _mcp_sast_text is not None  # 机器格式必有产物（仅 cli 不落盘, scan 同口径）
+            Path(output).write_text(_mcp_sast_text, encoding="utf-8")
+        else:
+            Path(output).write_text(_mcp_payload, encoding="utf-8")
         # R393: 落盘提示按 stdio 契约分流（json 格式→stderr, stdout 只放产物）
         echo_status(f"报告: {output}", fmt)
 
@@ -426,7 +444,8 @@ def mcp_lint_cmd(
         breach = [x for x in all_findings if rank.get(x["severity"], 99) <= rank[fail_on]]
         if breach:
             echo_status(f"MCP门禁: ❌ FAIL | {fail_on}及以上 {len(breach)} 处", fmt)
-            sys.exit(2)
+            # R399: advisory 观察模式 — 裁决照常报告, 退出码不阻断
+            sys.exit(0 if advisory else 2)
         echo_status(f"MCP门禁: ✅ PASS | {fail_on}及以上 0 处", fmt)
         sys.exit(3 if parse_errors else 0)
 
@@ -442,7 +461,9 @@ def mcp_lint_cmd(
         if "medium" in sevs
         else ("low" if sevs else None)
     )
-    sys.exit(determine_exit_code(has_errors=parse_errors > 0, has_findings=total > 0, error_severity=error_severity))
+    _mcp_code = determine_exit_code(has_errors=parse_errors > 0, has_findings=total > 0, error_severity=error_severity)
+    # R399: advisory 只拦裁决码(0/1/2); 解析错误(3)是命令级错误, 观察模式也不掩盖
+    sys.exit(_mcp_code if _mcp_code >= 3 else (0 if advisory else _mcp_code))
 
 
 def _rel_posix(path: str) -> str:
@@ -453,7 +474,31 @@ def _rel_posix(path: str) -> str:
         return Path(path).as_posix()
 
 
-def _agent_reports_to_view(reports: list[dict[str, Any]]) -> Any:
+def _mcp_reports_to_view(reports: list[dict[str, Any]]) -> Any:
+    """R399: mcp-lint 报告 → 中性 ``LintOutputView``（gitlab-sast 通道）。
+
+    mcp finding 是 dict（无 category 字段）→ ``SimpleNamespace(**x)`` 桥接后,
+    adapter 的 ``getattr(f, "category", "")`` 回落 "Security"（SAST 默认类别）。
+    """
+    from types import SimpleNamespace
+
+    from ai_prompt_toolkit.output_adapters import LintOutputView
+
+    results = []
+    total = 0
+    for r in reports:
+        findings = [SimpleNamespace(**x) for x in r["findings"]]
+        total += len(findings)
+        results.append(SimpleNamespace(template_id=_rel_posix(str(r["path"])), findings=findings))
+    return LintOutputView(
+        results=results,
+        target="",
+        total_files=len(reports),
+        total_findings=total,
+    )
+
+
+def _agent_reports_to_view(reports: list[dict[str, Any]], advisory: bool = False) -> Any:
     """R391 F1: agent-lint 报告 → 中性 ``LintOutputView``（6 路适配器共用单一视图）。
 
     与 ``lint`` 的差别只有一处: agent finding 的 ``location`` 是切片锚
@@ -479,6 +524,7 @@ def _agent_reports_to_view(reports: list[dict[str, Any]]) -> Any:
         target="",
         total_files=len(reports),
         total_findings=total,
+        advisory=advisory,
     )
 
 
@@ -492,9 +538,9 @@ def _agent_reports_to_view(reports: list[dict[str, Any]]) -> Any:
 @click.option(
     "--format",
     "fmt",
-    type=click.Choice(["cli", "json", "sarif", "github", "gitlab"]),
+    type=click.Choice(["cli", "json", "sarif", "github", "gitlab", "gitlab-sast"]),
     default="cli",
-    help="输出格式(cli/json/sarif/github 注解/gitlab Code Quality — 与 lint 对齐)",
+    help="输出格式(cli/json/sarif/github 注解/gitlab Code Quality/gitlab-sast — 与 lint 对齐)",
 )
 @click.option("--output", "-o", help="报告输出路径(JSON/SARIF/GitLab Code Quality/GitHub 注解留档)")
 @click.option(
@@ -503,6 +549,11 @@ def _agent_reports_to_view(reports: list[dict[str, Any]]) -> Any:
     type=click.Choice(["critical", "high"]),
     default=None,
     help="CI门禁: 该级别及以上finding>0时退出码2",
+)
+@click.option(
+    "--advisory",
+    is_flag=True,
+    help="观察模式(R399): GitHub 注解全降 ::notice + 退出码恒 0 — 首次接入/CI 试跑用, 默认行为零变化",
 )
 @click.option(
     "--full",
@@ -516,6 +567,7 @@ def agent_lint_cmd(
     output: str | None,
     fail_on: str | None,
     full: bool,
+    advisory: bool = False,
 ) -> None:
     """Agentic 面内容级扫描(P4-11)：SKILL.md/指令文件 × security 族规则 + MCP manifest(tools[]/mcpServers) 委托 mcp-lint 引擎。
 
@@ -573,7 +625,7 @@ def agent_lint_cmd(
     # R391 F1: 机器格式统一走 output_adapters 六路（与 lint 同一真源, 零复制 emitter）
     from ai_prompt_toolkit.output_adapters import get_adapter
 
-    _view = _agent_reports_to_view(reports)
+    _view = _agent_reports_to_view(reports, advisory=advisory)
     _machine_text: str | None = None
     if fmt == "json":
         _machine_text = _payload_json
@@ -587,6 +639,11 @@ def agent_lint_cmd(
     elif fmt == "gitlab":
         # 与 lint 同口径: 有 --output 时只落盘（大 JSON 不进 stdout 噪音面）
         _machine_text = cast("str", get_adapter("gitlab").render(_view))
+        if not output:
+            click.echo(_machine_text)
+    elif fmt == "gitlab-sast":
+        # R399: SAST 报告 — 与 gitlab 同口径（无 output 时 stdout 即报告体）
+        _machine_text = cast("str", get_adapter("gitlab-sast").render(_view))
         if not output:
             click.echo(_machine_text)
     elif fmt == "github":
@@ -620,7 +677,8 @@ def agent_lint_cmd(
         breach = [x for x in all_findings if rank.get(x["severity"], 99) <= rank[fail_on]]
         if breach:
             echo_status(f"Agent门禁: ❌ FAIL | {fail_on}及以上 {len(breach)} 处", fmt)
-            sys.exit(2)
+            # R399: advisory 观察模式 — 裁决照常报告, 退出码不阻断
+            sys.exit(0 if advisory else 2)
         echo_status(f"Agent门禁: ✅ PASS | {fail_on}及以上 0 处", fmt)
         sys.exit(0)
 
@@ -634,4 +692,7 @@ def agent_lint_cmd(
         if "medium" in sevs
         else ("low" if sevs else None)
     )
-    sys.exit(determine_exit_code(has_errors=False, has_findings=total > 0, error_severity=error_severity))
+    # R399: advisory 观察模式 — 退出码恒 0（不阻断）, finding/报告面零变化
+    sys.exit(
+        0 if advisory else determine_exit_code(has_errors=False, has_findings=total > 0, error_severity=error_severity)
+    )

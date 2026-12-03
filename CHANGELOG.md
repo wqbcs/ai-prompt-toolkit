@@ -2,6 +2,34 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.179] - 2026-12-03
+
+### Added（R399：--advisory 观察模式 + gitlab-sast 格式）
+
+R395 清单 IMP-03/IMP-04 落地（CI 接入体验面, 0 LLM / 0 新依赖 /
+默认行为逐字节零变化 = 不变式⑤）：
+
+- `--advisory`（四命令: lint/scan/agent-lint/mcp-lint）：观察模式 ——
+  GitHub 注解全降 `::notice`（不阻断 PR）+ 退出码恒 0。首次接入先试跑
+  观察 finding 面/FP 率, 再升为硬门禁（OWASP LLM Top 10 推荐接入路径）。
+  SARIF/JSON/findings 面与默认模式逐字节相同（只改"怎么阻断", 不改
+  "报告什么"）；mcp-lint 解析错误（exit 3）是命令级错误, advisory 不
+  掩盖（诚实性红线）。
+- `--format gitlab-sast`（四命令）：GitLab SAST 管线（gl-sast-report.json）
+  —— 复用 output_adapters 注册表（零复制 emitter）。与 Code Quality
+  格式三处不同：severity 用 SAST 词表（high/medium/low, 非 major/minor）、
+  `id` 报告内唯一（rule_id:文件内序）、`category` 透传 finding 类别
+  （缺省 Security）；fingerprint 与 code-quality 面同一把尺（稳定去重键,
+  行移动不产生"新问题"）。
+- `MACHINE_STDOUT_FORMATS` 契约集 +gitlab-sast（stdio 契约单一真源,
+  test_r393 契约锚同步）。
+
+### Changed
+
+- 版本 178→179（4 面锁步含 npm）；测试 7623→7638（+15：advisory 红绿
+  对照 ×5 命令面 + SAST schema 单元 + 黄金快照 + 四命令双跑确定性 +
+  零 BOM）；黄金快照 +1（r399_gitlab_sast_stdout.json）。
+
 ## [v67.34.178] - 2026-12-03
 
 ### Added（R398：指令文件威胁面 — P272~274）

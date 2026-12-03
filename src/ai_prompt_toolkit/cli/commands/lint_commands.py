@@ -108,7 +108,9 @@ def _build_sarif_path_map(templates: list[Any]) -> dict[str, str]:
     return {k: v[0] for k, v in name_to_paths.items() if len(set(v)) == 1}
 
 
-def _scan_results_to_view(all_results: list[Any], templates: list[Any], target: str) -> LintOutputView:
+def _scan_results_to_view(
+    all_results: list[Any], templates: list[Any], target: str, advisory: bool = False
+) -> LintOutputView:
     """R392: scan 结果 → 中性 ``LintOutputView``(机器格式共用适配器, 零复制 emitter)。
 
     与 lint 的差别: ScanResult 的 finding 在 ``all_findings``(不是 ``findings``)。
@@ -125,6 +127,7 @@ def _scan_results_to_view(all_results: list[Any], templates: list[Any], target: 
         total_files=len(templates),
         total_findings=sum(len(r.all_findings) for r in all_results),
         path_map=_build_sarif_path_map(templates),
+        advisory=advisory,
     )
 
 
@@ -281,7 +284,7 @@ def explain_cmd(rule_id: str, as_json: bool, no_metrics: bool) -> None:
 @click.option(
     "--format",
     "fmt",
-    type=click.Choice(["json", "html", "cli", "sarif", "summary", "github", "gitlab"]),
+    type=click.Choice(["json", "html", "cli", "sarif", "summary", "github", "gitlab", "gitlab-sast"]),
     default="cli",
     help="输出格式(github=Actions 行内注解, gitlab=Code Quality JSON)",
 )
@@ -296,6 +299,11 @@ def explain_cmd(rule_id: str, as_json: bool, no_metrics: bool) -> None:
     type=click.Choice(["critical", "high", "medium"]),
     default=None,
     help="显式CI门禁: 指定级别及以上findings>0时退出码2(比--gate更直接的级别门禁)",
+)
+@click.option(
+    "--advisory",
+    is_flag=True,
+    help="观察模式(R399): GitHub 注解全降 ::notice + 退出码恒 0 — 首次接入/CI 试跑用, 默认行为零变化",
 )
 @click.option(
     "--fail-on-waiver",
@@ -425,6 +433,7 @@ def lint(
     inline_mode: bool = False,
     target_model: str | None = None,
     fix_hint: bool = False,
+    advisory: bool = False,
 ) -> None:
     """Prompt Linter：静态检查提示词质量"""
     _lint_start = time.time()  # P3-16: summary digest 耗时
@@ -804,6 +813,7 @@ def lint(
         exit_code=_preview_exit_code(all_results, _eff_fail_on, gate, avg_score=avg_score),
         path_map=_build_sarif_path_map(templates),
         fix_hint=fix_hint,
+        advisory=advisory,
     )
 
     if ci_mode:
@@ -861,6 +871,11 @@ def lint(
         # 避免大 JSON 噪音; 无 output 时 stdout 即报告体(管道可直接消费)
         if not output:
             click.echo(cast("str", get_adapter("gitlab").render(_view)))
+    elif fmt == "gitlab-sast":
+        # R399: GitLab SAST 报告(gl-sast-report.json) — 与 gitlab 同口径:
+        # 无 output 时 stdout 即报告体, 有 --output 时只落盘
+        if not output:
+            click.echo(cast("str", get_adapter("gitlab-sast").render(_view)))
     elif fmt == "cli":
         # R382: finding 逐行渲染迁 CliTextAdapter(含 P5-01 fix hint); 调用方只负责
         # echo 与下方 deprecation 提示(stderr 面编排不属格式渲染)。
@@ -1285,7 +1300,8 @@ def lint(
                     _failing += 1
         if _failing:
             echo_status(f"Fail-on门禁: ❌ FAIL | {fail_on}及以上 {_failing} 处 (阈值: >0)", fmt)
-            sys.exit(2)
+            # R399: advisory 观察模式 — 裁决照常报告, 退出码不阻断
+            sys.exit(0 if advisory else 2)
         echo_status(f"Fail-on门禁: ✅ PASS | {fail_on}及以上 0 处", fmt)
         if not gate:
             _failon_pass = True
@@ -1316,7 +1332,8 @@ def lint(
                 write_report(report_data, output, fmt="json" if fmt == "cli" else fmt)
         from ai_prompt_toolkit.linter.quality_gate import verdict_to_exit_code
 
-        sys.exit(verdict_to_exit_code(gate_result.verdict))
+        # R399: advisory 观察模式 — 裁决照常报告, 退出码不阻断
+        sys.exit(0 if advisory else verdict_to_exit_code(gate_result.verdict))
 
     # R393: 与上方 `if gate:` 解耦 —— gate 面下方已 sys.exit, 这里必须独立 if
     # （此前误写成 elif: 一旦 gate 分支改成不 exit, 所有 artifact 分支会被静默跳过）
@@ -1324,10 +1341,12 @@ def lint(
         # R348: SARIF uri 需目录前缀(PR 标注映射到文件) — path_map 已在 _view 内
         Path(output).write_text(cast("str", get_adapter("sarif").render(_view)), encoding="utf-8")
         echo_status(f"SARIF报告: {output}", fmt)
-    elif fmt == "gitlab" and output:
-        # R390: GitLab Code Quality artifact — 零 BOM(解析器拒绝 BOM)
-        Path(output).write_text(cast("str", get_adapter("gitlab").render(_view)), encoding="utf-8")
-        echo_status(f"GitLab Code Quality报告: {output}", fmt)
+    elif fmt in ("gitlab", "gitlab-sast") and output:
+        # R390: GitLab artifact — 零 BOM(解析器拒绝 BOM); R399 +gitlab-sast 同通道
+        Path(output).write_text(cast("str", get_adapter(fmt).render(_view)), encoding="utf-8")
+        # 默认行为零变化(不变式⑤): gitlab 措辞保持 R390 原样(test_r390 断言锚)
+        _gl_label = "GitLab Code Quality报告" if fmt == "gitlab" else "GitLab SAST报告"
+        echo_status(f"{_gl_label}: {output}", fmt)
     elif fmt == "github" and output:
         # R390: 注解主通道仍是 stdout(上方已 echo); --output 额外留档, 便于审计
         _gh_lines = cast("list[str]", get_adapter("github").render(_view))
@@ -1396,7 +1415,12 @@ def lint(
 
     if _failon_pass:
         sys.exit(0)
-    sys.exit(determine_exit_code(has_findings=total_findings > 0, error_severity="high" if has_errors else None))
+    # R399: advisory 观察模式 — 退出码恒 0（不阻断）, finding/报告面零变化
+    sys.exit(
+        0
+        if advisory
+        else determine_exit_code(has_findings=total_findings > 0, error_severity="high" if has_errors else None)
+    )
 
 
 @main.command()
@@ -1406,9 +1430,9 @@ def lint(
 @click.option(
     "--format",
     "fmt",
-    type=click.Choice(["json", "cli", "sarif", "github", "gitlab"]),
+    type=click.Choice(["json", "cli", "sarif", "github", "gitlab", "gitlab-sast"]),
     default="cli",
-    help="输出格式(cli/json/sarif/github 注解/gitlab Code Quality — 与 lint/agent-lint 对齐)",
+    help="输出格式(cli/json/sarif/github 注解/gitlab Code Quality/gitlab-sast — 与 lint/agent-lint 对齐)",
 )
 @click.option("--output", "-o", help="报告输出路径")
 @click.option("--incremental", is_flag=True, help="增量扫描模式")
@@ -1427,6 +1451,11 @@ def lint(
     metavar="REV",
     help="git原生增量: 只扫描 <REV> 后有变更的模板文件(brownfield免基线) — 与--incremental互斥",
 )
+@click.option(
+    "--advisory",
+    is_flag=True,
+    help="观察模式(R399): GitHub 注解全降 ::notice + 退出码恒 0 — 首次接入/CI 试跑用, 默认行为零变化",
+)
 def scan(
     paths: tuple[str, ...],
     target: str | None,
@@ -1438,6 +1467,7 @@ def scan(
     fix_hint: bool = False,
     resume: bool = False,
     new_from_rev: str | None = None,
+    advisory: bool = False,
 ) -> None:
     """安全扫描：检测Prompt注入、敏感信息泄露等安全风险"""
     from ai_prompt_toolkit.cli_helpers import (
@@ -1583,10 +1613,10 @@ def scan(
         _scan_machine_text = _scan_json_text
         if not output:
             click.echo(_scan_json_text)
-    elif fmt in ("sarif", "github", "gitlab"):
+    elif fmt in ("sarif", "github", "gitlab", "gitlab-sast"):
         # R392: scan 机器通道与 lint/agent-lint 同一适配器注册表（零复制 emitter）。
-        # 退出码/裁决/finding 面零改动 —— 只多一条输出通道。
-        _scan_view = _scan_results_to_view(all_results, templates, target)
+        # 退出码/裁决/finding 面零改动 —— 只多一条输出通道（R399 +gitlab-sast）。
+        _scan_view = _scan_results_to_view(all_results, templates, target, advisory=advisory)
         _adapter = get_adapter(fmt)
         if fmt == "github":
             # 注解必须逐行走 stdout, runner 才解释; --output 额外留档
@@ -1602,7 +1632,7 @@ def scan(
         click.echo(f"\n扫描完成 | 文件: {len(templates)} | 安全发现: {total_findings}")
 
     if output:
-        if fmt in ("json", "sarif", "github", "gitlab"):
+        if fmt in ("json", "sarif", "github", "gitlab", "gitlab-sast"):
             assert _scan_machine_text is not None  # 机器格式必有产物（仅 cli 走 write_report）
             Path(output).write_text(_scan_machine_text, encoding="utf-8")
             echo_status(f"报告: {output}", fmt)
@@ -1618,7 +1648,12 @@ def scan(
             echo_status(f"报告: {output}", fmt)
 
     has_critical = any(any(f.severity.value in ("critical", "high") for f in r.all_findings) for r in all_results)
-    sys.exit(determine_exit_code(has_findings=total_findings > 0, error_severity="high" if has_critical else None))
+    # R399: advisory 观察模式 — 退出码恒 0（不阻断）, finding/报告面零变化
+    sys.exit(
+        0
+        if advisory
+        else determine_exit_code(has_findings=total_findings > 0, error_severity="high" if has_critical else None)
+    )
 
 
 @main.command(name="token")
