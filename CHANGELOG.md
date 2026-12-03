@@ -2,6 +2,47 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.175] - 2026-12-02
+
+### Fixed（R394：CLI 死选项 —— 声明了却从不读取的参数）
+
+用 15 行 AST 扫描（`@click.option` 声明 vs 函数体 `Name`）翻出 **5 个真死选项**，
+每一处都对应一个用户能感知的功能缺失：
+
+- `token --format json`：函数体从不读 `fmt` —— 传 `--format json` 仍然只打 emoji
+  表格，机器无法消费。现在 `json` 面产出 `_report_type=token_analysis`
+  （`files` 列表，单/多文件同形），沿用 R393 的 stdio 契约（`-o` 时 stdout 空、
+  提示走 stderr）。
+- `token --compare -o`：`-o` 只在非 compare 分支写文件 —— 对比模式静默丢弃产物。
+  现在两条分支共用同一 payload。
+- `eval-multi --quick`：从不读 `quick`，号称"仅评估 TOP10 核心维度"实际跑满 130 维。
+  现在真接 `evaluator.CORE_DIMENSION_IDS`（D01-D10 结构骨架，新增公开常量），
+  普通对比与 `--presets` 矩阵都生效，并标注 `(quick: 10 核心维度)`。
+- `compile --config`：从未读取 —— 传 YAML 配置零效果。现在 YAML 作为默认值，
+  `--context`(JSON) 覆盖同名字段；非映射 / 坏 YAML → exit 2（配置错配不静默降级）。
+- `init --non-interactive`：从未读取。现在它是真开关：TTY 且未显式传
+  `--template`/`--ci` 时询问；`--non-interactive`、stdin 非 TTY、CI 管道一律静默
+  （防挂起）。
+- `eval-multi` 的 Markdown 表头用 `"|".join(f" {n} |")`，分隔符与单元格自带竖线
+  叠加 → `| 维度 | a.md || b.md |`（多一列空单元格，渲染错位）。改为直接拼接。
+- `init --ci` 帮助文案承诺「GitHub Action + Docker + pre-commit」，实际只写
+  workflow。现在同时写 `.pre-commit-config.yaml`（复用 `_PRECOMMIT_SNIPPET`
+  单一真源，已存在不覆盖），文案去掉 Docker。
+
+### Added
+
+- `test_no_unread_click_option`：全仓扫描，任何"声明了却从不读取"的 click 选项
+  直接失败 —— 死选项防腐不变量（click 本身不校验，mypy 也看不见装饰器注入的参数）。
+- `evaluator.CORE_DIMENSION_IDS`：`--quick` 的"TOP10 核心维度"单一真源。
+- 21 测试（`tests/test_r394_cli_dead_options.py`）：死选项不变量、token json/落盘/
+  compare、quick 维度集合与表格列数、compile 配置优先级与错误面、init 交互与非交互。
+- CI 文档 §9 补 `token --format json` 一行。
+
+### Changed
+
+- `compile` 的配置优先级明确为：CLI 显式参数 > `--context`(JSON) > `--config`(YAML) > 默认。
+- 交互提问只在 TTY 发生；管道/重定向/CI 零提问（这是硬约束，不是偏好）。
+
 ## [v67.34.174] - 2026-12-02
 
 ### Fixed（R393：机器通道 stdio 契约 — 六处实测破损）
