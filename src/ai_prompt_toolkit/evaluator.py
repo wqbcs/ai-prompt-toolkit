@@ -837,6 +837,13 @@ _DIMENSIONS: list[dict[str, Any]] = [
     },
 ]
 
+# R394: `eval-multi --quick` 的「TOP10 核心维度」单一真源。
+# 声明顺序即优先级（D01..D10 全是 structure 面: 角色/目标/输出格式/约束/上下文/
+# 无歧义/逻辑一致/层次/版本兼容/可维护）—— 这十维是任何 prompt 的骨架，
+# 缺一条都直接影响可用性；其余 120 维（security/toolchain/quality/...）属于
+# 场景增强面。--quick 用它把 130 维评估压到 10 维，让大目录对比能跑得动。
+CORE_DIMENSION_IDS: tuple[str, ...] = tuple(d["id"] for d in _DIMENSIONS[:10])
+
 
 @dataclass
 class DimensionScore:

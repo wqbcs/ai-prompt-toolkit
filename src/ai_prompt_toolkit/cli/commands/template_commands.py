@@ -132,8 +132,8 @@ def upgrade_fm(target: str, dry_run: bool, locale: str) -> None:
 
 @main.command(name="init")
 @click.option("--target", "-t", default=".", help="项目目录(默认当前目录)")
-@click.option("--non-interactive", is_flag=True, help="非交互模式")
-@click.option("--ci", is_flag=True, help="生成CI/CD配置(GitHub Action+Docker+pre-commit)")
+@click.option("--non-interactive", is_flag=True, help="非交互模式: 不提问, 全部采用默认值(无模板/不生成CI)")
+@click.option("--ci", is_flag=True, help="生成CI配置(GitHub Action workflow + pre-commit 钩子)")
 @click.option(
     "--template",
     type=click.Choice(["general", "harmonyos", "security", "rag", "code-review"]),
@@ -168,6 +168,14 @@ def init_project(target: str, non_interactive: bool, ci: bool, template: str | N
         success("片段已输出 — 按需在已有项目粘贴（与 init --ci 落盘内容一致）")
         return
 
+    # R394: `--non-interactive` 此前是**死选项**（声明后函数体从不读取）——
+    # 无论传不传都是同一套行为。现在它是真开关：交互 TTY 下询问"模板/是否生成 CI"，
+    # 非交互（显式 --non-interactive / stdin 非 TTY / CI 管道）一律用默认值，
+    # 保证自动化环境零提问、零挂起。显式传入的 --template/--ci 优先，不再追问。
+    if _is_interactive(non_interactive):
+        template, ci = _ask_init_options(template=template, ci=ci)
+        click.echo("")
+
     target_path = Path(target).resolve()
     target_path.mkdir(parents=True, exist_ok=True)
 
@@ -198,6 +206,40 @@ def init_project(target: str, non_interactive: bool, ci: bool, template: str | N
         _generate_ci_config(target)
 
     success(f"项目已初始化: {target_path}")
+
+
+_INIT_TEMPLATE_CHOICES = ("general", "harmonyos", "security", "rag", "code-review")
+
+
+def _is_interactive(non_interactive: bool) -> bool:
+    """`init` 是否允许提问（R394）。
+
+    三条同时成立才问：① 未显式 `--non-interactive`；② stdin 是 TTY；
+    ③ 不是 `--snippet`（调用点已提前 return）。管道/CI/重定向一律静默，
+    避免 `prompt-cli init` 在自动化里挂起等输入。
+    """
+    if non_interactive:
+        return False
+    try:
+        return bool(sys.stdin.isatty())
+    except (AttributeError, ValueError):  # pragma: no cover - 极端封装环境
+        return False
+
+
+def _ask_init_options(*, template: str | None, ci: bool) -> tuple[str | None, bool]:
+    """交互式补齐 `--template` / `--ci`（已显式给出的项不再追问）。"""
+    if template is None:
+        picked = click.prompt(
+            "选择项目模板（none = 空白项目）",
+            type=click.Choice([*_INIT_TEMPLATE_CHOICES, "none"]),
+            default="none",
+            show_choices=True,
+            show_default=True,
+        )
+        template = None if picked == "none" else picked
+    if not ci:
+        ci = click.confirm("是否生成 CI 配置（GitHub Action + pre-commit）?", default=False)
+    return template, ci
 
 
 def _apply_template(target: str, template_name: str) -> None:
@@ -284,6 +326,16 @@ def _generate_ci_config(target: str) -> None:
 
     (github_dir / "prompt-ci.yml").write_text(_CI_SNIPPET, encoding="utf-8")
     success("CI配置已生成: .github/workflows/prompt-ci.yml")
+
+    # R394: `--ci` 帮助文案承诺"GitHub Action + pre-commit", 但此前只写 workflow
+    # —— pre-commit 钩子缺失(要用户另跑 `init --snippet` 手工粘贴)。现在两者同写,
+    # 内容与 `--snippet` 打印的 `_PRECOMMIT_SNIPPET` 同一真源(不再各自维护)。
+    precommit = target_path / ".pre-commit-config.yaml"
+    if precommit.exists():
+        click.echo("  pre-commit 配置已存在(未覆盖): .pre-commit-config.yaml")
+    else:
+        precommit.write_text(_PRECOMMIT_SNIPPET, encoding="utf-8")
+        success("pre-commit钩子已生成: .pre-commit-config.yaml")
 
 
 @main.command(name="locale")

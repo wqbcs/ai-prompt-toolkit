@@ -188,6 +188,16 @@ artifact 里没有 `quality_gate`、`--format cli -o` 提示成功却零字节�
 - **`--format cli -o r.json` 真写文件**（结构化 JSON），不再"提示成功 + 零字节"。
 - 管道用法因此可以放心：`prompt-cli lint -t . --format sarif | jq '.runs[0].results'`。
 
+`token` 同口径（R394：`--format` 此前是死选项 —— 传 json 仍打人类可读表格）：
+
+```bash
+# 机器面: stdout 只有 JSON; 有 -o 时 stdout 为空, 提示走 stderr
+prompt-cli token -t prompts/ --format json | jq '.files[].analysis.estimate.estimated_tokens'
+prompt-cli token -t prompts/ --format json -o token-report.json
+# 多模型成本对比同样支持落盘（此前 --compare 会静默忽略 -o）
+prompt-cli token -t prompts/ --compare --format json -o token-compare.json
+```
+
 三个 `-o` 产物的 CI 用法不变：
 
 ```yaml

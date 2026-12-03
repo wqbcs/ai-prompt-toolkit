@@ -1629,6 +1629,8 @@ def scan(
 @click.option("--output", "-o", help="报告输出路径")
 def token_cmd(target: str, model: str, compare: bool, fmt: str, output: str | None) -> None:
     """Token分析：估算Token消耗、成本和优化建议"""
+    import json as _json
+
     from ai_prompt_toolkit.cli_helpers import discover_templates
     from ai_prompt_toolkit.linter.token_analyzer import analyze_prompt_tokens, compare_models
 
@@ -1637,35 +1639,62 @@ def token_cmd(target: str, model: str, compare: bool, fmt: str, output: str | No
         click.echo("未找到模板文件")
         sys.exit(0)
 
+    # R394: 此前 `--format` 是**死选项**（函数体从不读 fmt）—— 传 `--format json`
+    # 仍然只打人类可读文本; `--compare --output` 也完全忽略 -o。
+    # 现在: json 面产出结构化报告（单/多文件同形: files 列表）, cli 面逐字节不变;
+    # --compare 也支持 -o; 状态/落盘提示走 R393 的 echo_status 契约。
+    payload_files: list[dict[str, Any]] = []
     for tpl_path in templates:
         text = read_prompt_text(tpl_path)
 
         if compare:
             comp = compare_models(text)
-            click.echo(f"\n📊 [{tpl_path.name}] 多模型Token对比 (文本长度: {len(text)} chars)")
-            click.echo(f"  {'模型':<16} {'Token数':>8} {'输入成本($)':>12} {'输出成本($)':>12}")
-            click.echo(f"  {'─' * 16} {'─' * 8} {'─' * 12} {'─' * 12}")
-            for est in comp.estimates:
-                click.echo(
-                    f"  {est.model:<16} {est.estimated_tokens:>8} {est.estimated_input_cost_usd:>12.6f} {est.estimated_output_cost_usd:>12.6f}"
-                )
-            click.echo(f"\n  💰 最便宜: {comp.cheapest_model} | 🎯 最少Token: {comp.most_efficient_model}")
+            payload_files.append({"path": tpl_path.name, "compare": comp.to_dict()})
+            if fmt == "cli":
+                click.echo(f"\n📊 [{tpl_path.name}] 多模型Token对比 (文本长度: {len(text)} chars)")
+                click.echo(f"  {'模型':<16} {'Token数':>8} {'输入成本($)':>12} {'输出成本($)':>12}")
+                click.echo(f"  {'─' * 16} {'─' * 8} {'─' * 12} {'─' * 12}")
+                for est in comp.estimates:
+                    click.echo(
+                        f"  {est.model:<16} {est.estimated_tokens:>8} {est.estimated_input_cost_usd:>12.6f} {est.estimated_output_cost_usd:>12.6f}"
+                    )
+                click.echo(f"\n  💰 最便宜: {comp.cheapest_model} | 🎯 最少Token: {comp.most_efficient_model}")
         else:
             result = analyze_prompt_tokens(text, model)
-            est = result.estimate
-            click.echo(f"\n📊 [{tpl_path.name}] Token分析")
-            click.echo(f"  模型: {est.model} | 字符数: {est.char_count} | Token数: {est.estimated_tokens}")
-            click.echo(
-                f"  输入成本: ${est.estimated_input_cost_usd:.6f}/1K | 输出成本: ${est.estimated_output_cost_usd:.6f}/1K"
-            )
-            if result.savings_tokens > 0:
-                click.echo(f"  💡 可优化: {result.savings_tokens} tokens ({result.savings_percent:.1f}%)")
-            for s in result.suggestions[:3]:
-                click.echo(f"    - [{s.priority}] {s.description}")
-            if output:
-                import json as _json
+            payload_files.append({"path": tpl_path.name, "analysis": result.to_dict()})
+            if fmt == "cli":
+                est = result.estimate
+                click.echo(f"\n📊 [{tpl_path.name}] Token分析")
+                click.echo(f"  模型: {est.model} | 字符数: {est.char_count} | Token数: {est.estimated_tokens}")
+                click.echo(
+                    f"  输入成本: ${est.estimated_input_cost_usd:.6f}/1K | 输出成本: ${est.estimated_output_cost_usd:.6f}/1K"
+                )
+                if result.savings_tokens > 0:
+                    click.echo(f"  💡 可优化: {result.savings_tokens} tokens ({result.savings_percent:.1f}%)")
+                for s in result.suggestions[:3]:
+                    click.echo(f"    - [{s.priority}] {s.description}")
 
-                Path(output).write_text(_json.dumps(result.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+    payload = _json.dumps(
+        {
+            "_report_type": "token_analysis",
+            "model": model,
+            "compare": compare,
+            "total_files": len(payload_files),
+            "files": payload_files,
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
+    if fmt == "json":
+        if output:
+            Path(output).write_text(payload, encoding="utf-8")
+            echo_status(f"报告: {output}", fmt)
+        else:
+            click.echo(payload)
+    elif output:
+        # 历史行为保留: cli 面 -o 落 JSON（此前仅非 compare 分支写, 且多文件只剩最后一个）
+        Path(output).write_text(payload, encoding="utf-8")
+        click.echo(f"报告: {output}")
 
 
 def _write_trace_json(tracer: object, path: Path) -> None:

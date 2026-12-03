@@ -25,12 +25,15 @@ from ai_prompt_toolkit.cli_helpers import read_prompt_text
 )
 def eval_multi(targets: str, quick: bool, presets: str | None) -> None:
     """评估对比: 并排比较多个Prompt模板的评估结果(支持--presets矩阵)"""
-    from ai_prompt_toolkit.evaluator import evaluate_template
+    from ai_prompt_toolkit.evaluator import CORE_DIMENSION_IDS, evaluate_template
 
     target_files = [t.strip() for t in targets.split(",") if t.strip()]
     if presets:
-        _run_preset_matrix(target_files, presets)
+        _run_preset_matrix(target_files, presets, quick=quick)
         return
+    # R394: `--quick` 此前是**死选项**（声明"仅评估TOP10核心维度"却从不读取）——
+    # 传了照样跑满 130 维。现在真的只跑 CORE_DIMENSION_IDS（D01-D10 结构骨架）。
+    dims = list(CORE_DIMENSION_IDS) if quick else None
     if len(target_files) < 2:
         click.echo("需要至少2个目标文件进行对比")
         sys.exit(1)
@@ -42,17 +45,21 @@ def eval_multi(targets: str, quick: bool, presets: str | None) -> None:
             click.echo(f"文件不存在: {tf}")
             continue
         text = read_prompt_text(p)
-        report = evaluate_template(p.name, text)
+        report = evaluate_template(p.name, text, dimensions=dims)
         avg = sum(s.score for s in report.scores) / len(report.scores) if report.scores else 0
         results.append({"name": p.name, "avg": avg, "scores": report.scores, "total": len(report.scores)})
     if len(results) < 2:
         click.echo("有效文件不足2个, 无法对比")
         sys.exit(1)
-    click.echo("\n── 评估对比 ──\n")
+    scope = f" (quick: {len(results[0]['scores'])} 核心维度)" if quick else ""
+    click.echo(f"\n── 评估对比{scope} ──\n")
     names = [r["name"] for r in results]
-    header = "| 维度 |" + "|".join(f" {n} |" for n in names)
+    # R394: 此前用 "|".join(f" {n} |") 生成表头 —— join 的分隔符与单元格自带的
+    # 首尾竖线叠加, 产出 `| 维度 | p.md || q.md |`（多一列空单元格, Markdown
+    # 渲染器会显示错位）。改为直接拼接单元格。
+    header = "| 维度 |" + "".join(f" {n} |" for n in names)
     click.echo(header)
-    sep = "|------|" + "|".join("------|" for _ in names)
+    sep = "|------|" + "".join("------|" for _ in names)
     click.echo(sep)
     dim_ids = []
     if results:
@@ -73,13 +80,15 @@ def eval_multi(targets: str, quick: bool, presets: str | None) -> None:
     click.echo(f"\n最优: {best['name']} (均分 {best['avg']:.1f}/10)")
 
 
-def _run_preset_matrix(target_files: list[str], presets: str) -> None:
+def _run_preset_matrix(target_files: list[str], presets: str, *, quick: bool = False) -> None:
     """R205: 目标×预设 笛卡尔积矩阵 — avg分表格(行=预设, 列=目标)
 
     静态评估器不依赖模型, 矩阵维度为「行业权重预设」(7选):
     同一组prompt在不同行业权重下的得分分布, 暴露场景适配短板。
     """
-    from ai_prompt_toolkit.evaluator import WEIGHT_PRESETS, evaluate_template
+    from ai_prompt_toolkit.evaluator import CORE_DIMENSION_IDS, WEIGHT_PRESETS, evaluate_template
+
+    dims = list(CORE_DIMENSION_IDS) if quick else None
 
     preset_names = [p.strip() for p in presets.split(",") if p.strip()]
     unknown = [p for p in preset_names if p not in WEIGHT_PRESETS]
@@ -98,13 +107,14 @@ def _run_preset_matrix(target_files: list[str], presets: str) -> None:
         for pn in preset_names:
             wp = WEIGHT_PRESETS[pn]
             wo = wp._overrides if pn != "default" else None
-            report = evaluate_template(p.name, text, weight_overrides=wo)
+            report = evaluate_template(p.name, text, dimensions=dims, weight_overrides=wo)
             avg = sum(s.score for s in report.scores) / len(report.scores) if report.scores else 0.0
             grid[pn][p.name] = avg
 
     # 输出: 行=目标, 列=预设
     header = "| 目标 |" + "".join(f" {pn} |" for pn in preset_names) + " 最佳 |"
-    click.echo("\n── 预设矩阵 (目标 × 权重预设, avg/10) ──\n")
+    scope = f" (quick: {len(CORE_DIMENSION_IDS)} 核心维度)" if quick else ""
+    click.echo(f"\n── 预设矩阵 (目标 × 权重预设, avg/10){scope} ──\n")
     click.echo(header)
     click.echo("|" + "------|" * (len(preset_names) + 2))
     for tf in target_files:

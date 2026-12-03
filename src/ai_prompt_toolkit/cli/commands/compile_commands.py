@@ -28,6 +28,11 @@ def compile(source: str, context: str | None, config: str | None, output: str | 
     src_path = resolve_path(source)
     template_text = read_prompt_text(src_path)
     ctx_data = load_context(context) if context else {}
+    # R394: `--config` 此前是**死选项**（声明了 "编译配置YAML文件路径" 却从不读取）。
+    # 现在: YAML 配置作为默认值, `--context`(JSON) 覆盖同名字段（后者更具体）。
+    if config:
+        _cfg_data = _load_compile_config(config)
+        ctx_data = {**_cfg_data, **ctx_data}
 
     try:
         model = ctx_data.get("model", "")
@@ -60,3 +65,30 @@ def compile(source: str, context: str | None, config: str | None, output: str | 
         click.echo(f"报告: {report}")
 
     sys.exit(determine_exit_code(has_errors=False, has_findings=len(result.report.warnings) > 0))
+
+
+def _load_compile_config(path: str) -> dict[str, object]:
+    """读取 `compile --config` 的 YAML 映射（R394）。
+
+    宽容但明确: 非映射/不可解析 → exit 2（配置错配不该静默降级成"没有配置"）。
+    支持的键与 `--context` 一致: model / language / industry / 其余 bool 开关。
+    """
+    import yaml
+
+    from ai_prompt_toolkit.cli_helpers import resolve_path
+
+    cfg_path = resolve_path(path)
+    try:
+        raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    except OSError as e:
+        click.echo(f"错误: 编译配置不可读 — {cfg_path} ({e})", err=True)
+        sys.exit(2)
+    except yaml.YAMLError as e:
+        click.echo(f"错误: 编译配置不是合法 YAML — {cfg_path} ({e})", err=True)
+        sys.exit(2)
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        click.echo("错误: 编译配置应为 YAML 映射(model/language/industry/布尔开关)", err=True)
+        sys.exit(2)
+    return {str(k): v for k, v in raw.items()}
