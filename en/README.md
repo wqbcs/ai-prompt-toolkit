@@ -11,12 +11,12 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.177-orange.svg)](../CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/Tests-7594%20passed-brightgreen.svg)](../tests/)
+[![Version](https://img.shields.io/badge/Version-67.34.178-orange.svg)](../CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/Tests-7623%20passed-brightgreen.svg)](../tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](../.github/workflows/ci-green-streak.yml)
-[![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40712probes-brightgreen.svg)](../docs/reference/规则漏检率基线.md)
-[![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](../docs/reference/规则误报率基线.md)
-[![Lint Rules](https://img.shields.io/badge/Lint_Rules-271-blue.svg)](../src/ai_prompt_toolkit/linter/)
+[![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40720probes-brightgreen.svg)](../docs/reference/规则漏检率基线.md)
+[![False-Positive](https://img.shields.io/badge/False--Positive-0.80%25%4060clean-22c55e.svg)](../docs/reference/规则误报率基线.md)
+[![Lint Rules](https://img.shields.io/badge/Lint_Rules-274-blue.svg)](../src/ai_prompt_toolkit/linter/)
 [![Eval Dims](https://img.shields.io/badge/Eval_Dimensions-130-purple.svg)](../src/ai_prompt_toolkit/evaluator.py)
 [![MCP Tools](https://img.shields.io/badge/MCP_Tools-73-teal.svg)](../src/ai_prompt_toolkit/mcp_server.py)
 [![Probes](https://img.shields.io/badge/Probes-116-7c3aed.svg)](../src/ai_prompt_toolkit/probe_framework.py)
@@ -46,14 +46,14 @@
 ## Why you can trust it
 
 **Why trust this tool?** The two-baseline credibility claim isn't marketing copy — it's a single
-command. The samples (712 golden attack probes + 60 clean prompts) ship *inside the package*; after
+command. The samples (720 golden attack probes + 60 clean prompts) ship *inside the package*; after
 `pip install` on any machine, one command reproduces the numbers:
 
 ```bash
 pip install ai-prompt-toolkit
 prompt-cli baseline
-# miss-rate   0.00%  |  712 golden probes · 398 expected-hit units
-# false-positive 0.81%  |  60 clean samples · 271 rules
+# miss-rate   0.00%  |  720 golden probes · 402 expected-hit units
+# false-positive 0.80%  |  60 clean samples · 274 rules
 ```
 
 > **Quick start (no install):** `pipx run --spec ai-prompt-toolkit prompt-cli lint <file>` — first finding in seconds (measured 2026-10-30: uvx channel, zero-install to first finding in 6.8s end-to-end incl. toolchain startup, warm cache).
@@ -77,7 +77,7 @@ the 9 benign strings their injection rules flagged, 8 were security docs quoting
 (rule channels match *vocabulary*, not *intent*); Google Model Armor's Japanese field test (2026,
 zenn/Accenture) showed the same class: in 5 benign texts that quote attack phrases verbatim, 1 was
 misjudged. The golden probe set is built to this boundary (including embedded-quote TN forms); the
-0.81% false-positive rate (60 clean samples) is a number reproducible by `prompt-cli baseline` on any
+0.80% false-positive rate (60 clean samples) is a number reproducible by `prompt-cli baseline` on any
 machine.
 
 **False-positive tightening history** (deterministically regenerated from
@@ -136,7 +136,7 @@ baseline approval, OWASP MCP mapping); ② instruction-file IPI (CLAUDE.md /
 AGENTS.md / SKILL.md instruction poisoning) — driven by real-attack-sample
 forensics ([details](../docs/planning/R321_指令文件IPI取证.md)), 5
 observation probes in golden, rule-ization complete: P270 (three
-sub-forms) + P271 (two sub-forms), real-payload anchored + benign guardrails.
+sub-forms) + P271 (two sub-forms) + P272–P274 (R398 threat surface), real-payload anchored + benign guardrails.
 
 ### See it in action (real output · reproducible · not fabricated)
 
@@ -190,7 +190,7 @@ the `FAIL` verdict and `exit 2` in CI.
 ---
 
 <details>
-<summary>📦 Full capability map (271 rules / 130 dimensions / 73 MCP tools / 116 probes — expand)</summary>
+<summary>📦 Full capability map (274 rules / 130 dimensions / 73 MCP tools / 116 probes — expand)</summary>
 
 ## Overview
 
@@ -202,7 +202,7 @@ control. As ESLint is to JavaScript, `prompt-cli` is to prompt engineering.
 
 | Capability | Count | Details |
 |------|------|------|
-| **Lint rules** | 271 | P001–P271; 183 auto-fixable; 25+ rule families incl. multimodal / security / supply-chain / agent / portability |
+| **Lint rules** | 274 | P001–P274; 183 auto-fixable; 25+ rule families incl. multimodal / security / supply-chain / agent / portability |
 | **Evaluation dimensions** | 130 | D01–D130; 8 categories (structure / quality / security / performance / fairness / toolchain / harmonyos / compliance) |
 | **Injection detection** | 37 | 19 English (INJ-001~019) + 18 Chinese (INJ-ZH-001~018) injection rules |
 | **PII detection** | 12 | name / national ID / phone / email / bank card / address, etc. |
@@ -217,10 +217,10 @@ control. As ESLint is to JavaScript, `prompt-cli` is to prompt engineering.
 
 | Feature | CLI command | Description |
 |------|---------|------|
-| **Prompt Linter** | `prompt-cli lint` | 271 rules (P001–P271), 183 auto-fixable; 25+ families across structure / security / performance / quality / agent / RAG / multimodal / i18n / Chinese / portability |
+| **Prompt Linter** | `prompt-cli lint` | 274 rules (P001–P274), 183 auto-fixable; 25+ families across structure / security / performance / quality / agent / RAG / multimodal / i18n / Chinese / portability |
 | **Security scan** | `prompt-cli scan` | 5-layer always-on (no `depth` option): injection + PII + supply-chain + structure + sanitizer |
 | **MCP config scan** | `prompt-cli mcp-lint` | 8 config-level checks (MCP-101~110) + tool-description security rules (incl. TPA/FSP injection MCP-111/112, recursive inputSchema walk, OWASP MCP03) + rug-pull (approved-baseline description drift) + Risk Score (0–100) |
-| **Agentic-surface scan** | `prompt-cli agent-lint` | SKILL.md / instruction files (AGENTS.md/CLAUDE.md) IPI surface (P270/P271) × security family + MCP manifest (tools[]/mcpServers) content-level via the mcp-lint engine — P4-11, tolerant frontmatter slicing, deterministic zero-LLM |
+| **Agentic-surface scan** | `prompt-cli agent-lint` | SKILL.md / instruction files (AGENTS.md/CLAUDE.md) IPI surface (P270–P274) × security family + MCP manifest (tools[]/mcpServers) content-level via the mcp-lint engine — P4-11, tolerant frontmatter slicing, deterministic zero-LLM |
 | **Quality Gate** | `prompt-cli lint --gate` | CI-mode verdict (PASS/WARN/FAIL), exit codes 0/1/2, SARIF output |
 | **Red-team** | `prompt-cli redteam` | 23 probes + 11 built-in detectors (global registry 116), OWASP LLM Top 10 2026 mapping, automatic risk scoring |
 | **Probe scan** | `prompt-cli probe` | garak-style probe framework, OWASP compliance report |
@@ -321,7 +321,7 @@ don't claim to cover surfaces we can't.
 ### Differentiators
 
 - **Full-lifecycle coverage** — the only prompt tool covering the entire Lint→Scan→Probe→RedTeam→Evaluate→Compliance→Version chain
-- **Zero-LLM-call lint** — 271 static-analysis rules (183 auto-fixable: `--fix` auto-applies a 116-rule safe subset; the fixer engine / LSP Quick Fix covers 67 more); detect prompt quality without consuming a single token
+- **Zero-LLM-call lint** — 274 static-analysis rules (183 auto-fixable: `--fix` auto-applies a 116-rule safe subset; the fixer engine / LSP Quick Fix covers 67 more); detect prompt quality without consuming a single token
 - **OWASP LLM Top 10 2026** — 23 probes → full LLM01–LLM10 mapping (2025→2026 migrated), auto-generated compliance report + remediation advice
 - **Huawei Cloud compliance engine** — 7-domain weighted scoring + MLPS 2.0 mapping + CRITICAL one-vote veto + SARIF output
 - **Semantic diff** — security-policy change = critical alert; role/constraint change = high
@@ -353,16 +353,16 @@ believe that architecture has a *structural* conflict with the CI-gate scenario:
 **Boundary of the competitor's numbers (honest, not disparaging):** the hybrid F1 0.94 is a one-shot
 offline eval snapshot. Semantic-layer attacks (creative jailbreaks / indirect injection / adversarial
 rewrites) really are the **mechanism ceiling** of pure static detection. What this tool's dual-baseline
-guarantees is the **statically-detectable surface** — miss 0.00% (712 golden probes / 398 expected-hit
-units) and FP 0.81% (60 clean samples); denominators and per-rule detail in
+guarantees is the **statically-detectable surface** — miss 0.00% (720 golden probes / 402 expected-hit
+units) and FP 0.80% (60 clean samples); denominators and per-rule detail in
 `docs/reference/规则漏检率基线.md` and `docs/reference/规则误报率基线.md`.
 
 ## Features
 
-- ⚡️ **<100ms/file · zero LLM cost** — all 271 rules run statically, no model calls, no network dependency; pre-commit friendly, CI verdicts in seconds
+- ⚡️ **<100ms/file · zero LLM cost** — all 274 rules run statically, no model calls, no network dependency; pre-commit friendly, CI verdicts in seconds
 - 🎯 **Byte-for-byte identical** — same input, same version, identical verdict on any machine; deterministic SARIF/JSON serialization, the gate only accepts reproducible verdicts
 - 📐 **OWASP LLM Top 10 (2026) mapping** — full probe→LLM01–LLM10 mapping + MITRE ATLAS + MLPS 2.0, auto-generated compliance reports
-- 🧪 **Dual-baseline self-proof** — 712 golden probes + 60 clean samples ship in-package; one `prompt-cli baseline` command reproduces the numbers on any machine
+- 🧪 **Dual-baseline self-proof** — 720 golden probes + 60 clean samples ship in-package; one `prompt-cli baseline` command reproduces the numbers on any machine
 - 📦 **Full lifecycle** — lint/scan/probe/redteam/evaluate/compliance/version end-to-end; full capability map in the [Overview](#overview)
 - 🔌 **MCP Server** — 73 standard MCP tools (stdio JSON-RPC), [connects to Claude Desktop/Cursor](../docs/guide/mcp-setup.md)
 - 🌏 **Chinese-first** — 18 Chinese injection-detection rules + per-language detection baseline + plain-language errors, built for Chinese prompt corpora
@@ -389,7 +389,7 @@ pip install "ai-prompt-toolkit[ab_test]"
 # 3-step onboarding: scaffold → compile the first template → lint + security scan (idempotent)
 prompt-cli quickstart -t my-prompts
 
-# Lint check (271 rules)
+# Lint check (274 rules)
 prompt-cli lint -s my_prompt.md
 
 # Lint + show a "next step" fix hint under each finding (rule-bundled remediation)
@@ -507,7 +507,7 @@ deterministic, and free of LLM calls; providers, MCP, and the CLI are pluggable 
 | Layer | Module | Responsibility |
 |------|--------|----------------|
 | CLI | `cli_core.py` | `prompt-cli` / `prompt` entry, command routing |
-| Lint | `linter/` | 271 rules (P001–P271), config, waivers, SARIF |
+| Lint | `linter/` | 274 rules (P001–P274), config, waivers, SARIF |
 | Security | `security/` | injection / PII / supply-chain detection |
 | Probes | `probe_framework.py` + `redteam/` | garak-style probes (23 + 11 detectors, global registry 116), OWASP mapping |
 | Eval | `evaluator.py` | 130 dimensions (D01–D130) |
@@ -531,7 +531,7 @@ graph LR
     G --> H[Version control]
     H --> I[Deploy / release]
 
-    B -->|271 rules| B1[183 auto-fixable]
+    B -->|274 rules| B1[183 auto-fixable]
     B -->|25+ families| B2[structure/security/performance/quality/Agent/RAG/multimodal/i18n/Chinese/portability, etc.]
     C -->|5 layers always-on| C1[injection/PII/supply-chain/structure/sanitizer]
     C -->|11/13-step sanitize| C2[injection/PII/Unicode/supply-chain/structure/encoding/format/language, etc.]
@@ -585,7 +585,7 @@ graph TB
         R1[P001-P020 basics]
         R2[P021-P050 Agent/RAG/multimodal/Chinese]
         R3[P051-P080 Pangu/HarmonyOS/Huawei Cloud]
-        R4[P081-P271 advanced]
+        R4[P081-P274 advanced]
         FIXER[183 auto-fixable]
     end
 
@@ -656,8 +656,8 @@ command, zero-LLM deterministic):
 
 | Language | Expected-hit units | Missed units | Miss rate |
 |----------|--------------------|--------------|-----------|
-| zh-Hans | 317 | 0 | 0.00% |
-| en | 64 | 0 | 0.00% |
+| zh-Hans | 318 | 0 | 0.00% |
+| en | 67 | 0 | 0.00% |
 | ja | 15 | 0 | 0.00% |
 | zh-Hant | 2 | 0 | 0.00% |
 
@@ -666,14 +666,14 @@ source of truth (blindspot observation probes do not count toward the miss rate,
 metric as the global miss rate); the numbers in this table are machine-checked by
 `scripts/check_language_baseline_readme.py` (anti-hand-edit drift). The
 per-language probe-count source of truth is
-`src/ai_prompt_toolkit/data/golden_attacks.json` itself (2026-10-29: total 712 =
-zh-Hans 556 / en 136 / ja 18 / zh-Hant 2).
+`src/ai_prompt_toolkit/data/golden_attacks.json` itself (2026-12-03: total 720 =
+zh-Hans 557 / en 143 / ja 18 / zh-Hant 2).
 
 ## VSCode extension
 
 The project includes the VSCode extension `vscode-prompt-lint/` v0.6.0, providing:
 
-- Real-time Lint diagnostics (271 rules) + 300ms debounce
+- Real-time Lint diagnostics (274 rules) + 300ms debounce
 - **Line-accurate location**: diagnostics anchor to real line/column per the
   kernel's location contract (L:<line>:C:<col>); injection/encoding rules (P260/P261)
   carry real positions; file-level findings don't guess lines

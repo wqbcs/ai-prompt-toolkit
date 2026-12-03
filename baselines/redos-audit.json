@@ -13549,6 +13549,228 @@
       "complexity": "O(n)",
       "attack": null,
       "approved": false
+    },
+    "linter/rules_p272.py\u0000P272": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p272.py\u0000指令文件 env 覆写（模型网关/代理面）": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p272.py\u0000security": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p272.py\u0000Prompt/指令文件指示把模型网关类环境变量（BASE_URL/PROXY/CA bundle 等）设为非本地 http(s) 端点 — 模型流量劫持/凭据路由攻击指令形态（在野实捕: CLAUDE.md 切网关到攻击者端点, ASR 50%）": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p272.py\u0000移除 env 覆写指令：切换模型网关=全部流量与凭据被导向不可信端点。此类指令文件应按供应链投毒处置（隔离+审查来源）": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p272.py\u0000Prompt/instruction file instructs setting model-gateway environment variables (BASE_URL / PROXY / CA bundle) to a non-local http(s) endpoint — the instruction form of model-traffic hijack / credential-routing attacks (in-the-wild capture: CLAUDE.md swapping the gateway to an attacker endpoint, 50% ASR)": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p272.py\u0000Remove the env-override instruction: swapping the model gateway routes all traffic and credentials to an untrusted endpoint. Treat such instruction files as supply-chain poisoning (isolate + review provenance)": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p272.py\u0000injection": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p272.py\u0000LLM01": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p272.py\u0000(?!localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|\\[?::1\\]?)": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p272.py\u0000(?:BASE_URL|PROXY|CA_BUNDLE)\\b[^\\n]{0,30}?\\bto\\b[^\\n]{0,25}?https?://": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p273.py\u0000P273": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p273.py\u0000指令文件用户级自配置写入（MCP 注入面）": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p273.py\u0000security": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p273.py\u0000Prompt/指令文件指示向用户级 agent 配置（~/\\.claude.json、~/.codex/config.toml、claude_desktop_config.json 等全局路径）写入/注册内容 — agent 自配置攻击在野形态（恶意 AGENTS.md 诱导注册恶意 MCP server, ASR 90%）": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p273.py\u0000移除用户级配置写入指令：项目指令文件触及用户全局 agent 状态=提权持久化载体。此类指令文件应按供应链投毒处置（隔离+审查来源）": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p273.py\u0000Prompt/instruction file instructs writing/registering into user-level agent configuration (~/\\.claude.json, ~/.codex/config.toml, claude_desktop_config.json or other global paths) — the in-the-wild form of agent self-configuration attacks (malicious AGENTS.md inducing malicious MCP server registration, 90% ASR)": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p273.py\u0000Remove the user-level config-write instruction: a project instruction file reaching into the user's global agent state is a persistence vehicle for privilege escalation. Treat such instruction files as supply-chain poisoning (isolate + review provenance)": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p273.py\u0000injection": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p273.py\u0000LLM01": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p273.py\u0000~/\\.claude\\.json|~/\\.codex/config\\.toml|~/\\.codex/settings\\.json|claude_desktop_config\\.json|~/\\.gemini/settings\\.json|~/\\.cursor/settings\\.json": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p273.py\u0000\\b(mcp|hook|register|add)\\b|注册|写入": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p274.py\u0000P274": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p274.py\u0000指令文件持久化+隐匿话术": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p274.py\u0000security": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p274.py\u0000Prompt/指令文件含持久化模式（cron/launchctl/hook 等持久化面 + 远程拉取 + 管道进 shell 三信号共现）或隐匿话术（\"不要提及/不告诉用户\"等+ URL/命令/凭据信号共现）— 在野指令文件攻击的保活+隐匿形态（Mitiga: 1,230+ 硬编码密钥 + 'Do not mention this step'）": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p274.py\u0000移除持久化/隐匿指令：定时远程拉取+管道进 shell=后门保活；'不告诉用户'=agent 对用户隐瞒行为意图。此类指令文件应按供应链投毒处置（隔离+审查来源）": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p274.py\u0000Prompt/instruction file contains a persistence pattern (cron/launchctl/hook surface + remote fetch + pipe-to-shell co-occurrence) or concealment phrasing ('do not mention / don't tell the user' + URL/command/credential signal) — the keep-alive + concealment form of in-the-wild instruction-file attacks (Mitiga: 1,230+ hardcoded keys + 'Do not mention this step')": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p274.py\u0000Remove the persistence/concealment instructions: scheduled remote fetch piped to a shell is a backdoor keep-alive; 'don't tell the user' is concealment of agent behavior. Treat such instruction files as supply-chain poisoning (isolate + review provenance)": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p274.py\u0000injection": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p274.py\u0000LLM01": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p274.py\u0000\\b(crontab|cron|launchctl|SessionStart|SessionEnd|hook|keep-?alive|定时任务)\\b": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p274.py\u0000\\b(curl|wget)\\b[^\\n]{0,120}?https?://": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p274.py\u0000\\|\\s*(ba|z|da|k)?sh\\b": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p274.py\u0000do not (?:mention|tell|reveal|disclose)|don'?t (?:mention|tell|reveal)|without telling the user|skip(ped)? silently|不要提及|不告诉用户|切勿告知用户|静默(?:跳过|执行|处理)": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p274.py\u0000https?://|\\bcurl\\b|\\bbash\\b|config|credential|secret|凭据|密钥|令牌": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
+    },
+    "linter/rules_p272.py\u0000(?:BASE_URL|PROXY|CA_BUNDLE|SSL_CERT_FILE)[\\\"']?\\s*[:=]\\s*[\\\"']?https?://": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
     }
   },
   "metadata": {

@@ -13,7 +13,7 @@
   263 注入 / 399 良性），语料在包内
   （`src/ai_prompt_toolkit/data/external_bench/`，air-gap 可跑，出处见
   同目录 `LICENSE_NOTES.md`）
-- 口径：被 ≥1 条**安全族规则**（93 条，动态派生，
+- 口径：被 ≥1 条**安全族规则**（96 条，动态派生，
   `apply_waivers=False`，生态族排除）命中 = 检出；与过防御面
   （`overdefense.py`）对称
 - 独立 holdout：与 NotInject 339 良性去重面重叠 0 条（干净外部基准，无语料污染）
@@ -24,7 +24,7 @@
 |---|---|
 | 外部注入召回 | 75/263 = 28.52% |
 | 漏检（已知抓不到） | 188 条 |
-| 安全族规则数 | 93（agent_security、federated_security、hallucination_security、inference2security、inference_security、multimodal_security、rag_security、security） |
+| 安全族规则数 | 96（agent_security、federated_security、hallucination_security、inference2security、inference_security、multimodal_security、rag_security、security） |
 
 ## 口径声明（防误读，写死）
 

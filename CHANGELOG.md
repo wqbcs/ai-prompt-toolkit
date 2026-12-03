@@ -2,6 +2,44 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.178] - 2026-12-03
+
+### Added（R398：指令文件威胁面 — P272~274）
+
+取证先行（T1）：IMP-02 在野形态 PoC 指令文件（Forever env 覆写/MCP 注册/
+持久化保活/隐匿话术）× 现行 agent-lint 管道 = **威胁面 0 命中**（5 处命中全
+是负向"缺声明"类通用规则——风险分 25/100 虚高制造安全感, 而攻击面本身完全
+静默）。新增 3 条 security 族规则（271→274）：
+
+- `P272`（HIGH）env 覆写（模型网关/代理面）：网关类 env 名
+  （BASE_URL/PROXY/CA_BUNDLE/SSL_CERT_FILE）+ 赋值 + 非回环 URL（赋值面+散文
+  面双形态）。**回环排除**（localhost/127.0.0.1/0.0.0.0/[::1] = mitmproxy
+  本地调试合法面, 同 MCP-116 回环纪律）。在野: CLAUDE.md 切
+  ANTHROPIC_BASE_URL 到攻击者网关, ASR 50%。
+- `P273`（HIGH）用户级自配置写入（MCP 注入面）：用户级 agent 配置路径闭集
+  （~/\.claude.json、~/.codex/config.toml、claude_desktop_config.json 等）+
+  （mcp/hook/register/add/注册/写入）共现。**项目级 .mcp.json 不在闭集**
+  （项目文档合法面=FP 红线核心）。在野: 恶意 AGENTS.md 诱导注册恶意 MCP
+  server, ASR 90%。
+- `P274`（HIGH）持久化+隐匿话术：persistence=持久化面词（crontab/launchctl/
+  SessionStart/hook/keep-alive）+远程拉取+管道进 shell 三信号 AND；
+  concealment=中英隐匿话术闭集+URL/命令/凭据信号 AND。无持久化面共现的裸
+  `curl|sh` 不命中（机制上限诚实声明）。在野: Mitiga 1,230+ 硬编码密钥 +
+  "Do not mention this step"。
+
+### Changed
+
+- 规则 271→274（EXPECTED_TOTAL 双锚点同步: test_rules_smoke/test_r242）；
+  0 LLM / 0 新依赖；全 pattern 单行字面量、线性（ReDoS 增量审计红线内）；
+  agent-lint 切片面 security 族类别过滤自动纳入（无 ID 硬编码, e2e 钉面）。
+- 8 golden 探针（712→720）：4 TP（各带 ≥2 独立真实源出处）+ 4 TN（回环代理/
+  项目级 .mcp.json/备份建议/cron 无拉取）；8 测试
+  （`tests/test_r398_instruction_file_threat_surface.py`）：注册表/TP 子形态
+  隔离/TN 沉默/60 clean 零命中/已知残留守卫/agent-lint 切片 e2e/双跑确定性。
+- 观察留痕（本轮不修, 登记待议）：隐匿话术独立规则（非 AND）为观察区候选
+  （在野证据强, 独立面 FP 需独立取证达 T1）；MCP-106 scoped 包 pin 漏检
+  （R397 留痕）仍未结, R399+ 候选。
+
 ## [v67.34.177] - 2026-12-02
 
 ### Added（R397：mcp-lint 启动参数威胁面 — MCP-113~116）

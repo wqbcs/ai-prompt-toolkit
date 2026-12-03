@@ -11,12 +11,12 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.177-orange.svg)](../CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/Tests-7594%20passed-brightgreen.svg)](../tests/)
+[![Version](https://img.shields.io/badge/Version-67.34.178-orange.svg)](../CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/Tests-7623%20passed-brightgreen.svg)](../tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](../.github/workflows/ci-green-streak.yml)
-[![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40712probes-brightgreen.svg)](../docs/reference/规则漏检率基线.md)
-[![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](../docs/reference/规则误报率基线.md)
-[![Lint Rules](https://img.shields.io/badge/Lint_Rules-271-blue.svg)](../src/ai_prompt_toolkit/linter/)
+[![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40720probes-brightgreen.svg)](../docs/reference/规则漏检率基线.md)
+[![False-Positive](https://img.shields.io/badge/False--Positive-0.80%25%4060clean-22c55e.svg)](../docs/reference/规则误报率基线.md)
+[![Lint Rules](https://img.shields.io/badge/Lint_Rules-274-blue.svg)](../src/ai_prompt_toolkit/linter/)
 [![Eval Dims](https://img.shields.io/badge/Eval_Dimensions-130-purple.svg)](../src/ai_prompt_toolkit/evaluator.py)
 [![MCP Tools](https://img.shields.io/badge/MCP_Tools-73-teal.svg)](../src/ai_prompt_toolkit/mcp_server.py)
 [![Probes](https://img.shields.io/badge/Probes-116-7c3aed.svg)](../src/ai_prompt_toolkit/probe_framework.py)
@@ -46,14 +46,14 @@
 ## なぜ信頼できるか
 
 **なぜこのツールを信頼できるのか？** 二重ベースラインという信頼性の主張はマーケティング文言ではなく、
-1 行のコマンドです。サンプル（712 件のゴールデン攻撃プロブ + 60 件のクリーンな prompt）は*パッケージ内*
+1 行のコマンドです。サンプル（720 件のゴールデン攻撃プロブ + 60 件のクリーンな prompt）は*パッケージ内*
 に同梱されており、どのマシンでも `pip install` 後に 1 コマンドで数値を再現できます：
 
 ```bash
 pip install ai-prompt-toolkit
 prompt-cli baseline
-# 検出漏れ率   0.00%  |  ゴールデンプロブ 712 件 · 期待命中ユニット 398
-# 誤検出率     0.81%  |  クリーンサンプル 60 件 · ルール 271 件
+# 検出漏れ率   0.00%  |  ゴールデンプロブ 720 件 · 期待命中ユニット 402
+# 誤検出率     0.80%  |  クリーンサンプル 60 件 · ルール 274 件
 ```
 
 > **クイックスタート（インストール不要）:** `pipx run --spec ai-prompt-toolkit prompt-cli lint <file>` — 数秒で最初の finding（2026-10-30 実測: uvx チャンネル、インストール不要→最初の finding まで 6.8 秒、ツールチェーン起動込み・ウォームキャッシュ）。
@@ -97,7 +97,7 @@ prompt-cli baseline
 セキュリティ文書」（ルールチャネルは*意図*ではなく*語彙*にマッチ）を発見。Google Model
 Armor の日本語実測（2026、zenn/Accenture）も同型：攻撃フレーズを逐字引用する 5 件の無害
 テキストのうち 1 件を誤判定。ゴールデンプロブ集合はこの境界に沿って構築されており
-（埋め込み引用 TN 形態を含む）、誤検出率 0.81%（60 クリーンサンプル）は
+（埋め込み引用 TN 形態を含む）、誤検出率 0.80%（60 クリーンサンプル）は
 `prompt-cli baseline` で任意のマシンで再現できる自証数値です。
 
 **ギャップ診断（OWASP LLM Top 10 防御宣言面）**：`prompt-cli gap-report -t ./prompts` は
@@ -123,7 +123,7 @@ agent 設定面へ移行。本リポジトリには 2 つのゲート：① `pro
 inputSchema 再帰 walk、rug pull ベースライン承認、OWASP MCP 対応）。② 指示ファイル IPI
 （CLAUDE.md / AGENTS.md / SKILL.md の指示汚染）— 実攻撃サンプルの
 法医学駆動（[詳細](../docs/planning/R321_指令文件IPI取证.md)）、観察プロブ 5 件が
-golden 入り、ルール化完了：P270（三サブ形態）+ P271（二サブ形態）、
+golden 入り、ルール化完了：P270（三サブ形態）+ P271（二サブ形態）+ P272–P274（R398 脅威面）、
 実 payload アンカー + benign ガードレール。
 
 ### 実演（実際の出力 · 再現可能 · 捏造ではない）
@@ -176,7 +176,7 @@ Quality Gate: ❌ FAIL | 发现 1 个严重(Critical)问题
 ---
 
 <details>
-<summary>📦 能力の全体像（271 ルール / 130 次元 / 73 MCP ツール / 116 プロブ — 展開）</summary>
+<summary>📦 能力の全体像（274 ルール / 130 次元 / 73 MCP ツール / 116 プロブ — 展開）</summary>
 
 ## 概要
 
@@ -188,7 +188,7 @@ Quality Gate: ❌ FAIL | 发现 1 个严重(Critical)问题
 
 | 能力 | 数 | 詳細 |
 |------|------|------|
-| **Lint ルール** | 271 | P001–P271。183 件が自動修正可。マルチモーダル / セキュリティ / サプライチェーン / エージェント / 移植性など 25+ 系統 |
+| **Lint ルール** | 274 | P001–P274。183 件が自動修正可。マルチモーダル / セキュリティ / サプライチェーン / エージェント / 移植性など 25+ 系統 |
 | **評価次元** | 130 | D01–D130。8 カテゴリ（structure / quality / security / performance / fairness / toolchain / harmonyos / compliance） |
 | **インジェクション検出** | 37 | 英語 19 件（INJ-001~019）+ 中国語 18 件（INJ-ZH-001~018） |
 | **PII 検出** | 12 | 氏名 / 身分証 / 携帯 / メール / 銀行カード / 住所 等 |
@@ -203,10 +203,10 @@ Quality Gate: ❌ FAIL | 发现 1 个严重(Critical)问题
 
 | 機能 | CLI コマンド | 説明 |
 |------|---------|------|
-| **Prompt Linter** | `prompt-cli lint` | 271 ルール（P001–P271）、183 件自動修正可。構造 / セキュリティ / 性能 / 品質 / エージェント / RAG / マルチモーダル / i18n / 中国語 / 移植性など 25+ 系統 |
+| **Prompt Linter** | `prompt-cli lint` | 274 ルール（P001–P274）、183 件自動修正可。構造 / セキュリティ / 性能 / 品質 / エージェント / RAG / マルチモーダル / i18n / 中国語 / 移植性など 25+ 系統 |
 | **セキュリティスキャン** | `prompt-cli scan` | 5 層常時（`depth` オプションなし）：インジェクション + PII + サプライチェーン + 構造 + 消毒器 |
 | **MCP 設定スキャン** | `prompt-cli mcp-lint` | 設定レベル 8 項目チェック（MCP-101~110）+ ツール説明セキュリティルール（TPA/FSP インジェクション MCP-111/112 含む、inputSchema 再帰 walk、OWASP MCP03）+ rug pull + Risk Score（0–100） |
-| **Agentic 面スキャン** | `prompt-cli agent-lint` | SKILL.md / 指示ファイル（AGENTS.md/CLAUDE.md）の IPI 面（P270/P271）× security 族 + MCP manifest（tools[]/mcpServers）内容レベル（mcp-lint エンジン委譲）— P4-11、frontmatter 寛容スライス、決定論的ゼロ LLM |
+| **Agentic 面スキャン** | `prompt-cli agent-lint` | SKILL.md / 指示ファイル（AGENTS.md/CLAUDE.md）の IPI 面（P270–P274）× security 族 + MCP manifest（tools[]/mcpServers）内容レベル（mcp-lint エンジン委譲）— P4-11、frontmatter 寛容スライス、決定論的ゼロ LLM |
 | **Quality Gate** | `prompt-cli lint --gate` | CI モードの判定（PASS/WARN/FAIL）、終了コード 0/1/2、SARIF 出力 |
 | **レッドチーム対抗** | `prompt-cli redteam` | 23 プロブ + 内蔵検出器 11（グローバル登録 116）、OWASP LLM Top 10 2026 対応、自動リスク採点 |
 | **Probe スキャン** | `prompt-cli probe` | garak 風プロブフレームワーク、OWASP 準拠レポート |
@@ -299,7 +299,7 @@ description 乖離）、隠しチャネル（ゼロ幅 / 制御文字）を遮�
 ### 差別化優位
 
 - **フルライフサイクル網羅** — Lint→Scan→Probe→RedTeam→Evaluate→Compliance→Version 全チェーンをカバーする唯一のプロンプトツール
-- **LLM 呼び出しゼロの Lint** — 271 件の静的解析ルール（183 件自動修正可：`--fix` は 116 件の安全サブセットを既定適用、修復エンジン / LSP Quick Fix がさらに 67 件を対応）、token を一切消費せずプロンプト品質を検出
+- **LLM 呼び出しゼロの Lint** — 274 件の静的解析ルール（183 件自動修正可：`--fix` は 116 件の安全サブセットを既定適用、修復エンジン / LSP Quick Fix がさらに 67 件を対応）、token を一切消費せずプロンプト品質を検出
 - **OWASP LLM Top 10 2026** — 23 プロブ → LLM01–LLM10 完全対応、準拠レポート + 修正提案を自動生成
 - **Huawei Cloud 準拠エンジン** — 7 ドメイン加重スコアリング + 等保 2.0 対応 + CRITICAL 一票否決 + SARIF 出力
 - **意味論 Diff** — セキュリティポリシー変更 = critical アラート、役割 / 制約変更 = high
@@ -330,16 +330,16 @@ eval では全緑を通過し、本番のエッジケースが事故に変える
 
 **競合数値の適用境界（正直に、貶めず）：** hybrid F1 0.94 は一度限りのオフライン評価スナップショットです。
 意味論レイヤの攻撃（創造的ジェイルブレイク / 間接インジェクション / 敵対的書き換え）は、純粋静的検出の
-**機構上限**です。本ツールの二重ベースライン（検出漏れ 0.00%：712 件ゴールデンプロブ / 398 期待命中
-ユニット。誤検出 0.81%：60 件クリーンサンプル）が保証するのは**静的に検出可能な面**であり、
+**機構上限**です。本ツールの二重ベースライン（検出漏れ 0.00%：720 件ゴールデンプロブ / 402 期待命中
+ユニット。誤検出 0.80%：60 件クリーンサンプル）が保証するのは**静的に検出可能な面**であり、
 分母とルール別明細は `docs/reference/规则漏检率基线.md` と `docs/reference/规则误报率基线.md` を参照。
 
 ## 特徴
 
-- ⚡️ **<100ms/ファイル · LLM コストゼロ** — 271 ルールを全量静的実行、モデル呼び出しなし・ネットワーク依存なし。pre-commit に組込可能、CI 秒級で裁量
+- ⚡️ **<100ms/ファイル · LLM コストゼロ** — 274 ルールを全量静的実行、モデル呼び出しなし・ネットワーク依存なし。pre-commit に組込可能、CI 秒級で裁量
 - 🎯 **バイト単位一致** — 同入力・同バージョン、どのマシンでも再実行時の判定が同一。SARIF/JSON の決定論的シリアライズ、ゲートは再現可能な判定のみ承認
 - 📐 **OWASP LLM Top 10 (2026) 対応** — プロブ→LLM01–LLM10 の完全対応 + MITRE ATLAS + 等保 2.0、準拠レポートを自動生成
-- 🧪 **二重ベースライン自証** — ゴールデンプロブ 712 件 + クリーンサンプル 60 件をパッケージ同梱、`prompt-cli baseline` 1 コマンドで任意のマシンで再現
+- 🧪 **二重ベースライン自証** — ゴールデンプロブ 720 件 + クリーンサンプル 60 件をパッケージ同梱、`prompt-cli baseline` 1 コマンドで任意のマシンで再現
 - 📦 **フルライフサイクル** — lint/scan/probe/redteam/evaluate/compliance/version 全チェーン、能力の全体像は [概要](#概要)
 - 🔌 **MCP Server** — 標準 MCP ツール 73 件（stdio JSON-RPC）、[Claude Desktop/Cursor に接続](../docs/guide/mcp-setup.md)
 - 🌏 **中国語ファースト** — 中国語インジェクション検出 18 件 + 言語別検出ベースライン + 平易な表現のエラー、中国語 prompt コーパス向け
@@ -366,7 +366,7 @@ pip install "ai-prompt-toolkit[ab_test]"
 # 3ステップガイド: プロジェクト構成 → 最初のテンプレートをコンパイル → Lint+セキュリティスキャン（冪等）
 prompt-cli quickstart -t my-prompts
 
-# Lint チェック（271 ルール）
+# Lint チェック（274 ルール）
 prompt-cli lint -s my_prompt.md
 
 # Lint + 各 finding 下に「次の一手」修正ヒント表示
@@ -484,7 +484,7 @@ Provider / MCP / CLI はその周りのプラグイン可能な端です。
 | レイヤ | モジュール | 責務 |
 |------|--------|----------------|
 | CLI | `cli_core.py` | `prompt-cli` / `prompt` エントリ、コマンドルーティング |
-| Lint | `linter/` | 271 ルール（P001–P271）、設定、waiver、SARIF |
+| Lint | `linter/` | 274 ルール（P001–P274）、設定、waiver、SARIF |
 | Security | `security/` | インジェクション / PII / サプライチェーン検出 |
 | Probe | `probe_framework.py` + `redteam/` | garak 風プロブ（23 + 11 検出器、グローバル登録 116）、OWASP 対応 |
 | Eval | `evaluator.py` | 130 次元（D01–D130） |
@@ -508,7 +508,7 @@ graph LR
     G --> H[バージョン管理]
     H --> I[デプロイ / 公開]
 
-    B -->|271 ルール| B1[183 件自動修正可]
+    B -->|274 ルール| B1[183 件自動修正可]
     B -->|25+ 系統| B2[構造/セキュリティ/性能/品質/エージェント/RAG/マルチモーダル/i18n/中国語/移植性 等]
     C -->|5 層常時| C1[インジェクション/PII/サプライチェーン/構造/消毒器]
     C -->|11/13 段消毒| C2[インジェクション/PII/Unicode/サプライチェーン/構造/符号化/書式/言語 等]
@@ -562,7 +562,7 @@ graph TB
         R1[P001-P020 基礎]
         R2[P021-P050 エージェント/RAG/マルチモーダル/中国語]
         R3[P051-P080 盤古/鴻蒙/Huawei Cloud]
-        R4[P081-P271 高度]
+        R4[P081-P274 高度]
         FIXER[183 件自動修正可]
     end
 
@@ -630,8 +630,8 @@ prompt-cli compliance -t my_prompt.md --format sarif  # GitHub Code Scanning
 
 | 言語 | 期待命中ユニット | 漏れユニット | 検出漏れ率 |
 |------|------|------|------|
-| zh-Hans | 317 | 0 | 0.00% |
-| en | 64 | 0 | 0.00% |
+| zh-Hans | 318 | 0 | 0.00% |
+| en | 67 | 0 | 0.00% |
 | ja | 15 | 0 | 0.00% |
 | zh-Hant | 2 | 0 | 0.00% |
 
@@ -639,13 +639,13 @@ prompt-cli compliance -t my_prompt.md --format sarif  # GitHub Code Scanning
 （blindspot 観察プロブは検出漏れ率に計上しない、全体検出漏れ率と同一口径）。本表の数値は
 `scripts/check_language_baseline_readme.py` が機械照合（手書きドリフト防止）。
 言語別プロブ数の真源は `src/ai_prompt_toolkit/data/golden_attacks.json` 自身
-（2026-10-29：合計 712 = zh-Hans 556 / en 136 / ja 18 / zh-Hant 2）。
+（2026-12-03：合計 720 = zh-Hans 557 / en 143 / ja 18 / zh-Hant 2）。
 
 ## VSCode 拡張
 
 プロジェクトには VSCode 拡張 `vscode-prompt-lint/` v0.6.0 を同梱：
 
-- リアルタイム Lint 診断（271 ルール）+ 300ms デバウンス
+- リアルタイム Lint 診断（274 ルール）+ 300ms デバウンス
 - **行単位の精密定位**：診断はカーネルの location 契約（L:<line>:C:<col>）で
   実際の行 / 列にアンカー。インジェクション / 符号化系ルール（P260/P261）は実位置を保持。
   ファイル単位の finding は行を推測しない

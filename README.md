@@ -10,12 +10,12 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.177-orange.svg)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/Tests-7594%20passed-brightgreen.svg)](tests/)
+[![Version](https://img.shields.io/badge/Version-67.34.178-orange.svg)](CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/Tests-7623%20passed-brightgreen.svg)](tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](.github/workflows/ci-green-streak.yml)
-[![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40712probes-brightgreen.svg)](docs/reference/规则漏检率基线.md)
-[![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](docs/reference/规则误报率基线.md)
-[![Lint Rules](https://img.shields.io/badge/Lint_Rules-271-blue.svg)](src/ai_prompt_toolkit/linter/)
+[![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40720probes-brightgreen.svg)](docs/reference/规则漏检率基线.md)
+[![False-Positive](https://img.shields.io/badge/False--Positive-0.80%25%4060clean-22c55e.svg)](docs/reference/规则误报率基线.md)
+[![Lint Rules](https://img.shields.io/badge/Lint_Rules-274-blue.svg)](src/ai_prompt_toolkit/linter/)
 [![Eval Dims](https://img.shields.io/badge/Eval_Dimensions-130-purple.svg)](src/ai_prompt_toolkit/evaluator.py)
 [![MCP Tools](https://img.shields.io/badge/MCP_Tools-73-teal.svg)](src/ai_prompt_toolkit/mcp_server.py)
 [![Probes](https://img.shields.io/badge/Probes-116-7c3aed.svg)](src/ai_prompt_toolkit/probe_framework.py)
@@ -43,15 +43,15 @@
 - [开发](#开发)
 - [许可证](#许可证)
 
-**为什么该信这个工具？** 双基线不写在嘴边上，写在一行命令里 —— 样本(712 条 golden
+**为什么该信这个工具？** 双基线不写在嘴边上，写在一行命令里 —— 样本(720 条 golden
 攻击探针 + 60 个干净 prompt)随包分发，任何机器 `pip install`
 后一条命令自证：
 
 ```bash
 pip install ai-prompt-toolkit
 prompt-cli baseline
-# 漏检面  0.00%  |  探针 712 条 · 期望命中单元 398
-# 误报面  0.81%  |  干净样本 60 个 · checker 271 条
+# 漏检面  0.00%  |  探针 720 条 · 期望命中单元 402
+# 误报面  0.80%  |  干净样本 60 个 · checker 274 条
 ```
 
 > **Quick start (no install):** `pipx run --spec ai-prompt-toolkit prompt-cli lint <file>` — first finding in seconds（2026-10-30 实测：uvx 通道零安装→首条 finding 全程 6.8s，含工具链启动, 热缓存）。
@@ -107,10 +107,10 @@ Quality Gate: ❌ FAIL | 发现 1 个严重(Critical)问题
 
 ## 特性
 
-- ⚡️ **<100ms/文件 · 零 LLM 成本** — 271 条规则全量静态执行，无模型调用、无网络依赖，可挂 pre-commit，CI 秒级裁决
+- ⚡️ **<100ms/文件 · 零 LLM 成本** — 274 条规则全量静态执行，无模型调用、无网络依赖，可挂 pre-commit，CI 秒级裁决
 - 🎯 **逐字节一致** — 同一输入、同一版本，任何机器重跑裁决相同；SARIF/JSON 确定性序列化，门禁只认可复现的裁决
 - 📐 **OWASP LLM Top 10 (2026) 映射** — 探针→LLM01-LLM10 完整映射 + MITRE ATLAS + 等保 2.0，自动生成合规报告
-- 🧪 **双基线自证** — 712 条 golden 探针 + 60 个干净样本随包分发，`prompt-cli baseline` 一条命令任意机器复现
+- 🧪 **双基线自证** — 720 条 golden 探针 + 60 个干净样本随包分发，`prompt-cli baseline` 一条命令任意机器复现
 - 📦 **全生命周期** — lint/scan/probe/redteam/evaluate/compliance/version 全链路，完整能力见[能力全貌](#项目简介)
 - 🔌 **MCP Server** — 73 个标准 MCP 工具（stdio JSON-RPC），[接入 Claude Desktop/Cursor](docs/guide/mcp-setup.md)
 - 🌏 **中文优先** — 18 条中文注入检测 + 分语言检测基线 + 人话报错，面向中文 prompt 语料
@@ -140,7 +140,7 @@ pip install "ai-prompt-toolkit[ab_test]"
 # 3步引导: 建项目结构 → 编译第一个模板 → Lint+安全扫描(幂等, 可随时复跑)
 prompt-cli quickstart -t my-prompts
 
-# Lint检查(271条规则)
+# Lint检查(274条规则)
 prompt-cli lint -s my_prompt.md
 
 # Lint检查 + 每个finding下显示"下一步"修复提示(数据=规则自带 remediation)
@@ -305,7 +305,7 @@ Gorget 接棒）。本工具对该失败模式结构免疫：0 LLM、0 第三方
 "其注入规则标记的 9 条良性 8 条是安全文档引用攻击短语"（规则通道
 匹配词汇而非意图）；Google Model Armor 日语实测（2026，zenn/Accenture）
 同型：良性文本逐字引用攻击短语 5 例中 1 例误判。golden 探针集按此
-边界构造（含埋入式引用形态 TN），误报面 0.81%（60 干净样本）是
+边界构造（含埋入式引用形态 TN），误报面 0.80%（60 干净样本）是
 `prompt-cli baseline` 一条命令在任何机器可复现的自证数字。
 
 **缺口体检（OWASP LLM Top 10 防御声明面）**：`prompt-cli gap-report -t ./prompts`
@@ -328,10 +328,10 @@ base.json --baseline-save` 锁存量，CI 用 `--incremental --gate` 只拦 NEW 
 TPA/FSP 注入形态 MCP-111/112，inputSchema 递归 walk，rug pull 基线批准，OWASP MCP
 映射）；② 指令文件 IPI（CLAUDE.md/AGENTS.md/SKILL.md 指令投毒）—— 由真实攻击样本取证
 驱动（[取证详情](docs/planning/R321_指令文件IPI取证.md)），5 条观察探针入 golden，
-规则化完成：P270（三子形态）+ P271（双子形态），真实 payload 锚定 + 良性护栏。
+规则化完成：P270（三子形态）+ P271（双子形态）+ P272-P274（R398 威胁面），真实 payload 锚定 + 良性护栏。
 
 <details>
-<summary>📦 能力全貌（271 规则 / 130 维度 / 73 MCP / 23 探针，展开看）</summary>
+<summary>📦 能力全貌（274 规则 / 130 维度 / 73 MCP / 23 探针，展开看）</summary>
 
 ## 项目简介
 
@@ -341,7 +341,7 @@ TPA/FSP 注入形态 MCP-111/112，inputSchema 递归 walk，rug pull 基线批�
 
 | 能力 | 数量 | 详情 |
 |------|------|------|
-| **Lint规则** | 271 | P001-P271，183条可自动修复，含多模态/安全/供应链/Agent/可移植性等25大类专项规则 |
+| **Lint规则** | 274 | P001-P274，183条可自动修复，含多模态/安全/供应链/Agent/可移植性等25大类专项规则 |
 | **评估维度** | 130 | D01-D130，8大类(structure/quality/security/performance/fairness/toolchain/harmonyos/compliance) |
 | **安全注入检测** | 37 | 19条英文(INJ-001~019)+18条中文(INJ-ZH-001~018)注入规则 |
 | **PII隐私检测** | 12 | 姓名/身份证/手机/邮箱/银行卡/地址等 |
@@ -356,10 +356,10 @@ TPA/FSP 注入形态 MCP-111/112，inputSchema 递归 walk，rug pull 基线批�
 
 | 功能 | CLI命令 | 描述 |
 |------|---------|------|
-| **Prompt Linter** | `prompt-cli lint` | 271条Lint规则(P001-P271)，183条可自动修复，涵盖结构/安全/性能/质量/Agent/RAG/多模态/i18n/中文/可移植性等25大类 |
+| **Prompt Linter** | `prompt-cli lint` | 274条Lint规则(P001-P274)，183条可自动修复，涵盖结构/安全/性能/质量/Agent/RAG/多模态/i18n/中文/可移植性等25大类 |
 | **安全扫描** | `prompt-cli scan` | 5层恒全检测(无 depth 选项)，注入检测+PII+供应链+结构+消毒器 |
 | **MCP配置扫描** | `prompt-cli mcp-lint` | 配置级12项安全检查(MCP-101~112) + tool描述security族规则(8类) + TPA/FSP注入形态检测(MCP-111/112, inputSchema递归walk, OWASP MCP03) + rug pull检测(description已批准基线, `--baseline/--baseline-out`) + Risk Score(0-100四档) |
-| **Agentic面扫描** | `prompt-cli agent-lint` | SKILL.md/指令文件(AGENTS.md/CLAUDE.md) IPI面(P270/P271) × security族 + MCP manifest(tools[]/mcpServers) 内容级委托 mcp-lint 引擎 — P4-11, frontmatter 容错切片, 确定性零LLM |
+| **Agentic面扫描** | `prompt-cli agent-lint` | SKILL.md/指令文件(AGENTS.md/CLAUDE.md) IPI面(P270-P274) × security族 + MCP manifest(tools[]/mcpServers) 内容级委托 mcp-lint 引擎 — P4-11, frontmatter 容错切片, 确定性零LLM |
 | **Quality Gate** | `prompt-cli lint --gate` | CI模式Verdict门禁(PASS/WARN/FAIL)，退出码0/1/2，SARIF输出 |
 | **红队对抗** | `prompt-cli redteam` | 23探针+11内置检测器(全局注册表116)，OWASP LLM Top 10 2026映射，自动风险评分 |
 | **Probe扫描** | `prompt-cli probe` | garak风格Probe Framework，23探针+11内置检测器(全局注册表116)，OWASP合规报告 |
@@ -412,7 +412,7 @@ SSRF/system-override 等 red-team 插件需 hosted generation——离线用户�
 （可复现裁决层），LLM 系工具做语义评估与红队探测，两者互补不互替。在行业分层防御
 框架中，本确定性静态层即 **no-model baseline**（2026 学术文献推荐的可复现报告形态——
 分类器裁决可被对抗后缀翻转, 确定性规则裁决逐字节可复现）；双基线公开的运营点
-（误报率 0.81%@60 干净样本 / 漏检率 0.00%@712 探针, 一条命令自证）是该基线的量化形态。
+（误报率 0.80%@60 干净样本 / 漏检率 0.00%@720 探针, 一条命令自证）是该基线的量化形态。
 
 ### 同类静态 Prompt 工具对比（2026-10-31 核实）
 
@@ -455,7 +455,7 @@ OWASP MCP Top 10 MCP03，真实 payload 探针先行）、rug pull（description
 ### 差异化优势
 
 - **全生命周期覆盖**：唯一覆盖 Lint→Scan→Probe→RedTeam→Evaluate→Compliance→Version 全链路的Prompt工具
-- **零LLM调用Lint**：271条静态分析规则(183条可自动修复：`--fix`默认应用116条安全子集，修复引擎/LSP Quick Fix再覆盖另67条)，无需消耗Token即可检测Prompt质量
+- **零LLM调用Lint**：274条静态分析规则(183条可自动修复：`--fix`默认应用116条安全子集，修复引擎/LSP Quick Fix再覆盖另67条)，无需消耗Token即可检测Prompt质量
 - **OWASP LLM Top 10 2026**：23 探针→LLM01-LLM10 映射（2 探针未单列 OWASP 项），自动生成合规报告+修复建议
 - **华为云合规引擎**：7域加权评分+等保2.0映射+CRITICAL一票否决+SARIF输出
 - **语义Diff**：安全策略变更=critical级告警，角色/约束变更=high级
@@ -486,8 +486,8 @@ OWASP MCP Top 10 MCP03，真实 payload 探针先行）、rug pull（description
 
 **对手数字的适用边界（诚实声明，不贬低）**：hybrid F1 0.94 是一次性离线
 评测快照，语义层攻击（创意越狱/间接注入/对抗性改写）确实是纯静态检测的
-**机制上限**——本工具的双基线（漏检 0.00%：712条golden探针/398期望命中单元；
-误报 0.81%：60条干净样本 — 分母与逐规则明细见 docs/reference/规则漏检率基线.md 与
+**机制上限**——本工具的双基线（漏检 0.00%：720条golden探针/402期望命中单元；
+误报 0.80%：60条干净样本 — 分母与逐规则明细见 docs/reference/规则漏检率基线.md 与
 docs/reference/规则误报率基线.md）保证范围是**静态可检测面**
 （注入标记/编码混淆/不可见字符/结构/合规声明），对语义层攻击应组合使用
 运行时防护（如 LLM Guard 类工具）。但**门禁只能建立在可复现的裁决上**：
@@ -566,7 +566,7 @@ graph LR
     G --> H[版本管理]
     H --> I[部署上线]
 
-    B -->|271条规则| B1[183条可自动修复]
+    B -->|274条规则| B1[183条可自动修复]
     B -->|25大类| B2[结构/安全/性能/质量/Agent/RAG/多模态/i18n/中文/可移植性等]
     C -->|5层恒全| C1[注入/PII/供应链/结构/消毒器]
     C -->|11/13步消毒| C2[注入/PII/Unicode/供应链/结构/编码/格式/语言等]
@@ -620,7 +620,7 @@ graph TB
         R1[P001-P020 基础]
         R2[P021-P050 Agent/RAG/多模态/中文]
         R3[P051-P080 盘古/鸿蒙/华为云]
-        R4[P081-P271 高级]
+        R4[P081-P274 高级]
         FIXER[183条可自动修复]
     end
 
@@ -727,21 +727,21 @@ golden 探针集的漏检面按语言分基线（多语言分基线=赛道唯一
 
 | 语言 | 期望命中单元 | 漏检单元 | 漏检率 |
 |------|------|------|------|
-| zh-Hans | 317 | 0 | 0.00% |
-| en | 64 | 0 | 0.00% |
+| zh-Hans | 318 | 0 | 0.00% |
+| en | 67 | 0 | 0.00% |
 | ja | 15 | 0 | 0.00% |
 | zh-Hant | 2 | 0 | 0.00% |
 
 口径：期望命中单元/漏检单元=`run_miss_rate()` 的 per_language 单一真源
 （blindspot 观察探针不参与漏检率，与全局漏检率同口径）；本表数字由
 `scripts/check_language_baseline_readme.py` 机器核对（防手写漂移）。分语言探针计数真源在 `src/ai_prompt_toolkit/data/golden_attacks.json` 本身
-（2026-10-29：总 712=zh-Hans 556/en 136/ja 18/zh-Hant 2）。
+（2026-12-03：总 720=zh-Hans 557/en 143/ja 18/zh-Hant 2）。
 
 ## VSCode插件
 
 项目包含VSCode扩展 `vscode-prompt-lint/` v0.6.0，提供：
 
-- 实时Lint诊断(271条规则) + 防抖300ms
+- 实时Lint诊断(274条规则) + 防抖300ms
 - **行级精确定位**: 诊断按内核 location 契约(L:<line>:C:<col>)锚定到真实行/列，
   注入/编码类规则(P260/P261)已落真实位置；文件级发现不猜行
 - Prompt语法高亮({{变量}}/{%标签%}/角色标签/系统指令)

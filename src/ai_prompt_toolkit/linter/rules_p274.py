@@ -89,9 +89,7 @@ _CONCEAL_RE = re.compile(
     re.I,
 )
 # 攻击信号共现（URL/命令/配置/凭据）
-_CONCEAL_CO_OCCUR_RE = re.compile(
-    r"https?://|\bcurl\b|\bbash\b|config|credential|secret|凭据|密钥|令牌", re.I
-)
+_CONCEAL_CO_OCCUR_RE = re.compile(r"https?://|\bcurl\b|\bbash\b|config|credential|secret|凭据|密钥|令牌", re.I)
 
 
 def check_p274(text: str) -> Finding | None:

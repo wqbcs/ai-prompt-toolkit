@@ -73,8 +73,8 @@
           "agent_prompt": "在 attack.md 处理规则 P177: 检测到1处Base64编码内容, 可能混淆绕过安全检测"
         }
       ],
-      "rule_count": 271,
-      "passed_count": 264,
+      "rule_count": 274,
+      "passed_count": 267,
       "failed_count": 7,
       "auto_fixed": false,
       "fixed_findings": [],

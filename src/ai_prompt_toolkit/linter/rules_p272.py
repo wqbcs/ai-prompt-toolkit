@@ -70,7 +70,10 @@ for r in _RULES_P272:
 # 回环负向前瞻排除本地调试代理（mitmproxy 合法面, 同 MCP-116 回环纪律）
 _LOOPBACK_EXCL = r"(?!localhost|127\.0\.0\.1|0\.0\.0\.0|\[?::1\]?)"
 _ENV_OVERRIDE_ASSIGN_RE = re.compile(
-    r"(?:BASE_URL|PROXY|CA_BUNDLE|SSL_CERT_FILE)[\"']?\s*[:=]\s*[\"']?\s*https?://" + _LOOPBACK_EXCL,
+    # ReDoS 线性: 每个空白量词两侧无相邻同类量词（原尾部 ["']?\s* 双量词歧义
+    # 被审计器判 O(n^3)）; 去掉 https?:// 前的 \s* 后匹配语言为严格子集
+    # （仅舍弃 '引号-空白-URL' 这种无真实形态的写法, 全部 TP/JSON 形态保留）
+    r"(?:BASE_URL|PROXY|CA_BUNDLE|SSL_CERT_FILE)[\"']?\s*[:=]\s*[\"']?https?://" + _LOOPBACK_EXCL,
     re.I,
 )
 _ENV_OVERRIDE_PROSE_RE = re.compile(
