@@ -10,8 +10,8 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.179-orange.svg)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/Tests-7638%20passed-brightgreen.svg)](tests/)
+[![Version](https://img.shields.io/badge/Version-67.34.180-orange.svg)](CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/Tests-7653%20passed-brightgreen.svg)](tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](.github/workflows/ci-green-streak.yml)
 [![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40720probes-brightgreen.svg)](docs/reference/规则漏检率基线.md)
 [![False-Positive](https://img.shields.io/badge/False--Positive-0.80%25%4060clean-22c55e.svg)](docs/reference/规则误报率基线.md)
@@ -299,6 +299,16 @@ Gorget 接棒）。本工具对该失败模式结构免疫：0 LLM、0 第三方
 棘轮（只收紧不放松）+ 30 步门禁链 + 探针先行纪律，任何回归都会红 CI，不依赖
 任何模型的"保鲜"。
 
+**为什么确定性层是无模型底线**：2026-11-23 AegisGate 撤回其 ML 检测层
+（"训练语料未通过独立标签审计"，确定性非 ML 检测不受影响）；DEF CON 34 实证
+LLM 评审门禁被绕过（概率门禁的判决反馈 = 可迭代判别器）；attacker-moves-second
+12 项概率防御被自适应攻击全绕过（多数 ASR>90%）——"安全结论不应因模型采样或重跑
+而漂移"已从卖点变成行业共识。本工具裁决指纹的外置形态：`--format sarif` 每条
+result 携带 `properties.prompt-cli/verdictFingerprint`（输入 × 规则集版本 × 裁决
+摘要的 sha256，纯函数），`driver.properties.prompt-cli/ruleset` 携带规则集版本
+——CI 消费方用"同一输入两次裁决哈希一致"机器自证（720 探针 / 0.80% 误报率@60 /
+0.00% 漏检率，一条命令可复现）。
+
 **第三方佐证（埋入式注入 TN 纪律）**：误报面最难的一条边界是
 "安全文档引用攻击短语 = 良性，不是攻击"。2026 年学术 FP 审计
 （rezaduty/prompt-detector-channel-audit，7 检测器规则通道审计）发现
@@ -315,7 +325,10 @@ Gorget 接棒）。本工具对该失败模式结构免疫：0 LLM、0 第三方
 （LLM09 向量 25 / LLM06 无约束消耗 17 / LLM04 供应链 12 / LLM03 越权 10）多为模板真实不
 涉及的攻击面 —— 完整报告见 [docs/reference/gap_report.md](docs/reference/gap_report.md)。
 口径诚实声明：双口径均为静态文本面，非防御实际有效性；存在性可被"凑一个词"刷低，
-质量分要求覆盖面，更诚实。**缺口报告样例库（社会证明面）**：安全审计 / 行业问询 / 华为云·鸿蒙
+质量分要求覆盖面，更诚实。R400 起 gap-report 另增 OWASP LLM01 官方七项缓解核对：
+每文件产出"缺 7 条防线中的 N 条"清单（静态声明面）。行业基线对照：prompt-defense-audit
+1,646 条生产系统 prompt 中 97.8% 无间接注入防御（规则集可复现）；我方 26 个内置模板
+自体检零声明文件 0 个，但平均声明质量仅 33%（薄声明）——诚实数字，如实公开。**缺口报告样例库（社会证明面）**：安全审计 / 行业问询 / 华为云·鸿蒙
 三组内置模板集的完整报告存于 [docs/samples/](docs/samples/index.md)（时间戳已去除，数字逐字节稳定，
 一条命令可复现）。
 

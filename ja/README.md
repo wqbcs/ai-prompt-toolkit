@@ -11,8 +11,8 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.179-orange.svg)](../CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/Tests-7638%20passed-brightgreen.svg)](../tests/)
+[![Version](https://img.shields.io/badge/Version-67.34.180-orange.svg)](../CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/Tests-7653%20passed-brightgreen.svg)](../tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](../.github/workflows/ci-green-streak.yml)
 [![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40720probes-brightgreen.svg)](../docs/reference/规则漏检率基线.md)
 [![False-Positive](https://img.shields.io/badge/False--Positive-0.80%25%4060clean-22c55e.svg)](../docs/reference/规则误报率基线.md)
@@ -69,6 +69,18 @@ prompt-cli baseline
 二重ベースラインのラチェット（締め付けのみ）+ 30 段階のゲートチェーン + プロブ先行の規律。
 いかなる回帰も CI を赤くします。いかなるモデルの「鮮度」にも依存しません。
 
+**なぜ決定論レイヤーがモデルフリーの底線か。** 2026-11-23、AegisGate が ML 検出層を撤去
+（「学習コーパスが独立ラベル監査に通過していない」。決定論的・非 ML 検出は影響なし）。
+DEF CON 34 で LLM 審査ゲートのバイパスが実証（確率的ゲートの判定フィードバック =
+反復可能な識別器）。attacker-moves-second では 12 種の確率的防御が適応攻撃で全バイパス
+（大半 ASR>90%）——「安全結論はモデルのサンプリングや再実行でドリフトすべきではない」は
+売り文句から業界コンセンサスへ。本ツールの判定フィンガープリントの外置形態：
+`--format sarif` の各 result が `properties.prompt-cli/verdictFingerprint`（入力 ×
+ルールセット版 × 判定サマリの sha256、純関数）を携わり、
+`driver.properties.prompt-cli/ruleset` がルールセット版を携わる —— CI 消費側は
+「同一入力の 2 回実行で判定ハッシュ一致」を機械的に自己検証可能（プロブ 720 件 /
+誤検出率 0.80%@60 / 検出漏れ率 0.00%、1 コマンドで再現可能）。
+
 **誤検出率の絞り込みの歴史**（各ラウンドで `docs/baseline_history.jsonl` から決定論的に再生成、
 バイト単位一致。固定スケール 0–10%、曲線はデータに追従して縮放しない）：
 
@@ -110,7 +122,12 @@ Armor の日本語実測（2026、zenn/Accenture）も同型：攻撃フレー�
 多くはテンプレートが実際に扱わない攻撃面 — フルレポートは
 [docs/reference/gap_report.md](../docs/reference/gap_report.md)。計量の正直な声明：二重計量ともども静的テキスト面
 であり、防御の実効性ではない。存在性は「1 語を足す」で下げることを狙えるが、品質スコアは
-カバー範囲を要求するためより正直。
+カバー範囲を要求するためより正直。R400 起 gap-report は OWASP LLM01 公式 7 緩和措置の
+チェックも追加：ファイルごとに「7 条の防衛線のうち N 条欠如」リストを出力（静的宣言面）。
+業界ベースラインとの対照：prompt-defense-audit の 1,646 件の本番システム prompt では
+97.8% が間接インジェクション防御なし（ルールセット再現可能）。当方 26 件の内蔵テンプレート
+の自己診断では宣言ゼロファイル 0 件だが、平均宣言品質は 33%（薄い宣言）——正直な数値を
+そのまま公開。
 
 **既存リポジトリ導入（既存負債をゼロにせずにゲート開放）**：
 `prompt-cli lint -t ./prompts --baseline base.json --baseline-save` で既存 findings を

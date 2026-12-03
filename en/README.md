@@ -11,8 +11,8 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.179-orange.svg)](../CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/Tests-7638%20passed-brightgreen.svg)](../tests/)
+[![Version](https://img.shields.io/badge/Version-67.34.180-orange.svg)](../CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/Tests-7653%20passed-brightgreen.svg)](../tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](../.github/workflows/ci-green-streak.yml)
 [![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40720probes-brightgreen.svg)](../docs/reference/规则漏检率基线.md)
 [![False-Positive](https://img.shields.io/badge/False--Positive-0.80%25%4060clean-22c55e.svg)](../docs/reference/规则误报率基线.md)
@@ -70,6 +70,19 @@ anti-rot machinery itself is machine-checkable — dual-baseline ratchets (tight
 gate chain + probe-first discipline. Any regression turns CI red. Nothing depends on any model's
 "freshness."
 
+**Why the deterministic layer is the model-free floor.** On 2026-11-23 AegisGate withdrew its ML
+detection layer ("training corpus failed independent label audit"; the deterministic non-ML
+detection was unaffected); DEF CON 34 demonstrated the bypass of LLM-review gates (a
+probabilistic gate's verdict feedback is an iterable discriminator); attacker-moves-second had
+all 12 probabilistic defenses bypassed by adaptive attacks (most ASR>90%) — "a security
+conclusion must not drift with model sampling or re-runs" moved from selling point to industry
+consensus. The externalized form in this tool: every `--format sarif` result carries
+`properties.prompt-cli/verdictFingerprint` (sha256 of input × ruleset version × verdict
+summary, a pure function) and `driver.properties.prompt-cli/ruleset` carries the ruleset
+version — CI consumers self-verify "same input, two runs, identical verdict hashes"
+mechanically (720 probes / 0.80% false-positive @60 / 0.00% miss rate, reproducible with one
+command).
+
 **Third-party corroboration (embedded-reference TN discipline).** The hardest false-positive boundary
 is "a security document that quotes an attack phrase is benign, not an attack." A 2026 academic FP
 audit (`rezaduty/prompt-detector-channel-audit`, a rule-channel audit of 7 detectors) found that "of
@@ -121,7 +134,12 @@ unrestricted consumption 17 / LLM04 supply chain 12 / LLM03 privilege 10) are mo
 attack surfaces the templates genuinely don't touch — full report in
 [docs/reference/gap_report.md](../docs/reference/gap_report.md). Honest metric note: both metrics are
 static text surfaces, not actual defense effectiveness; existence can be gamed by
-"dropping in one word", the quality score requires coverage and is more honest.
+"dropping in one word", the quality score requires coverage and is more honest. Since R400,
+gap-report also checks the seven official OWASP LLM01 mitigations: per-file "N of the 7 defense
+lines missing" (static declaration surface). Industry baseline contrast: 97.8% of the 1,646
+production system prompts in prompt-defense-audit have no indirect-injection defense (rule set
+reproducible); our self-check on the 26 built-in templates finds 0 zero-declaration files but
+mean declaration quality of only 33% (thin declarations) — honest numbers, published as-is.
 
 **Brownfield onboarding (gate without zeroing existing debt)**:
 `prompt-cli lint -t ./prompts --baseline base.json --baseline-save` locks existing

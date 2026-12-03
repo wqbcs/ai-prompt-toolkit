@@ -2,6 +2,40 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.180] - 2026-12-03
+
+### Added（R400：裁决指纹外置 + 防御覆盖画像叙事）
+
+R395 清单 IMP-10/IMP-09 落地（确定性楔子外置 + gap-report 获客钩子，
+0 LLM / 0 新依赖 / 0 新裁决）：
+
+- **裁决指纹外置（IMP-10）**：`--format sarif` 每条 result 携带
+  `properties.prompt-cli/verdictFingerprint` —— sha256(输入文件内容 sha256 ×
+  规则集版本 × 裁决摘要 sha256)，纯函数 0 运行时状态；
+  `driver.properties.prompt-cli/ruleset` = 版本+规则数（规则集版本面）。
+  CI 消费方以"同一输入两次裁决哈希一致"机器自证 —— 逐字节确定性楔子的
+  外部机器可验证形态。背景：AegisGate 撤回 ML 检测层（2026-11-23，
+  "训练语料未通过独立标签审计"）/ DEF CON 34 概率门禁绕过实证（判决反馈=
+  可迭代判别器）/ attacker-moves-second 12 项概率防御自适应攻击全绕过
+  （多数 ASR>90%）—— 确定性从卖点变行业共识。
+- **防御覆盖画像叙事（IMP-09）**：gap-report 增 OWASP LLM01:2025 官方
+  七项缓解逐文件核对（静态声明面，0 新检测规则；七项官方页 + GenAI-LLM-
+  Top10 GitHub 源双源核实）—— 每文件"缺 7 条防线中的 N 条"清单 + 零声明
+  文件数 + 97.8% 行业基线对照（prompt-defense-audit 1,646 条生产系统
+  prompt 无间接注入防御，规则集可复现）。README 三语可信度节 +2 叙事段
+  （为什么确定性层是无模型底线 + 防御画像基线对照）。
+- 测试 7638→7653（+15：指纹纯函数 ×3 / SARIF 挂载开-关零变化 / driver
+  规则集面 / baseline 共存 / hash_file_map ×3（含内联 prompt 面回归,
+  R231 红测试暴露的鸭子类型模板缺口）/ CLI 双跑逐字节确定性 + 指纹 e2e /
+  LLM01 七项官方顺序 / 全声明-零声明对照 / aggregate + 渲染 + 确定性）；r382 SARIF 黄金同步新指纹归一化口径（`<VERDICT_FP>` 占位，
+  与 `<VERSION>` 同版本面口径）。
+
+### Changed
+
+- 版本 179→180（4 面锁步含 npm）；00 交接 R400 节 / 02 总板 P4-21 /
+  docs/index 7653·v180；gap_report.md 快照重生成（含 LLM01 核对节，
+  26 模板零声明文件 0 个 / 平均声明质量 33%）。
+
 ## [v67.34.179] - 2026-12-03
 
 ### Added（R399：--advisory 观察模式 + gitlab-sast 格式）
