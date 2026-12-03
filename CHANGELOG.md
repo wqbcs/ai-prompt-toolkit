@@ -2,6 +2,40 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.177] - 2026-12-02
+
+### Added（R397：mcp-lint 启动参数威胁面 — MCP-113~116）
+
+取证先行（T1）：arXiv 2509.24272 A2 "Server Configuration Abuse"（6 PoC 100%
+ASR）+ postmark 在野形态重构 5 PoC × 现行管道实测 = **2 真缺口**（docker 根
+挂载 / https 裸 IP 端点 0 命中）+ **2 语义缺口**（shell 管道 / 自动更新旗标仅
+靠 MCP-101 明文 / MCP-106 未 pin 巧合命中，https+pin 换皮即完全静默）。新增
+4 条扫描器级规则（配置级检查 8→12）：
+
+- `MCP-113`（HIGH）容器启动参数过度授权：docker/podman `run` 出现
+  `--privileged` / `--network[=]host` / `-v /:…` 根挂载（含 `-v=/:…` 合并式）。
+  限定挂载（`./data:/data`）不命中。
+- `MCP-114`（HIGH）shell 执行语义：shell `-c/-lc/-ic` 参数含远程拉取
+  （curl/wget）+ 管道进 shell，或 `$(…)`/反引号命令替换含远程拉取。https
+  形态独立命中（不依赖 MCP-101 明文巧合，e2e 断言）。
+- `MCP-115`（MEDIUM）自动更新旗标：npx/uvx/npm 参数含
+  `--upgrade/--update/--upgrade-all`。**`-y/--yes` 不认**——`npx -y` 是 MCP
+  server 运行生态标准形态（自动确认缓存下载），认了=全生态误报；未 pin 面归
+  MCP-106（正交）。
+- `MCP-116`（HIGH）裸 IP 端点：`url` host 为 IPv4 字面量（非 `127.` 前缀）。
+  回环排除（本地 MCP 开发常态）；明文 scheme 面归 MCP-101（正交，可同时命中）。
+
+### Changed
+
+- 0 LLM / 0 新依赖 / 0 运行时面（楔子全 lane 内）；全 pattern 单行字面量、
+  定宽线性（ReDoS 增量审计红线内）。
+- 22 测试（`tests/test_r397_mcp_startup_args.py`）：5 新夹具（mcp113/114/115/116
+  + `safe_local_loopback` 全 TN 套：回环端点/`npx -y pkg@1.2.3`/限定挂载/平凡
+  shell 断言 0 findings）+ 每规则 ≥2 独立真实形态 TP + 定向 TN（形态逃逸面逐一
+  断言）+ R393 stdio 契约 subprocess e2e + 双跑确定性；既有 safe 夹具零回归。
+- 观察留痕（本轮不修，R398+ 候选）：MCP-106 pin 判定 `"@" in arg` 粗判会把
+  未 pin 的 scoped 包（`@scope/pkg`）误判为已 pin = 漏检面，见 R397 轮次文档 §5。
+
 ## [v67.34.176] - 2026-12-02
 
 ### Added（R396：`quickstart` —— 把「只能 import 的向导」接成 CLI）
