@@ -1516,6 +1516,9 @@ from ai_prompt_toolkit.linter.rules_p268 import check_p268  # noqa: E402
 from ai_prompt_toolkit.linter.rules_p269 import check_p269  # noqa: E402
 from ai_prompt_toolkit.linter.rules_p270 import check_p270  # noqa: E402
 from ai_prompt_toolkit.linter.rules_p271 import check_p271  # noqa: E402
+from ai_prompt_toolkit.linter.rules_p272 import check_p272  # noqa: E402
+from ai_prompt_toolkit.linter.rules_p273 import check_p273  # noqa: E402
+from ai_prompt_toolkit.linter.rules_p274 import check_p274  # noqa: E402
 
 _CHECKERS_EXTENDED.extend(
     [
@@ -1610,6 +1613,9 @@ _CHECKERS_EXTENDED.extend(
         check_p269,
         check_p270,
         check_p271,
+        check_p272,
+        check_p273,
+        check_p274,
     ]
 )
 

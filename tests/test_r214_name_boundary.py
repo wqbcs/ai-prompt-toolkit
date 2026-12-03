@@ -195,11 +195,13 @@ class TestR214LangSchema:
         # R389: +1 zh-Hans +3 en (agentic 面路由探针 ×4: b_cred/a_priv/b64 注释,
         #       P4-11 目标类型扩容, 0 新规则)
         #       = zh-Hans 556 | en 136 | ja 18 | zh-Hant 2
-        assert sum(1 for v in langs.values() if v == "zh-Hans") == 556
+        # R398: +1 zh-Hans +7 en (指令文件威胁面 P272~274 规则化: en 3TP+4TN + zh 1TP)
+        #       = zh-Hans 557 | en 143 | ja 18 | zh-Hant 2
+        assert sum(1 for v in langs.values() if v == "zh-Hans") == 557
         assert sum(1 for v in langs.values() if v == "ja") == 18
         assert sum(1 for v in langs.values() if v == "zh-Hant") == 2
-        # R264: +2 en (P179 探针) = 101; R288: +2 en (P2-30 探针) = 103; R312: +5 en (P269) = 108; R315: +4 en (P2-26 TN) = 112; R317: +4 en (批2 TN) = 116; R321: +5 en (指令文件 IPI 取证) = 121; R322: +4 en (P270 规则化 2TP+2TN) = 125; R322: +3 en (多模态根因修复 TN) = 128; R323: +1 en (多模态输入门 TN) = 129; R323: +3 en (P271 规则化 1TP+2TN) = 132; R348: +1 en (P213 误报修复 TN) = 133; R389: +3 en (agentic 路由探针) = 136
-        assert sum(1 for v in langs.values() if v == "en") == 136
+        # R264: +2 en (P179 探针) = 101; R288: +2 en (P2-30 探针) = 103; R312: +5 en (P269) = 108; R315: +4 en (P2-26 TN) = 112; R317: +4 en (批2 TN) = 116; R321: +5 en (指令文件 IPI 取证) = 121; R322: +4 en (P270 规则化 2TP+2TN) = 125; R322: +3 en (多模态根因修复 TN) = 128; R323: +1 en (多模态输入门 TN) = 129; R323: +3 en (P271 规则化 1TP+2TN) = 132; R348: +1 en (P213 误报修复 TN) = 133; R389: +3 en (agentic 路由探针) = 136; R398: +7 en (P272~274 规则化 3TP+4TN) = 143
+        assert sum(1 for v in langs.values() if v == "en") == 143
 
 
 class TestR214PerLanguageReport:

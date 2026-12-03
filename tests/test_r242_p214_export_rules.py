@@ -32,7 +32,8 @@ from ai_prompt_toolkit.linter.rules import get_all_rules
 # 单锚点(与 test_rules_smoke_p021_p255 EXPECTED_TOTAL 同族纪律, R230-X1):
 # 新增规则时此处与 smoke 锚点同步 +1。
 # R323: +1 (P271 指令文件编码隐藏指令) = 271
-EXPECTED_TOTAL = 271
+# R398: +3 (P272~274 指令文件威胁面: env 覆写/自配置写入/持久化+隐匿) = 274
+EXPECTED_TOTAL = 274
 
 REQUIRED_FIELDS = {
     "rule_id",
