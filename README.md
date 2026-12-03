@@ -10,8 +10,8 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.175-orange.svg)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/Tests-7561%20passed-brightgreen.svg)](tests/)
+[![Version](https://img.shields.io/badge/Version-67.34.176-orange.svg)](CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/Tests-7572%20passed-brightgreen.svg)](tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](.github/workflows/ci-green-streak.yml)
 [![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40712probes-brightgreen.svg)](docs/reference/规则漏检率基线.md)
 [![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](docs/reference/规则误报率基线.md)
@@ -137,6 +137,9 @@ pip install "ai-prompt-toolkit[ab_test]"
 ### 基本使用
 
 ```bash
+# 3步引导: 建项目结构 → 编译第一个模板 → Lint+安全扫描(幂等, 可随时复跑)
+prompt-cli quickstart -t my-prompts
+
 # Lint检查(271条规则)
 prompt-cli lint -s my_prompt.md
 
@@ -260,7 +263,7 @@ prompt-cli lint -t ./prompts --format gitlab -o gl-code-quality-report.json
 | P0-04 | PyPI 发布（`ai-prompt-toolkit`） | P0-03 + PyPI 账号 | ✅ 已发布（v67.34.128：PyPI + ghcr；npm 渠道就绪, 启用中） |
 | P1-01 | GitHub Action（`prompt-cli lint --gate` 进 CI，含 SARIF upload 进 Code Scanning） | P0-03 | ✅ 已发布（`uses: wqbcs/ai-prompt-toolkit@action/v1`；SARIF→Code Scanning；公开 Action 真跑自验证哨兵） |
 | P1-02 | pre-commit 钩子配置 | 无（纯文档+配置片段） | 🟡 可用（`.pre-commit-hooks.yaml` + 配置片段, 见 adoption.md） |
-| P1-08 | quickstart 引导（`prompt-cli init` 模板包） | P0-04 | ⬜ |
+| P1-08 | quickstart 引导（`prompt-cli quickstart` 三步向导 + `init` 模板包） | P0-04 | ✅ 已发布（`prompt-cli quickstart`：结构→编译→Lint+扫描, 含 `--json` 机器面） |
 | P1-07 | 英文/日文首屏（README i18n 镜像） | 无 | ✅ en/README.md + ja/README.md 已上线 |
 | P5-11 | 误报/漏检曲线公开数据页（precision 时间序列，获客面） | P0-03 | ✅ 已发布（`docs/reference/operating_curve.md` 运营点数据页, 门禁链每次发版重生成） |
 | P1-18 | MCP 发布面（README MCP 接入片段+工具清单页；73 tools 已就绪） | P0-03 | ✅ README MCP 接入节 + `docs/guide/mcp-setup.md` |

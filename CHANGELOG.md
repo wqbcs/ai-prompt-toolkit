@@ -2,6 +2,30 @@
 
 本文件记录 AI 提示词体系的所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v67.34.176] - 2026-12-02
+
+### Added（R396：`quickstart` —— 把「只能 import 的向导」接成 CLI）
+
+- 新增 `prompt-cli quickstart`：3 步上手引导（建项目结构 → 编译第一个模板 →
+  Lint + 安全扫描）。实测背景：`onboarding.run_onboarding` 早就是一个完整向导
+  （逐步反馈、失败定位、幂等复跑），但**全仓唯一调用者是测试** —— `--help` 里
+  没有任何入口，新用户想用只能自己 import 写 Python。本轮只做接线，
+  向导逻辑零复制（`run_onboarding` 仍是唯一真源）。
+- `--json` 机器面：stdout 只承载 `_report_type=quickstart` 报告（步骤状态 /
+  新文件数 / Lint 与扫描发现数 / `errors[]`），向导的逐步骤 `print` 自动抑制，
+  否则机器面会被进度框污染（沿用 R393 的 stdio 纪律）。
+- 人读面：向导自带逐步框 + 结尾一行摘要（步骤数 / 新文件 / Lint / 扫描），
+  复跑幂等（跳过已存在文件，不覆盖用户改动）。
+- 失败面：某步失败 → exit 2 + 错误逐条（人读面进 stderr，`--json` 面进报告）；
+  目标路径是文件（不可写）→ 一行错误 + exit 2，不再吐 traceback。
+
+### Changed
+
+- 三语 README「快速开始」首条命令补 `prompt-cli quickstart -t my-prompts`；
+  Roadmap `P1-08` 由 ⬜ 改为 ✅（此前后者只代表 `init` 模板包，且描述会误导
+  "已有引导"）。
+- 11 测试（`tests/test_r396_quickstart.py`）：人读面/机器面/幂等/失败面/注册与帮助。
+
 ## [v67.34.175] - 2026-12-02
 
 ### Fixed（R394：CLI 死选项 —— 声明了却从不读取的参数）

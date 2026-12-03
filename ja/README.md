@@ -11,8 +11,8 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Version](https://img.shields.io/badge/Version-67.34.175-orange.svg)](../CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/Tests-7561%20passed-brightgreen.svg)](../tests/)
+[![Version](https://img.shields.io/badge/Version-67.34.176-orange.svg)](../CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/Tests-7572%20passed-brightgreen.svg)](../tests/)
 [![CI Green Streak](https://raw.githubusercontent.com/wqbcs/ai-prompt-toolkit/main/badges/ci-streak.svg)](../.github/workflows/ci-green-streak.yml)
 [![Miss-Rate](https://img.shields.io/badge/Miss--Rate-0.00%25%40712probes-brightgreen.svg)](../docs/reference/规则漏检率基线.md)
 [![False-Positive](https://img.shields.io/badge/False--Positive-0.81%25%4060clean-22c55e.svg)](../docs/reference/规则误报率基线.md)
@@ -363,6 +363,9 @@ pip install "ai-prompt-toolkit[ab_test]"
 ### 基本使用
 
 ```bash
+# 3ステップガイド: プロジェクト構成 → 最初のテンプレートをコンパイル → Lint+セキュリティスキャン（冪等）
+prompt-cli quickstart -t my-prompts
+
 # Lint チェック（271 ルール）
 prompt-cli lint -s my_prompt.md
 
@@ -468,7 +471,7 @@ docker run --rm prompt-cli lint -s /app/my_prompt.md
 | P0-04 | PyPI 公開（`ai-prompt-toolkit`） | P0-03 + PyPI アカウント | ✅ 公開済み（v67.34.128：PyPI + ghcr；npm チャネル準備完了・有効化中） |
 | P1-01 | GitHub Action（`prompt-cli lint --gate` を CI 化、SARIF upload を Code Scanning へ） | P0-03 | ✅ 公開済み（`uses: wqbcs/ai-prompt-toolkit@action/v1`；SARIF→Code Scanning；公開 Action 実走セルフテスト哨兵） |
 | P1-02 | pre-commit フック設定 | なし（純ドキュメント + 設定スニペット） | 🟡 利用可（`.pre-commit-hooks.yaml` + スニペット、adoption.md 参照） |
-| P1-08 | quickstart ガイダンス（`prompt-cli init` テンプレートパック） | P0-04 | ⬜ |
+| P1-08 | quickstart ガイダンス（`prompt-cli quickstart` 3ステップ + `init` テンプレートパック） | P0-04 | ✅ 提供中（`prompt-cli quickstart`：構成→コンパイル→Lint+スキャン, `--json` 対応） |
 | P1-07 | 英語 / 日本語のファーストビュー（README i18n ミラー） | なし | ✅ en/README.md + ja/README.md 公開済み |
 | P5-11 | 誤検出 / 検出漏れ曲線の公開データページ（precision 時系列、顧客獲得面） | P0-03 | ✅ 公開済み（`docs/reference/operating_curve.md` 運用点データページ、ゲートチェーンが発版ごとに再生成） |
 | P1-18 | MCP 公開面（README MCP 接続スニペット + ツール一覧ページ。73 tools 準備完了） | P0-03 | ✅ README MCP 接続節 + `docs/guide/mcp-setup.md` |
