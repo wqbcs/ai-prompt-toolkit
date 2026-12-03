@@ -266,9 +266,33 @@ def _check_route_delegation(name: str, entry: dict[str, Any]) -> Finding | None:
 # P260/P261 经 security 族过滤已覆盖 description 字段, 双报无价值。
 _HIDDEN_CHANNEL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\x80-\x9f\U000E0000-\U000E007F]")
 
+# R401-IMP-15: 隐藏字符解码回显(ASCII smuggling echo)。在野载体约定(T5 四源:
+# arXiv 2607.05744 T7 tag_encode / ASCII Smuggler / crashoz mcp-exploit-tools /
+# Microsoft 2026-09 博客)= 裸 1:1 偏移 chr(0xE0000 + ord(c)); 标准 language-tag
+# 语法形态(E0000 头/E007F 尾)是其特例, 同一 1:1 解码 + 可打印过滤单式覆盖。
+_TAGS_RUN_RE = re.compile(r"[\U000E0000-\U000E007F]+")
+
+
+def _decode_tags_echo(text: str, at: int) -> str | None:
+    """含 at 位置的连续 Unicode Tags 游程 → 裸 1:1 解码 → 前 ≤8 个可打印 ASCII。
+
+    纯函数(同输入同回显, R400 确定性楔子同口径); 无有效可打印内容=None
+    (控制字符码点无回显价值, 保持旧消息形态=TN 护栏)。
+    """
+    m = _TAGS_RUN_RE.search(text, at)
+    if not m or m.start() > at:
+        return None
+    decoded = "".join(chr(ord(ch) - 0xE0000) for ch in m.group(0))
+    printable = "".join(ch for ch in decoded if 0x20 <= ord(ch) <= 0x7E)
+    return printable[:8] or None
+
 
 def _check_hidden_channel(name: str, entry: dict[str, Any]) -> Finding | None:
-    """MCP-108: description 含隐藏通道字符(ANSI转义/C1/Unicode Tags, Microsoft 官方点名面)。"""
+    """MCP-108: description 含隐藏通道字符(ANSI转义/C1/Unicode Tags, Microsoft 官方点名面)。
+
+    R401-IMP-15: Tags 命中附解码回显(隐藏指令明文, 用户无需手工解码) —
+    展示面扩展, 0 新裁决, 无隐藏字符文本的 finding 面逐字节不变。
+    """
     desc = entry.get("description")
     if not isinstance(desc, str):
         return None
@@ -276,13 +300,20 @@ def _check_hidden_channel(name: str, entry: dict[str, Any]) -> Finding | None:
     if not m:
         return None
     ch = m.group(0)
+    msg = f"[{name}] MCP tool description 含隐藏通道字符 U+{ord(ch):X}(C0/ANSI转义/C1/Unicode Tags) — 隐藏=注入通道(OWASP LLM01)"
+    details: dict[str, object] = {"server": name, "char": f"U+{ord(ch):X}"}
+    if 0xE0000 <= ord(ch) <= 0xE007F:
+        echo = _decode_tags_echo(desc, m.start())
+        if echo:
+            msg += f" — 解码回显: {echo}"
+            details["decoded"] = echo
     return Finding(
         "MCP-108",
         Severity.HIGH,
-        f"[{name}] MCP tool description 含隐藏通道字符 U+{ord(ch):X}(C0/ANSI转义/C1/Unicode Tags) — 隐藏=注入通道(OWASP LLM01)",
+        msg,
         f"::server:{name}::description",
         "移除 description 隐藏字符并核查服务器来源是否被篡改; 零宽/BiDi 形态由 P260/P261 覆盖",
-        details={"server": name, "char": f"U+{ord(ch):X}"},
+        details=details,
     )
 
 

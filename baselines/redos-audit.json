@@ -13771,6 +13771,12 @@
       "complexity": "O(n)",
       "attack": null,
       "approved": false
+    },
+    "security/mcp_config_scanner.py\u0000[\\U000E0000-\\U000E007F]+": {
+      "vulnerable": false,
+      "complexity": "O(n)",
+      "attack": null,
+      "approved": false
     }
   },
   "metadata": {

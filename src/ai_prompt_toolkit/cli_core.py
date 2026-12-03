@@ -331,6 +331,43 @@ def _install_exception_handler() -> None:
 _install_exception_handler()
 
 
+@main.command(name="selfcheck")
+@click.option("--json", "as_json", is_flag=True, help="JSON格式输出(机器通道, 纯 stdout)")
+@click.option(
+    "--home",
+    "home_dir",
+    type=click.Path(),
+    default=None,
+    help="覆盖用户配置根目录(默认 Path.home(); 测试/多用户场景)",
+)
+def selfcheck_cmd(as_json: bool, home_dir: str | None) -> None:
+    """本机 agent 配置自查（R401-IMP-16: CSA 5 步工具化 — 位置/指令文件/MCP配置/审批/凭据）"""
+    import json as _json
+    import sys
+    from pathlib import Path
+
+    from ai_prompt_toolkit.selfcheck import run_selfcheck
+
+    home = Path(home_dir) if home_dir else Path.home()
+    report = run_selfcheck(Path.cwd(), home)
+    if as_json:
+        click.echo(_json.dumps(report.to_dict(), ensure_ascii=False, indent=2))
+    else:
+        from rich.console import Console
+        from rich.panel import Panel
+
+        console = Console()
+        lines = [
+            f"[green]✓[/green] {c.check}: {c.detail}"
+            if c.status == "ok"
+            else f"[yellow]⚠[/yellow] {c.check}: {c.detail}"
+            for c in report.checks
+        ]
+        title = "selfcheck — 本机 agent 配置自查" + ("（全绿）" if report.ok else "（存在 warn 项）")
+        console.print(Panel("\n".join(lines), title=title, border_style="green" if report.ok else "yellow"))
+    sys.exit(0 if report.ok else 1)
+
+
 @main.command(name="doctor")
 @click.option("--provider", "-p", help="仅检查指定Provider(如openai,anthropic)")
 @click.option("--json", "as_json", is_flag=True, help="JSON格式输出")

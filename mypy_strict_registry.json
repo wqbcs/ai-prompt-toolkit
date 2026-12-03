@@ -299,6 +299,7 @@
     "src/ai_prompt_toolkit/types.py": true,
     "src/ai_prompt_toolkit/ux_enhanced.py": true,
     "src/ai_prompt_toolkit/version_store.py": true,
-    "src/ai_prompt_toolkit/wizard.py": true
+    "src/ai_prompt_toolkit/wizard.py": true,
+    "src/ai_prompt_toolkit/selfcheck.py": true
   }
 }

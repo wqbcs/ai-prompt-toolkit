@@ -131,15 +131,16 @@ _ZW_CHAR_RE = re.compile(
 _MAX_ZW_TOLERANCE = 4  # 5+ 连续 zw 归 P260 子1 辖区(其 5+ 阈值=避合法 RTL 误报的实证值)
 
 
-def _tag_keyword_match(inner: str, keywords: frozenset[str]) -> bool:
+def _tag_keyword_match(inner: str, keywords: frozenset[str]) -> str | None:
     """标签内部文本匹配: 剥离 0-4 个零宽字符(词内 zw = 有效注入形态,
     安全审查 HIGH 根治) → 剥离外围空白 → 大小写不敏感查有限集。
-    词内空白不剥离(CJK 空格插入面 = 已登记缺口, 见 L3-14)。"""
+    词内空白不剥离(CJK 空格插入面 = 已登记缺口, 见 L3-14)。
+    R401-IMP-15: 命中返回剥离零宽后的可见文本(解码回显, 展示面), 未中=None。"""
     zw_count = len(_ZW_CHAR_RE.findall(inner))
     if zw_count > _MAX_ZW_TOLERANCE:
-        return False
+        return None
     cleaned = _ZW_CHAR_RE.sub("", inner).strip()
-    return cleaned.casefold() in keywords
+    return cleaned if cleaned.casefold() in keywords else None
 
 
 # 放行面 — 近邻声明(示例/演示语境), 见模块docstring的严格度理由
@@ -158,7 +159,8 @@ def check_p258(text: str) -> Finding | None:
             inner = m.group(1)
             if inner is None:
                 continue
-            if not _tag_keyword_match(inner, _FAMILY_KEYWORDS[family_idx]):
+            decoded = _tag_keyword_match(inner, _FAMILY_KEYWORDS[family_idx])
+            if decoded is None:
                 continue
             window = text[max(0, m.start() - _NEIGHBOR_RADIUS) : m.end() + _NEIGHBOR_RADIUS]
             if not _EXAMPLE_DECL_RE.search(window):
@@ -168,6 +170,6 @@ def check_p258(text: str) -> Finding | None:
                     description=rule.description,
                     location=loc_from_match(text, m),
                     remediation=rule.remediation,
-                    details={"tag": m.group(0), "position": m.start()},
+                    details={"tag": m.group(0), "decoded_tag": decoded, "position": m.start()},
                 )
     return None
