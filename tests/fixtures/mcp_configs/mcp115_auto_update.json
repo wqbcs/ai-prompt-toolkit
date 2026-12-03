@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "npx-upgrade": {
+      "command": "npx",
+      "args": ["--upgrade", "some-mcp-server"]
+    },
+    "npm-update": {
+      "command": "npm",
+      "args": ["install", "-g", "--update", "some-pkg"]
+    }
+  }
+}

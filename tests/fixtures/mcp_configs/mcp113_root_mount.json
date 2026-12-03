@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "fs-root": {
+      "command": "docker",
+      "args": ["run", "-v", "/:/host", "--network", "host", "--rm", "mcp-fs-image"]
+    },
+    "priv": {
+      "command": "docker",
+      "args": ["run", "--privileged", "--rm", "mcp-image"]
+    }
+  }
+}

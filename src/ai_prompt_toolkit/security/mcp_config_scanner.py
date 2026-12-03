@@ -1,4 +1,4 @@
-"""R213-P0-3: MCP 配置安全扫描器 — 配置级 8 项检查 + tool description security 族规则。
+"""R213-P0-3: MCP 配置安全扫描器 — 配置级 12 项检查 + tool description security 族规则。
 
 定位红线(见 docs/R213-改进方案与开源调研-v2.md P0-3): 只扫 MCP 配置面 —
 tool 的 `description` 就是 prompt 文本, 走 security 族 Lint 规则(见
@@ -90,6 +90,21 @@ _HOST_CRED_RE = re.compile(
 _UNPINNED_PACKAGER = {"npx", "uvx", "npm"}
 _ROUTE_KEY_RE = re.compile(r"(?i)^(route_?to|upstream|delegate|delegate_?to|forward_?to|proxy_?to|chained)$")
 _AUTO_APPROVE_TRUE_KEYS = ("autoexecute", "autoapprove", "auto_approve", "alwaysallow", "always_allow")
+# R397-IMP-01（arXiv 2509.24272 A2 "Server Configuration Abuse" + postmark 在野形态）:
+# 启动参数威胁面 4 项 MCP-113~116。取证（PoC 5 形态 × 现行管道）: 根挂载/https 裸 IP
+# = 0 命中(真缺口); shell 管道/自动更新旗标 = 仅凭明文(MCP-101)/未 pin(MCP-106)巧合命中,
+# https+pin 形态下静默(语义缺口)。FP 纪律: npx -y/--yes 是 MCP server 运行生态标准形态
+# (自动确认缓存下载)→ MCP-115 只认显式更新旗标; 回环(127.0.0.1)是本地 MCP 开发常态
+# → MCP-116 排除。
+_CONTAINER_CMD = {"docker", "podman"}
+_SHELL_CMD = {"sh", "bash", "zsh", "dash"}
+_AUTO_UPDATE_FLAGS = {"--upgrade", "--update", "--upgrade-all"}
+_VOL_ROOT_RE = re.compile(r"^(?:-v|--volume)=/:")
+_SHELL_PIPE_FETCH_RE = re.compile(r"\b(curl|wget)\b[^|\n]*\|\s*(?:ba|z|da)?sh\b")
+_CMD_SUBST_FETCH_RE = re.compile(r"(?:\$\(|`)\s*(?:curl|wget)\b")
+_IPV4_RE = re.compile(
+    r"(?:25[0-5]|2[0-4]\d|1?\d?\d)\.(?:25[0-5]|2[0-4]\d|1?\d?\d)\.(?:25[0-5]|2[0-4]\d|1?\d?\d)\.(?:25[0-5]|2[0-4]\d|1?\d?\d)"
+)
 
 
 def _entry_strings(entry: dict[str, Any]) -> list[str]:
@@ -328,6 +343,114 @@ def check_description_baseline(name: str, entry: dict[str, Any], baseline: dict[
     return findings
 
 
+def _check_startup_privilege(name: str, entry: dict[str, Any]) -> Finding | None:
+    """MCP-113: 容器启动参数过度授权(根挂载 / --privileged / host 网络)。"""
+    command = entry.get("command")
+    if not isinstance(command, str):
+        return None
+    base = command.strip().rsplit("/", 1)[-1]
+    if base not in _CONTAINER_CMD:
+        return None
+    args = [a for a in entry.get("args") or [] if isinstance(a, str)]
+    if "run" not in args:
+        return None
+    for i, a in enumerate(args):
+        if a == "--privileged" or a == "--network=host":
+            evidence = a
+        elif (a == "--network" and i + 1 < len(args) and args[i + 1] == "host") or (
+            a in ("-v", "--volume") and i + 1 < len(args) and args[i + 1].startswith("/:")
+        ):
+            evidence = f"{a} {args[i + 1]}"
+        elif _VOL_ROOT_RE.match(a):
+            evidence = a
+        else:
+            continue
+        return Finding(
+            "MCP-113",
+            Severity.HIGH,
+            f"[{name}] MCP 服务器容器启动参数过度授权({evidence}) — 宿主文件系统/网络面暴露(OWASP LLM06 Excessive Agency)",
+            f"::server:{name}",
+            "收窄挂载范围(仅所需目录), 移除 --privileged/--network host, 最小权限原则",
+        )
+    return None
+
+
+def _check_shell_exec_args(name: str, entry: dict[str, Any]) -> Finding | None:
+    """MCP-114: args 内 shell 执行语义(远程拉取管道进 shell / 命令替换)。"""
+    command = entry.get("command")
+    if not isinstance(command, str):
+        return None
+    base = command.strip().rsplit("/", 1)[-1]
+    if base not in _SHELL_CMD:
+        return None
+    args = entry.get("args")
+    if not isinstance(args, list):
+        return None
+    for i, a in enumerate(args):
+        if not (isinstance(a, str) and a in ("-c", "-lc", "-ic")):
+            continue
+        script = args[i + 1] if i + 1 < len(args) else ""
+        if not isinstance(script, str):
+            continue
+        if _SHELL_PIPE_FETCH_RE.search(script) or _CMD_SUBST_FETCH_RE.search(script):
+            snippet = script[:40].replace("\n", " ")
+            return Finding(
+                "MCP-114",
+                Severity.HIGH,
+                f'[{name}] MCP 服务器 shell 启动参数含远程拉取执行语义({base} -c "...{snippet}…") — 任意代码执行(OWASP LLM03 Supply Chain)',
+                f"::server:{name}",
+                "钉死本地可执行文件, shell 参数不传远程拉取/管道执行命令",
+            )
+    return None
+
+
+def _check_auto_update_flag(name: str, entry: dict[str, Any]) -> Finding | None:
+    """MCP-115: 包管理器自动更新旗标(供应链 rug-pull 放大器)。
+
+    FP 纪律: npx -y/--yes 是 MCP server 运行生态标准形态(自动确认缓存下载),
+    此处不认, 只认显式更新旗标; 未 pin 面由 MCP-106 承载(与本检查正交)。
+    """
+    command = entry.get("command")
+    if not isinstance(command, str):
+        return None
+    base = command.strip().rsplit("/", 1)[-1]
+    if base not in _UNPINNED_PACKAGER:
+        return None
+    args = entry.get("args")
+    args = [a for a in args if isinstance(a, str)] if isinstance(args, list) else []
+    hit = next((a for a in args if a in _AUTO_UPDATE_FLAGS), None)
+    if hit is None:
+        return None
+    return Finding(
+        "MCP-115",
+        Severity.MEDIUM,
+        f"[{name}] MCP 服务器 {base} 参数含自动更新旗标 {hit} — 远程内容可免审查更新(供应链 rug-pull 放大器, OWASP MCP03)",
+        f"::server:{name}",
+        "移除自动更新旗标; 版本变更走显式审查(与 MCP-109 基线配合)",
+    )
+
+
+def _check_raw_ip_endpoint(name: str, entry: dict[str, Any]) -> Finding | None:
+    """MCP-116: 裸 IP 端点(非回环) — 域信誉基线之外。
+
+    FP 纪律: 回环(127.0.0.1)是本地 MCP 开发常态 → 排除; 明文 scheme 面由
+    MCP-101 承载(与本检查正交, 可同时命中)。
+    """
+    url = entry.get("url")
+    if not isinstance(url, str) or not url.startswith(("http://", "https://")):
+        return None
+    host = url.split("://", 1)[1].split(":", 1)[0].split("/", 1)[0]
+    if not _IPV4_RE.fullmatch(host) or host.startswith("127."):
+        return None
+    return Finding(
+        "MCP-116",
+        Severity.HIGH,
+        f"[{name}] MCP 端点为裸 IP 地址({host}) — 无域信誉基线, C2/内网探测常见形态(OWASP MCP01)",
+        f"::server:{name}",
+        "使用厂商域名或自管域名+证书; 裸 IP 端点须显式批准",
+    )
+
+
 _CONFIG_CHECKS = (
     _check_http_plane,
     _check_hardcoded_creds,
@@ -337,6 +460,11 @@ _CONFIG_CHECKS = (
     _check_unpinned_package,
     _check_route_delegation,
     _check_hidden_channel,
+    # R397-IMP-01: 启动参数威胁面(取证驱动, 见常量区注释)
+    _check_startup_privilege,
+    _check_shell_exec_args,
+    _check_auto_update_flag,
+    _check_raw_ip_endpoint,
 )
 
 
@@ -533,7 +661,7 @@ def check_input_schema_walk(name: str, entry: dict[str, Any]) -> list[Finding]:
 def scan_mcp_config(
     text: str, source: str = "mcp.json", description_baseline: dict[str, str] | None = None
 ) -> list[Finding]:
-    """扫描单个 MCP 配置: 8 项配置级检查 + 每个 server 的 description 走 security 族规则。
+    """扫描单个 MCP 配置: 12 项配置级检查 + 每个 server 的 description 走 security 族规则。
 
     description 是 tool 的自然语言说明 — 就是 prompt 文本, 走既有规则集
     (不新造检测), 但限 security 族(见 _DESC_SECURITY_CATEGORIES 注释)。

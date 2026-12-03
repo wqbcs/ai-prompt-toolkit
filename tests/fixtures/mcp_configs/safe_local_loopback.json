@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "local-https": {
+      "url": "https://127.0.0.1:8080/mcp"
+    },
+    "pinned-npx": {
+      "command": "npx",
+      "args": ["-y", "pkg@1.2.3"]
+    },
+    "scoped-docker": {
+      "command": "docker",
+      "args": ["run", "-v", "./data:/data", "-p", "8080:8080", "--rm", "mcp-image"]
+    },
+    "plain-shell": {
+      "command": "sh",
+      "args": ["-c", "echo ready && exec python server.py"]
+    }
+  }
+}
